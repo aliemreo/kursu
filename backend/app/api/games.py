@@ -15,6 +15,7 @@ from app.schemas import (
     CreateGameRequest,
     EvaluationResult,
     Game,
+    GameResults,
     GameSummary,
     JudgeQualitative,
     JudgeQuantitative,
@@ -22,6 +23,7 @@ from app.schemas import (
     MetricChange,
     OpponentTurnResult,
     Session,
+    SessionResult,
     Speaker,
     Topic,
     Turn,
@@ -145,6 +147,36 @@ def create_game(body: CreateGameRequest, db: DbSession, user: CurrentUser) -> Ga
 @router.get("/{game_id}", response_model=Game)
 def get_game(game_id: uuid.UUID, db: DbSession, user: CurrentUser) -> Game:
     return to_game(owned_game(db, game_id, user))
+
+
+@router.get("/{game_id}/results", response_model=GameResults)
+def get_results(game_id: uuid.UUID, db: DbSession, user: CurrentUser) -> GameResults:
+    """The final score and a summary of every session of a finished game (FR-14)."""
+    game = owned_game(db, game_id, user)
+    if game.status != "finished":
+        raise ApiError(status.HTTP_409_CONFLICT, "GAME_NOT_FINISHED", "The game is not finished")
+    sessions = []
+    for session in game.sessions:
+        verdict = to_verdict(session)
+        sessions.append(
+            SessionResult(
+                session_no=session.session_no,
+                topic_title=Topic.model_validate(session.topic).title,
+                player_side=session.player_side,
+                winner=verdict.qualitative.winner,
+                victory_strength=verdict.qualitative.victory_strength,
+                result_kind=verdict.result_kind,
+                adopted_side=verdict.adopted_side,
+                metric_changes=verdict.metric_changes,
+            )
+        )
+    return GameResults(
+        game_id=game.id,
+        final_score=game.final_score,
+        final_metrics=to_metrics(game.metrics),
+        sessions=sessions,
+        finished_at=game.finished_at,
+    )
 
 
 @router.post("/{game_id}/sessions/{session_no}/side", response_model=Session)

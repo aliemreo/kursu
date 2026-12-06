@@ -1,4 +1,4 @@
-# 0005: Session evaluation, result kinds and the judge's time budget
+# 0005: Session evaluation, results and the leaderboard
 
 - **Status:** accepted
 - **Date:** 2026-12-06
@@ -57,6 +57,14 @@ together, accepted a missing metric and let a NaN change through every range che
   catalog or configuration changes.
 - **Final score.** It stays the provisional mean of the final metric values
   (`content.final_score`) until the team agrees on a formula.
+- **Leaderboard.** A player's score is the best final score of their finished games, computed
+  on each request (`MAX` per player, then `RANK`), so a better game raises it and a worse one
+  never lowers it, and no separate best score has to be kept in step. Equal scores share a rank
+  (1, 1, 3) and are listed by username. The leaderboard is public; with a valid token `me` holds
+  the caller's entry even outside the requested `limit`, and an invalid or expired token is
+  treated as no token instead of failing the page. Only usernames and scores are shown.
+- **Results.** `GET /games/{id}/results` answers only for a finished game (`GAME_NOT_FINISHED`
+  otherwise) and summarises every session from its stored verdict.
 
 ## Consequences
 

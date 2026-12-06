@@ -197,3 +197,34 @@ class Verdict(BaseModel):
 class EvaluationResult(BaseModel):
     verdict: Verdict
     game: GameSummary
+
+
+class SessionResult(BaseModel):
+    session_no: int
+    topic_title: str
+    player_side: Side
+    winner: Winner
+    victory_strength: VictoryStrength
+    result_kind: ResultKind
+    adopted_side: Side
+    metric_changes: list[MetricChange]
+
+
+class GameResults(BaseModel):
+    game_id: uuid.UUID
+    final_score: float
+    final_metrics: list[Metric]
+    sessions: list[SessionResult]
+    finished_at: dt.datetime
+
+
+class LeaderboardEntry(BaseModel):
+    rank: int
+    username: str
+    best_score: float
+
+
+class Leaderboard(BaseModel):
+    entries: list[LeaderboardEntry]
+    # The caller's own entry; None without a valid token or without a finished game.
+    me: LeaderboardEntry | None
