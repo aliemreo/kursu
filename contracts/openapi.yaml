@@ -290,8 +290,6 @@ paths:
               schema: { $ref: "#/components/schemas/Error" }
   /games/{game_id}/sessions/{session_no}/evaluation:
     post:
-      x-status: planned
-      x-wbs: WBS-3.3
       summary: Judge the session and apply the result
       description: >
         Allowed while the session is `awaiting_evaluation` or `evaluation_failed`. Runs both
@@ -325,8 +323,6 @@ paths:
               schema: { $ref: "#/components/schemas/Error" }
   /games/{game_id}/sessions/{session_no}/verdict:
     get:
-      x-status: changing
-      x-wbs: WBS-3.3
       summary: Judge verdict of an evaluated session
       security: [{ bearerAuth: [] }]
       parameters:
@@ -647,7 +643,10 @@ components:
       description: Stage 1, transcript-level assessment
       required: [winner, victory_strength, narrative, categories]
       properties:
-        winner: { type: string, enum: [player, opponent, draw] }
+        winner:
+          type: string
+          enum: [player, opponent]
+          description: The judge always names a winner; a close debate is a `narrow` victory
         victory_strength: { type: string, enum: [narrow, clear, decisive] }
         narrative: { type: string }
         categories:
@@ -700,7 +699,7 @@ components:
         after: { type: number }
         capped:
           type: boolean
-          description: True when the metric's own bounds cut the proposed change
+          description: True when the metric's own bounds cut the change that was to be applied
     Verdict:
       type: object
       required:
@@ -728,11 +727,12 @@ components:
             - { type: "null" }
         rejection_reason:
           type: [string, "null"]
-          description: Why the stage 2 proposal was not applied, for display
+          description: >
+            Why the stage 2 proposal was rejected, for display; null when it was applied or
+            stage 2 was skipped
         adopted_side:
-          type: [string, "null"]
-          enum: [for, against, null]
-          description: The winning side's policy; null when none is adopted
+          $ref: "#/components/schemas/Side"
+          description: The winning side, whose policy is adopted
         metric_changes:
           type: array
           description: One entry per configured metric
@@ -761,12 +761,10 @@ components:
         session_no: { type: integer }
         topic_title: { type: string }
         player_side: { $ref: "#/components/schemas/Side" }
-        winner: { type: string, enum: [player, opponent, draw] }
+        winner: { type: string, enum: [player, opponent] }
         victory_strength: { type: string, enum: [narrow, clear, decisive] }
         result_kind: { type: string, enum: [full, narrative_only, neutral] }
-        adopted_side:
-          type: [string, "null"]
-          enum: [for, against, null]
+        adopted_side: { $ref: "#/components/schemas/Side" }
         metric_changes:
           type: array
           items: { $ref: "#/components/schemas/MetricChange" }

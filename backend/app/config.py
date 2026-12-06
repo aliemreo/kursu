@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     # 120 s request timeout (45 s x 2 tries = 90 s).
     ai_timeout_seconds: float = 45
     opponent_retries: int = 1
+    # The judge: each stage is tried 1 + judge_retries times, and the whole evaluation (both
+    # stages) gives up after evaluation_budget_seconds, below the frontend's 120 s.
+    judge_retries: int = 1
+    evaluation_budget_seconds: float = 100
 
     @model_validator(mode="after")
     def require_real_secret_outside_development(self) -> "Settings":

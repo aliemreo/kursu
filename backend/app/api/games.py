@@ -13,11 +13,13 @@ from app.errors import ApiError
 from app.schemas import (
     ChooseSideRequest,
     CreateGameRequest,
+    EvaluationResult,
     Game,
     GameSummary,
     JudgeQualitative,
     JudgeQuantitative,
     Metric,
+    MetricChange,
     OpponentTurnResult,
     Session,
     Speaker,
@@ -52,10 +54,35 @@ def owned_game(
     return game
 
 
+METRIC_NAMES = {metric.id: metric.name for metric in METRICS}
+
+
 def to_metrics(values: dict[str, float]) -> list[Metric]:
     return [
         Metric(id=m.id, name=m.name, value=values[m.id], min=m.min, max=m.max) for m in METRICS
     ]
+
+
+def to_verdict(session: models.DebateSession) -> Verdict:
+    verdict = session.verdict
+    return Verdict(
+        session_no=session.session_no,
+        result_kind=verdict.result_kind,
+        qualitative=JudgeQualitative.model_validate(verdict.qualitative),
+        quantitative=(
+            JudgeQuantitative.model_validate(verdict.quantitative)
+            if verdict.quantitative is not None
+            else None
+        ),
+        rejection_reason=verdict.rejection_reason,
+        adopted_side=verdict.adopted_side,
+        metric_changes=[
+            # A metric removed from the configuration since keeps its id as its name.
+            MetricChange(name=METRIC_NAMES.get(change["metric_id"], change["metric_id"]), **change)
+            for change in verdict.metric_changes
+        ],
+        judge_model=verdict.judge_model,
+    )
 
 
 def to_session(session: models.DebateSession) -> Session:
@@ -69,8 +96,7 @@ def to_session(session: models.DebateSession) -> Session:
         max_rounds=session.max_rounds,
         turns=[Turn.model_validate(t) for t in session.turns],
         verdict_available=session.verdict is not None,
-        # Set once verdicts adopt a policy (WBS-3.3).
-        adopted_side=None,
+        adopted_side=session.verdict.adopted_side if session.verdict else None,
     )
 
 
@@ -258,23 +284,62 @@ def request_opponent_turn(
     return OpponentTurnResult(opponent_turn=Turn.model_validate(turn), session=to_session(session))
 
 
+@router.post("/{game_id}/sessions/{session_no}/evaluation", response_model=EvaluationResult)
+def evaluate_session(
+    game_id: uuid.UUID, session_no: SessionNo, db: DbSession, user: CurrentUser
+) -> EvaluationResult:
+    """Judge the session and apply the result. Repeating the call never judges or applies a
+    session twice: once it has a verdict, the stored verdict is returned.
+
+    As for opponent turns, no transaction or row lock is held while the judge works: the state
+    is checked under the lock, the lock is released, the judge runs, and the verdict is stored
+    under the lock only if no other request stored one meanwhile. The verdict is committed
+    first (`evaluated`) and applied in a second commit (`finished`), so a failure while
+    applying keeps the verdict, and the next call applies it without judging again.
+    """
+    try:
+        game = owned_game(db, game_id, user, lock=True)
+        session = rules.get_session(game, session_no)
+        if session.verdict is None:
+            request, config = rules.evaluation_request(session)
+            db.commit()  # nothing changed; ends the transaction and releases the lock
+
+            judgement = rules.run_judge(request, config)
+
+            db.expire_all()  # read what other requests stored while the judge worked
+            game = owned_game(db, game_id, user, lock=True)
+            session = rules.get_session(game, session_no)
+            if session.verdict is None:
+                if judgement is None:
+                    rules.mark_evaluation_failed(session)
+                    db.commit()
+                    raise ApiError(
+                        status.HTTP_503_SERVICE_UNAVAILABLE,
+                        "EVALUATION_FAILED",
+                        "The judge could not evaluate the session; try again",
+                    )
+                rules.store_verdict(game, session, judgement)
+                db.commit()
+                # The commit released the lock; take it again, with fresh state, to apply.
+                db.expire_all()
+                game = owned_game(db, game_id, user, lock=True)
+                session = rules.get_session(game, session_no)
+        if session.status == "evaluated":
+            rules.apply_verdict(game, session)
+        db.commit()  # also ends the transaction, and the lock, when nothing changed
+    except HTTPException:
+        db.rollback()
+        raise
+    return EvaluationResult(verdict=to_verdict(session), game=to_summary(game))
+
+
 @router.get("/{game_id}/sessions/{session_no}/verdict", response_model=Verdict)
 def get_verdict(
     game_id: uuid.UUID, session_no: SessionNo, db: DbSession, user: CurrentUser
 ) -> Verdict:
     session = rules.get_session(owned_game(db, game_id, user), session_no)
-    verdict = session.verdict
-    if verdict is None:
+    if session.verdict is None:
         raise ApiError(
-            status.HTTP_409_CONFLICT, "EVALUATION_NOT_READY", "The session has not finished yet"
+            status.HTTP_409_CONFLICT, "EVALUATION_NOT_READY", "The session has not been judged yet"
         )
-    return Verdict(
-        session_no=session.session_no,
-        qualitative=JudgeQualitative.model_validate(verdict.qualitative),
-        quantitative=JudgeQuantitative.model_validate(verdict.quantitative),
-        applied=verdict.applied,
-        rejection_reason=verdict.rejection_reason,
-        metrics_before=to_metrics(verdict.metrics_before),
-        metrics_after=to_metrics(verdict.metrics_after),
-        judge_model=verdict.judge_model,
-    )
+    return to_verdict(session)

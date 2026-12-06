@@ -13,6 +13,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     Uuid,
+    false,
     func,
     text,
 )
@@ -120,18 +121,29 @@ class Turn(Base):
 
 
 class Verdict(Base):
+    """The validated judge result of a session. The primary key allows one per session, so a
+    repeated evaluation can never store or apply a second one."""
+
     __tablename__ = "verdicts"
 
     session_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("debate_sessions.id", ondelete="CASCADE"), primary_key=True
     )
+    # One of schemas.ResultKind.
+    result_kind: Mapped[str] = mapped_column(String(16))
     # The judge's two reports, stored as returned (JudgeQualitative / JudgeQuantitative).
+    # quantitative is null when stage 2 was skipped or produced no valid report.
     qualitative: Mapped[dict[str, Any]] = mapped_column(JSON)
-    quantitative: Mapped[dict[str, Any]] = mapped_column(JSON)
-    applied: Mapped[bool] = mapped_column(Boolean)
+    quantitative: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True))
     rejection_reason: Mapped[str | None] = mapped_column(Text)
-    metrics_before: Mapped[dict[str, float]] = mapped_column(JSON)
-    metrics_after: Mapped[dict[str, float]] = mapped_column(JSON)
+    # The winning side, whose policy is adopted.
+    adopted_side: Mapped[str] = mapped_column(String(8))
+    # One schemas.MetricChange per metric, without the name: what the result does to the game,
+    # computed once when the verdict is stored.
+    metric_changes: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
+    # Set when the result needs a look from the team: an outcome the topic does not cover, or
+    # a stage 2 report that was rejected.
+    needs_review: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     judge_model: Mapped[str] = mapped_column(String(128))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()

@@ -24,6 +24,9 @@ class JudgeRequest:
     transcript: list[tuple[str, TranscriptLine]]  # (turn id, line)
     category_options: dict[str, tuple[str, ...]]  # category id -> allowed choice ids
     metric_ids: list[str]
+    # On a retry: why the game engine rejected the previous report of the same stage, so the
+    # adapter can send a more constrained prompt. None on a first try.
+    feedback: str | None = None
 
 
 class Judge(Protocol):
@@ -37,7 +40,8 @@ class Judge(Protocol):
 
 
 class MockJudge:
-    """Deterministic two-stage verdict: the side that wrote more words wins."""
+    """Deterministic two-stage verdict: the side that wrote more words wins, and the opponent
+    wins a tie narrowly."""
 
     model_name = "mock-judge"
 
@@ -46,11 +50,8 @@ class MockJudge:
         for _, line in request.transcript:
             words[line.speaker] += len(line.text.split())
         player, opponent = words["player"], words["opponent"]
-        if player == opponent:
-            winner, ratio = "draw", 1.0
-        else:
-            winner = "player" if player > opponent else "opponent"
-            ratio = max(player, opponent) / max(1, min(player, opponent))
+        winner = "player" if player > opponent else "opponent"
+        ratio = max(player, opponent) / max(1, min(player, opponent))
         strength = "decisive" if ratio >= 2 else "clear" if ratio >= 1.3 else "narrow"
         turn_id, line = max(
             ((tid, ln) for tid, ln in request.transcript if ln.speaker == "player"),
@@ -71,7 +72,7 @@ class MockJudge:
         self, request: JudgeRequest, qualitative: JudgeQualitative
     ) -> JudgeQuantitative:
         size = {"narrow": 2, "clear": 4, "decisive": 6}[qualitative.victory_strength]
-        sign = {"player": 1, "opponent": -1, "draw": 0}[qualitative.winner]
+        sign = {"player": 1, "opponent": -1}[qualitative.winner]
         return JudgeQuantitative(
             metric_deltas=[
                 MetricDelta(metric_id=metric_id, delta=sign * size, reason="mock")
