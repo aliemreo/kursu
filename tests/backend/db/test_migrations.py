@@ -319,3 +319,216 @@ def test_client_turn_ids_are_unique_per_session(alembic_config: Config) -> None:
         assert "client_turn_id" not in columns
     finally:
         engine.dispose()
+
+
+def test_verdict_migration_gives_v02_verdicts_their_v03_fields(alembic_config: Config) -> None:
+    """0007: stored v0.2 verdicts get a result kind, the adopted side and metric changes, and
+    a v0.2 draw becomes a narrow opponent win; the downgrade restores the v0.2 columns."""
+    command.upgrade(alembic_config, "0006")
+    engine = create_engine(alembic_config.get_main_option("sqlalchemy.url"))
+    user_id, game_id = uuid.uuid4(), uuid.uuid4()
+    applied, rejected, draw = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+
+    def qualitative(winner: str) -> str:
+        return json.dumps(
+            {"winner": winner, "victory_strength": "clear", "narrative": "n", "categories": []}
+        )
+
+    def quantitative(delta: float) -> str:
+        return json.dumps({"metric_deltas": [{"metric_id": "a", "delta": delta}]})
+
+    try:
+        with engine.begin() as connection:
+            insert(
+                connection,
+                "users",
+                id=user_id,
+                email="a@example.com",
+                username="a",
+                password_hash="hash",
+            )
+            insert(
+                connection,
+                "games",
+                id=game_id,
+                owner_id=user_id,
+                status="active",
+                current_session=1,
+                metrics="{}",
+                catalog_version="0.1-placeholder",
+            )
+            sides = ((1, applied, "for"), (2, rejected, "against"), (3, draw, "for"))
+            for no, session_id, side in sides:
+                insert(
+                    connection,
+                    "debate_sessions",
+                    id=session_id,
+                    game_id=game_id,
+                    session_no=no,
+                    topic_id="public-transport",
+                    topic="{}",
+                    player_side=side,
+                    status="finished",
+                    max_rounds=3,
+                )
+            # A player win whose +6 the metric's upper bound cut to +2.
+            insert(
+                connection,
+                "verdicts",
+                session_id=applied,
+                qualitative=qualitative("player"),
+                quantitative=quantitative(6),
+                applied=True,
+                metrics_before=json.dumps({"a": 98, "b": 50}),
+                metrics_after=json.dumps({"a": 100, "b": 50}),
+                judge_model="mock-judge",
+            )
+            insert(
+                connection,
+                "verdicts",
+                session_id=rejected,
+                qualitative=qualitative("player"),
+                quantitative=quantitative(99),
+                applied=False,
+                rejection_reason="too big",
+                metrics_before=json.dumps({"a": 50, "b": 50}),
+                metrics_after=json.dumps({"a": 50, "b": 50}),
+                judge_model="mock-judge",
+            )
+            insert(
+                connection,
+                "verdicts",
+                session_id=draw,
+                qualitative=qualitative("draw"),
+                quantitative=quantitative(0),
+                applied=True,
+                metrics_before=json.dumps({"a": 50, "b": 50}),
+                metrics_after=json.dumps({"a": 50, "b": 50}),
+                judge_model="mock-judge",
+            )
+
+        command.upgrade(alembic_config, "head")
+
+        select_v03 = text(
+            "SELECT session_id, result_kind, adopted_side, metric_changes, qualitative, "
+            "needs_review FROM verdicts"
+        ).columns(session_id=Uuid())
+        with engine.connect() as connection:
+            rows = {row.session_id: row for row in connection.execute(select_v03)}
+
+        assert rows[applied].result_kind == "full"
+        assert rows[applied].adopted_side == "for"
+        assert json.loads(rows[applied].metric_changes) == [
+            {
+                "metric_id": "a",
+                "before": 98,
+                "proposed_delta": 6,
+                "applied_delta": 2,
+                "after": 100,
+                "capped": True,
+            },
+            {
+                "metric_id": "b",
+                "before": 50,
+                "proposed_delta": None,
+                "applied_delta": 0,
+                "after": 50,
+                "capped": False,
+            },
+        ]
+        # The player argued `against`, so a player win adopts `against`.
+        assert (rows[rejected].result_kind, rows[rejected].adopted_side) == (
+            "narrative_only",
+            "against",
+        )
+        first_change = json.loads(rows[rejected].metric_changes)[0]
+        assert (first_change["proposed_delta"], first_change["capped"]) == (99, False)
+        draw_report = json.loads(rows[draw].qualitative)
+        assert (draw_report["winner"], draw_report["victory_strength"]) == ("opponent", "narrow")
+        assert rows[draw].adopted_side == "against"
+        assert {bool(row.needs_review) for row in rows.values()} == {False}
+
+        command.downgrade(alembic_config, "0006")
+
+        select_v02 = text(
+            "SELECT session_id, applied, metrics_before, metrics_after FROM verdicts"
+        ).columns(session_id=Uuid())
+        with engine.connect() as connection:
+            rows = {row.session_id: row for row in connection.execute(select_v02)}
+        assert (bool(rows[applied].applied), bool(rows[rejected].applied)) == (True, False)
+        assert json.loads(rows[applied].metrics_before) == {"a": 98, "b": 50}
+        assert json.loads(rows[applied].metrics_after) == {"a": 100, "b": 50}
+    finally:
+        engine.dispose()
+
+
+def test_verdict_downgrade_fills_a_missing_stage_2_report(alembic_config: Config) -> None:
+    """v0.2 needs a stage 2 report for every verdict; a skipped stage 2 gets an empty one."""
+    command.upgrade(alembic_config, "head")
+    engine = create_engine(alembic_config.get_main_option("sqlalchemy.url"))
+    user_id, game_id, session_id = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    try:
+        with engine.begin() as connection:
+            insert(
+                connection,
+                "users",
+                id=user_id,
+                email="a@example.com",
+                username="a",
+                password_hash="hash",
+            )
+            insert(
+                connection,
+                "games",
+                id=game_id,
+                owner_id=user_id,
+                status="active",
+                current_session=1,
+                metrics="{}",
+                catalog_version="0.1-placeholder",
+            )
+            insert(
+                connection,
+                "debate_sessions",
+                id=session_id,
+                game_id=game_id,
+                session_no=1,
+                topic_id="public-transport",
+                topic="{}",
+                player_side="for",
+                status="finished",
+                max_rounds=3,
+            )
+            insert(
+                connection,
+                "verdicts",
+                session_id=session_id,
+                result_kind="neutral",
+                qualitative="{}",
+                adopted_side="for",
+                metric_changes=json.dumps(
+                    [
+                        {
+                            "metric_id": "a",
+                            "before": 50,
+                            "proposed_delta": None,
+                            "applied_delta": 1,
+                            "after": 51,
+                            "capped": False,
+                        }
+                    ]
+                ),
+                judge_model="mock-judge",
+            )
+
+        command.downgrade(alembic_config, "0006")
+
+        with engine.connect() as connection:
+            row = connection.execute(
+                text("SELECT applied, quantitative, metrics_after FROM verdicts")
+            ).one()
+        assert bool(row.applied) is True
+        assert json.loads(row.quantitative) == {"metric_deltas": []}
+        assert json.loads(row.metrics_after) == {"a": 51}
+    finally:
+        engine.dispose()
