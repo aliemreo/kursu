@@ -10,6 +10,7 @@ tests/
     ai/             The real judge adapter against a fake model server
     contract/       The backend serves exactly the endpoints in contracts/openapi.yaml
     game/           Game rules without the API: topic catalog, speaking order, judge reports
+    corpus/         Curated ParlaMint-TR excerpts and the corpus tool
     db/             Migrations match the models, have a single head and can be rolled back
 ```
 
