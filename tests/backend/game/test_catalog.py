@@ -64,6 +64,18 @@ def first_topic_changed(**changes) -> tuple:
             "unknown_claim_rule",
             id="unknown-claim-rule",
         ),
+        pytest.param(
+            first_topic_changed(neutral_deltas={METRICS[0].id: 0}),
+            "neutral_deltas",
+            id="missing-neutral-delta",
+        ),
+        pytest.param(
+            first_topic_changed(
+                neutral_deltas={m.id: CATALOG[0].max_delta[m.id] + 1 for m in METRICS}
+            ),
+            "within max_delta",
+            id="neutral-delta-beyond-limit",
+        ),
     ],
 )
 def test_validator_reports_broken_catalogs(catalog: tuple, problem: str) -> None:

@@ -9,6 +9,12 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 Side = Literal["for", "against"]
 Speaker = Literal["player", "opponent"]
+# The judge always names a winner; a close debate is a narrow victory.
+Winner = Literal["player", "opponent"]
+VictoryStrength = Literal["narrow", "clear", "decisive"]
+# full: validated metric changes applied. narrative_only: stage 2 rejected or skipped, no
+# metric changed. neutral: the topic's rule for an uncovered outcome applied neutral changes.
+ResultKind = Literal["full", "narrative_only", "neutral"]
 GameStatus = Literal["active", "finished"]
 SessionStatus = Literal[
     "pending",
@@ -146,8 +152,8 @@ class Evidence(BaseModel):
 
 
 class JudgeQualitative(BaseModel):
-    winner: Literal["player", "opponent", "draw"]
-    victory_strength: Literal["narrow", "clear", "decisive"]
+    winner: Winner
+    victory_strength: VictoryStrength
     narrative: str
     categories: list[CategoryChoice]
     evidence: list[Evidence] = []
@@ -155,7 +161,8 @@ class JudgeQualitative(BaseModel):
 
 class MetricDelta(BaseModel):
     metric_id: str
-    delta: float
+    # NaN and infinity are valid JSON numbers for Python, but no valid metric change.
+    delta: float = Field(allow_inf_nan=False)
     reason: str | None = None
 
 
@@ -163,12 +170,61 @@ class JudgeQuantitative(BaseModel):
     metric_deltas: list[MetricDelta]
 
 
+class MetricChange(BaseModel):
+    metric_id: str
+    name: str
+    before: float
+    # The judge's proposal; None when stage 2 produced none.
+    proposed_delta: float | None
+    applied_delta: float
+    after: float
+    # True when the metric's own bounds cut the change that was to be applied.
+    capped: bool
+
+
 class Verdict(BaseModel):
     session_no: int
+    result_kind: ResultKind
     qualitative: JudgeQualitative
-    quantitative: JudgeQuantitative
-    applied: bool
+    # None when stage 2 was skipped.
+    quantitative: JudgeQuantitative | None
     rejection_reason: str | None = None
-    metrics_before: list[Metric]
-    metrics_after: list[Metric]
+    adopted_side: Side
+    metric_changes: list[MetricChange]
     judge_model: str
+
+
+class EvaluationResult(BaseModel):
+    verdict: Verdict
+    game: GameSummary
+
+
+class SessionResult(BaseModel):
+    session_no: int
+    topic_title: str
+    player_side: Side
+    winner: Winner
+    victory_strength: VictoryStrength
+    result_kind: ResultKind
+    adopted_side: Side
+    metric_changes: list[MetricChange]
+
+
+class GameResults(BaseModel):
+    game_id: uuid.UUID
+    final_score: float
+    final_metrics: list[Metric]
+    sessions: list[SessionResult]
+    finished_at: dt.datetime
+
+
+class LeaderboardEntry(BaseModel):
+    rank: int
+    username: str
+    best_score: float
+
+
+class Leaderboard(BaseModel):
+    entries: list[LeaderboardEntry]
+    # The caller's own entry; None without a valid token or without a finished game.
+    me: LeaderboardEntry | None

@@ -6,9 +6,9 @@ All tests outside the frontend live here and run in CI on every pull request.
 tests/
   backend/
     conftest.py     Shared fixtures: in-memory SQLite database and an API test client
-    api/            Endpoint tests through the HTTP API (auth, topics, games, turns, verdicts)
+    api/            Endpoint tests through the HTTP API (auth, games, turns, evaluation, results)
     contract/       The backend serves exactly the endpoints in contracts/openapi.yaml
-    game/           Game rules without the API: topic catalog, speaking order, verdict rules
+    game/           Game rules without the API: topic catalog, speaking order, judge reports
     corpus/         Curated ParlaMint-TR excerpts and the corpus tool
     db/             Migrations match the models, have a single head and can be rolled back
 ```

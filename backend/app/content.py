@@ -24,8 +24,9 @@ ROUNDS_PER_SESSION = 3
 # Choice id the judge may use for an outcome the options do not cover; needs an explanation.
 OTHER_CHOICE = "other"
 
-# What a session gets when the judge reports an outcome the topic has no mapping for:
-# a narrative without metric changes, or the topic's neutral changes (used in WBS-3.3).
+# What a session gets when the judge reports an outcome the options do not cover (a choice
+# of OTHER_CHOICE): stage 2 is skipped, and the session gets a narrative without metric
+# changes, or the topic's neutral_deltas.
 UnknownClaimRule = Literal["narrative_only", "neutral"]
 
 
@@ -68,6 +69,10 @@ class TopicConfig:
     )
     categories: tuple[Category, ...] = GLOBAL_CATEGORIES
     unknown_claim_rule: UnknownClaimRule = "narrative_only"
+    # Changes applied under the "neutral" rule; each within max_delta.
+    neutral_deltas: dict[str, float] = field(
+        default_factory=lambda: {metric.id: 0 for metric in METRICS}
+    )
 
 
 def _topic(id: str, title: str, motion: str, for_: str, against: str) -> TopicConfig:
@@ -167,6 +172,13 @@ def validate_catalog(
             problems.append(f"{where}: max_delta must name exactly the metrics {metric_ids}")
         if any(limit <= 0 for limit in config.max_delta.values()):
             problems.append(f"{where}: every max_delta must be positive")
+        if set(config.neutral_deltas) != set(metric_ids):
+            problems.append(f"{where}: neutral_deltas must name exactly the metrics {metric_ids}")
+        elif any(
+            abs(delta) > config.max_delta.get(metric_id, 0)
+            for metric_id, delta in config.neutral_deltas.items()
+        ):
+            problems.append(f"{where}: every neutral delta must be within max_delta")
         category_ids = [category.id for category in config.categories]
         if not category_ids:
             problems.append(f"{where}: no outcome categories")
@@ -183,7 +195,8 @@ def validate_catalog(
 
 
 def final_score(values: dict[str, float]) -> float:
-    """PLACEHOLDER scoring (WBS-3.3): the mean of the final metric values."""
+    """PROVISIONAL scoring until the team agrees on the formula (ADR 0005): the mean of the
+    final metric values."""
     return round(sum(values.values()) / len(values), 1)
 
 

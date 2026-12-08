@@ -1,15 +1,19 @@
 """Game rules: create games, open sessions, take turns, judge sessions and apply results.
 
-These functions change ORM objects but never commit; the routes decide when to commit.
-
-The judge functions (finish_session and below) are not called yet: the evaluation endpoint
-that runs them arrives with WBS-3.3.
+These functions change ORM objects but never commit; the routes decide when to commit. The
+model calls (ask_opponent, run_judge) touch no database object, so routes run them outside
+any transaction.
 """
 
+import logging
+import math
+import time
 import uuid
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
+from typing import Any
 
 from fastapi import status
 from pydantic import ValidationError
@@ -19,7 +23,9 @@ from app.config import settings
 from app.content import METRICS, OTHER_CHOICE, TopicConfig, final_score
 from app.errors import ApiError
 from app.models import DebateSession, Game, Turn, User, Verdict
-from app.schemas import JudgeQualitative, JudgeQuantitative, Side, Speaker, Topic
+from app.schemas import JudgeQualitative, JudgeQuantitative, ResultKind, Side, Speaker, Topic
+
+logger = logging.getLogger(__name__)
 
 
 def opposite(side: Side) -> Side:
@@ -205,62 +211,163 @@ def add_opponent_turn(session: DebateSession, reply: ai.OpponentReply) -> Turn:
     return turn
 
 
-def finish_session(game: Game, session: DebateSession, config: TopicConfig) -> None:
-    verdict = judge_session(game, session, config)
-    session.verdict = verdict
-    session.status = "finished"
-    game.metrics = dict(verdict.metrics_after)
-    if session.session_no < len(game.sessions):
-        game.current_session = session.session_no + 1
-        game.sessions[session.session_no].status = "choosing_side"
-    else:
-        game.status = "finished"
-        game.final_score = final_score(game.metrics)
-        game.finished_at = datetime.now(UTC)
+# Evaluation (WBS-3.3, ADR 0005)
 
 
-def judge_session(game: Game, session: DebateSession, config: TopicConfig) -> Verdict:
-    judge = ai.get_judge()
+def evaluation_request(session: DebateSession) -> tuple[ai.JudgeRequest, TopicConfig]:
+    """What the judge needs for a session whose debate is over; fails for any other session."""
+    if session.status not in ("awaiting_evaluation", "evaluation_failed"):
+        raise ApiError(
+            status.HTTP_409_CONFLICT, "SESSION_NOT_ACTIVE", "The debate of this session is not over"
+        )
+    config = topic_config(session)
     request = ai.JudgeRequest(
         topic=Topic.model_validate(session.topic),
         player_side=session.player_side,
+        # Speaker and text stay separate, so the adapter can mark the player's text as data.
         transcript=[(str(t.id), ai.TranscriptLine(t.speaker, t.text)) for t in session.turns],
         category_options={c.id: c.choices for c in config.categories},
         metric_ids=[metric.id for metric in METRICS],
     )
-    try:
-        qualitative = judge.qualitative(request)
-        quantitative = judge.quantitative(request, qualitative)
-    except (ai.JudgeUnavailable, ValidationError) as exc:
-        raise ApiError(
-            status.HTTP_503_SERVICE_UNAVAILABLE,
-            "EVALUATION_FAILED",
-            "The judge could not evaluate the session",
-        ) from exc
+    return request, config
 
-    before = dict(game.metrics)
-    reason = validate_verdict(qualitative, quantitative, config, {str(t.id) for t in session.turns})
-    return Verdict(
-        qualitative=qualitative.model_dump(mode="json"),
-        quantitative=quantitative.model_dump(mode="json"),
-        applied=reason is None,
-        rejection_reason=reason,
-        metrics_before=before,
-        metrics_after=before if reason else apply_deltas(before, quantitative),
+
+@dataclass(frozen=True)
+class Judgement:
+    """The judge's validated result for a session, before it is stored."""
+
+    qualitative: JudgeQualitative
+    # The applied stage 2 report, or the last rejected one for display; None when there is none.
+    quantitative: JudgeQuantitative | None
+    result_kind: ResultKind
+    # The change to apply per metric id; a metric not named changes by 0.
+    deltas: dict[str, float]
+    rejection_reason: str | None
+    needs_review: bool
+    judge_model: str
+
+
+# Like the opponent's calls: a try can be abandoned when its time is up, even if the adapter
+# does not enforce a timeout itself.
+_judge_calls = ThreadPoolExecutor(max_workers=8, thread_name_prefix="judge")
+
+
+def ask_stage[R](
+    stage: str,
+    ask: Callable[[ai.JudgeRequest], R],
+    request: ai.JudgeRequest,
+    validate: Callable[[R], str | None],
+    deadline: float,
+) -> tuple[R | None, R | None, str]:
+    """One judge stage, tried 1 + settings.judge_retries times until its report passes
+    `validate`. A try may take settings.ai_timeout_seconds, and none runs past `deadline`
+    (a time.monotonic() value).
+
+    Returns (report, None, "") for a valid report, otherwise (None, the last rejected report or
+    None, why the last try failed). Why a report was rejected is sent with the next try as
+    `feedback`, so a real adapter can constrain its prompt.
+    """
+    tries = 1 + settings.judge_retries
+    rejected: R | None = None
+    feedback: str | None = None
+    reason = ""
+    for attempt in range(1, tries + 1):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            reason = "The evaluation ran out of time"
+            logger.warning("Judge %s: no time left for try %d of %d", stage, attempt, tries)
+            break
+        # A try that the budget cuts short leaves no time for another one.
+        cut_by_budget = remaining < settings.ai_timeout_seconds
+        try:
+            report = _judge_calls.submit(ask, replace(request, feedback=feedback)).result(
+                timeout=min(settings.ai_timeout_seconds, remaining)
+            )
+        except TimeoutError:
+            if cut_by_budget:
+                reason = "The evaluation ran out of time"
+                logger.warning("Judge %s, try %d of %d: %s", stage, attempt, tries, reason)
+                break
+            reason = "The judge did not answer in time"
+        except ai.JudgeUnavailable as exc:
+            reason = f"The judge is unavailable: {exc}".removesuffix(": ")
+        except ValidationError as exc:
+            reason = feedback = "The report does not match the schema: " + "; ".join(
+                f"{'.'.join(map(str, error['loc']))}: {error['msg']}" for error in exc.errors()
+            )
+        else:
+            invalid = validate(report)
+            if invalid is None:
+                return report, None, ""
+            rejected, reason, feedback = report, invalid, invalid
+        logger.warning("Judge %s, try %d of %d failed: %s", stage, attempt, tries, reason)
+    return None, rejected, reason
+
+
+def run_judge(request: ai.JudgeRequest, config: TopicConfig) -> Judgement | None:
+    """Both judge stages with validation and retries (FR-09 to FR-11), within
+    settings.evaluation_budget_seconds. None when stage 1 fails; when only stage 2 fails, the
+    result is narrative-only. Touches no database object."""
+    judge = ai.get_judge()
+    deadline = time.monotonic() + settings.evaluation_budget_seconds
+    turn_ids = {turn_id for turn_id, _ in request.transcript}
+
+    qualitative, _, reason = ask_stage(
+        "stage 1",
+        judge.qualitative,
+        request,
+        lambda report: validate_qualitative(report, config, turn_ids),
+        deadline,
+    )
+    if qualitative is None:
+        logger.error("Evaluation of topic %r failed in stage 1: %s", request.topic.id, reason)
+        return None
+
+    # Without a valid stage 2 the result is narrative-only, and the team reviews it.
+    narrative_only = Judgement(
+        qualitative=qualitative,
+        quantitative=None,
+        result_kind="narrative_only",
+        deltas={},
+        rejection_reason=None,
+        needs_review=True,
         judge_model=judge.model_name,
     )
 
+    if any(choice.choice_id == OTHER_CHOICE for choice in qualitative.categories):
+        # An outcome the options do not cover: no metric changes are asked for, and the
+        # topic's rule decides (UC-05 A1).
+        logger.warning("Evaluation of topic %r found an uncovered outcome", request.topic.id)
+        if config.unknown_claim_rule == "neutral":
+            return replace(narrative_only, result_kind="neutral", deltas=config.neutral_deltas)
+        return narrative_only
 
-def validate_verdict(
-    qualitative: JudgeQualitative,
-    quantitative: JudgeQuantitative,
-    config: TopicConfig,
-    turn_ids: set[str],
+    quantitative, rejected, reason = ask_stage(
+        "stage 2",
+        lambda req: judge.quantitative(req, qualitative),
+        request,
+        lambda report: validate_quantitative(report, config),
+        deadline,
+    )
+    if quantitative is None:
+        logger.error("Evaluation of topic %r failed in stage 2: %s", request.topic.id, reason)
+        return replace(narrative_only, quantitative=rejected, rejection_reason=reason)
+    return replace(
+        narrative_only,
+        quantitative=quantitative,
+        result_kind="full",
+        deltas={item.metric_id: item.delta for item in quantitative.metric_deltas},
+        needs_review=False,
+    )
+
+
+def validate_qualitative(
+    report: JudgeQualitative, config: TopicConfig, turn_ids: set[str]
 ) -> str | None:
-    """Return why the judge's report cannot be applied, or None if it is valid."""
+    """Why a stage 1 report cannot be used, or None if it is valid (FR-09, FR-11)."""
     options = {c.id: c.choices for c in config.categories}
     seen: set[str] = set()
-    for choice in qualitative.categories:
+    for choice in report.categories:
         if choice.category_id not in options:
             return f"Unknown category {choice.category_id!r}"
         if choice.category_id in seen:
@@ -271,27 +378,105 @@ def validate_verdict(
                 return f"Category {choice.category_id!r} is 'other' without an explanation"
         elif choice.choice_id not in options[choice.category_id]:
             return f"Unknown choice {choice.choice_id!r} for {choice.category_id!r}"
-    for evidence in qualitative.evidence:
+    if missing := [category_id for category_id in options if category_id not in seen]:
+        return f"No choice for the categories {missing}"
+    if not report.narrative.strip():
+        return "The narrative is empty"
+    if not report.evidence:
+        return "No transcript turn is cited as evidence"
+    for evidence in report.evidence:
         if evidence.turn_id not in turn_ids:
             return f"Evidence cites unknown turn {evidence.turn_id!r}"
+    return None
 
-    seen = set()
-    for item in quantitative.metric_deltas:
+
+def validate_quantitative(report: JudgeQuantitative, config: TopicConfig) -> str | None:
+    """Why a stage 2 report cannot be applied, or None if it is valid (FR-10, FR-11)."""
+    seen: set[str] = set()
+    for item in report.metric_deltas:
         if item.metric_id not in config.max_delta:
             return f"Unknown metric {item.metric_id!r}"
         if item.metric_id in seen:
             return f"Metric {item.metric_id!r} changed twice"
         seen.add(item.metric_id)
+        # The schema already refuses NaN and infinity; this also covers unvalidated reports.
+        if not math.isfinite(item.delta):
+            return f"Change for {item.metric_id!r} is not a finite number"
         if abs(item.delta) > config.max_delta[item.metric_id]:
             return f"Change {item.delta} for {item.metric_id!r} exceeds the topic's limit"
+    if missing := [metric_id for metric_id in config.max_delta if metric_id not in seen]:
+        return f"No change proposed for the metrics {missing}"
     return None
 
 
-def apply_deltas(values: dict[str, float], quantitative: JudgeQuantitative) -> dict[str, float]:
-    bounds = {metric.id: metric for metric in METRICS}
-    result = dict(values)
-    for item in quantitative.metric_deltas:
-        metric = bounds[item.metric_id]
-        value = result[item.metric_id] + item.delta
-        result[item.metric_id] = min(metric.max, max(metric.min, value))
-    return result
+def metric_changes(
+    values: dict[str, float], deltas: dict[str, float], proposed: dict[str, float]
+) -> list[dict[str, Any]]:
+    """What applying `deltas` does to every metric. A metric stops at its own bounds; the
+    change is then marked capped, so it is shown and never cut silently."""
+    changes = []
+    for metric in METRICS:
+        before, delta = values[metric.id], deltas.get(metric.id, 0)
+        after = min(metric.max, max(metric.min, before + delta))
+        capped = after != before + delta
+        changes.append(
+            {
+                "metric_id": metric.id,
+                "before": before,
+                "proposed_delta": proposed.get(metric.id),
+                "applied_delta": after - before if capped else delta,
+                "after": after,
+                "capped": capped,
+            }
+        )
+    return changes
+
+
+def store_verdict(game: Game, session: DebateSession, judgement: Judgement) -> Verdict:
+    """Store the judgement and what it does to every metric; the session is then `evaluated`.
+    Nothing is applied to the game yet (apply_verdict)."""
+    proposed = (
+        {item.metric_id: item.delta for item in judgement.quantitative.metric_deltas}
+        if judgement.quantitative
+        else {}
+    )
+    side, winner = session.player_side, judgement.qualitative.winner
+    session.verdict = Verdict(
+        result_kind=judgement.result_kind,
+        qualitative=judgement.qualitative.model_dump(mode="json"),
+        quantitative=(
+            judgement.quantitative.model_dump(mode="json") if judgement.quantitative else None
+        ),
+        rejection_reason=judgement.rejection_reason,
+        # The winning side's policy is adopted (FR-12).
+        adopted_side=side if winner == "player" else opposite(side),
+        metric_changes=metric_changes(game.metrics, judgement.deltas, proposed),
+        needs_review=judgement.needs_review,
+        judge_model=judgement.judge_model,
+    )
+    session.status = "evaluated"
+    return session.verdict
+
+
+def mark_evaluation_failed(session: DebateSession) -> None:
+    """Stage 1 failed: metrics stay unchanged and the evaluation can be repeated."""
+    session.status = "evaluation_failed"
+
+
+def apply_verdict(game: Game, session: DebateSession) -> None:
+    """Apply the stored verdict of an `evaluated` session: its metric changes, then the next
+    session opens or the game finishes with its final score (FR-12, FR-13). The session is
+    `finished` afterwards, so the verdict is never applied twice."""
+    if session.status != "evaluated" or session.verdict is None:
+        raise ValueError(f"Session {session.session_no} has no verdict waiting to be applied")
+    game.metrics = game.metrics | {
+        change["metric_id"]: change["after"] for change in session.verdict.metric_changes
+    }
+    session.status = "finished"
+    if session.session_no < len(game.sessions):
+        game.current_session = session.session_no + 1
+        game.sessions[session.session_no].status = "choosing_side"
+    else:
+        game.status = "finished"
+        game.final_score = final_score(game.metrics)
+        game.finished_at = datetime.now(UTC)
