@@ -227,7 +227,7 @@ def evaluation_request(session: DebateSession) -> tuple[ai.JudgeRequest, TopicCo
         # Speaker and text stay separate, so the adapter can mark the player's text as data.
         transcript=[(str(t.id), ai.TranscriptLine(t.speaker, t.text)) for t in session.turns],
         category_options={c.id: c.choices for c in config.categories},
-        metric_ids=[metric.id for metric in METRICS],
+        max_delta=config.max_delta,
     )
     return request, config
 

@@ -7,6 +7,7 @@ tests/
   backend/
     conftest.py     Shared fixtures: in-memory SQLite database and an API test client
     api/            Endpoint tests through the HTTP API (auth, games, turns, evaluation, results)
+    ai/             The real judge adapter against a fake model server
     contract/       The backend serves exactly the endpoints in contracts/openapi.yaml
     game/           Game rules without the API: topic catalog, speaking order, judge reports
     corpus/         Curated ParlaMint-TR excerpts and the corpus tool

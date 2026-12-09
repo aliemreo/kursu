@@ -1,4 +1,5 @@
-"""AI adapters: the opponent and the two-stage judge. LLM_PROVIDER selects the implementation."""
+"""AI adapters: the opponent and the two-stage judge. LLM_PROVIDER selects the implementation
+(JUDGE_PROVIDER overrides it for the judge)."""
 
 from app.ai.judge import Judge, JudgeRequest, JudgeUnavailable, MockJudge
 from app.ai.opponent import (
@@ -19,9 +20,16 @@ def get_opponent() -> Opponent:
 
 
 def get_judge() -> Judge:
-    if settings.llm_provider == "mock":
+    provider = settings.active_judge_provider
+    if provider == "mock":
         return MockJudge()
-    raise ValueError(f"Unknown LLM_PROVIDER for the judge: {settings.llm_provider!r}")
+    if provider == "openai-compatible":
+        # Imported here, so the mocks start without loading LangChain.
+        from app.ai.llm import chat_model
+        from app.ai.llm_judge import LLMJudge
+
+        return LLMJudge(chat_model(settings.judge_model), settings.judge_model)
+    raise ValueError(f"Unknown provider for the judge: {provider!r}")
 
 
 __all__ = [
