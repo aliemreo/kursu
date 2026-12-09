@@ -1,0 +1,37 @@
+# Pinned 2026-10-21. Environment: WSL2 Ubuntu, venv at ~/venvs/kursu created with
+#   uv venv --managed-python --python 3.12 ~/venvs/kursu      (Python 3.12.13; uv's Python ships the C headers
+#   that Triton needs at runtime; Ubuntu's python3.12 lacks them without python3.12-dev)
+# Unsloth 2026.10.7 caps transformers<=5.17.0, trl<=1.15.0, datasets<5, so those are pinned below the latest.
+# xformers is not installed: the published wheel was built for torch 2.10 and Unsloth uses PyTorch attention instead.
+
+# Steps 1-2: data
+transformers==5.17.0
+tokenizers==0.23.3
+huggingface-hub==1.33.0
+datasketch==2.0.0
+sentencepiece==0.2.1
+jinja2==3.1.6
+numpy==2.5.4
+scipy==1.18.1
+pyyaml==6.0.3
+
+# Steps 3-6: training stack (tested in the Step 3 bake-off and the Step 4 smoke test on the RTX 4080 Laptop)
+unsloth==2026.10.7
+unsloth-zoo==2026.10.7
+torch==2.14.1              # CUDA 13.0 build (+cu130), the default PyPI wheel
+torchvision==0.29.1
+torchao==0.18.0
+triton==3.8.0
+trl==1.15.0
+peft==0.21.2
+bitsandbytes==0.50.2
+datasets==4.8.5
+accelerate==1.15.0
+safetensors==0.8.0
+hf-transfer==0.1.9
+
+# Reports (loss curve PNG, scripts/plot_train.py)
+matplotlib==3.10.7
+
+# Step 5 evaluation (language ID for the Turkish-share check)
+lingua-language-detector==2.2.0

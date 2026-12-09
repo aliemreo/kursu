@@ -1,0 +1,252 @@
+{
+ "pair01": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00002"
+ },
+ "pair02": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00003"
+ },
+ "pair03": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00005"
+ },
+ "pair04": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00007"
+ },
+ "pair05": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00010"
+ },
+ "pair06": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00011"
+ },
+ "pair07": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00012"
+ },
+ "pair08": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00016"
+ },
+ "pair09": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00017"
+ },
+ "pair10": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00018"
+ },
+ "pair11": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00019"
+ },
+ "pair12": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00020"
+ },
+ "pair13": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00021"
+ },
+ "pair14": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00023"
+ },
+ "pair15": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00024"
+ },
+ "pair16": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00025"
+ },
+ "pair17": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00026"
+ },
+ "pair18": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00027"
+ },
+ "pair19": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00028"
+ },
+ "pair20": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00029"
+ },
+ "pair21": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00031"
+ },
+ "pair22": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00033"
+ },
+ "pair23": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00034"
+ },
+ "pair24": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00035"
+ },
+ "pair25": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00036"
+ },
+ "pair26": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00037"
+ },
+ "pair27": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00038"
+ },
+ "pair28": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00039"
+ },
+ "pair29": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00041"
+ },
+ "pair30": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00042"
+ },
+ "pair31": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00043"
+ },
+ "pair32": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00044"
+ },
+ "pair33": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00046"
+ },
+ "pair34": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00048"
+ },
+ "pair35": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00049"
+ },
+ "pair36": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00050"
+ },
+ "pair37": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00051"
+ },
+ "pair38": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00054"
+ },
+ "pair39": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00055"
+ },
+ "pair40": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00056"
+ },
+ "pair41": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00057"
+ },
+ "pair42": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00059"
+ },
+ "pair43": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00060"
+ },
+ "pair44": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00061"
+ },
+ "pair45": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00062"
+ },
+ "pair46": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00063"
+ },
+ "pair47": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00064"
+ },
+ "pair48": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00065"
+ },
+ "pair49": {
+  "X": "base",
+  "Y": "human",
+  "test_id": "test-00066"
+ },
+ "pair50": {
+  "X": "human",
+  "Y": "base",
+  "test_id": "test-00068"
+ }
+}
