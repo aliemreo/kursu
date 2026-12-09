@@ -22,6 +22,7 @@ backend/     FastAPI service (Python 3.12)
 frontend/    React + TypeScript app (Vite)
 tests/       Backend, contract and migration tests (see tests/README.md)
 contracts/   OpenAPI contract shared by frontend and backend
+finetune/    Optional opponent fine-tuning experiment (see finetune/README.md)
 docs/        Charter, project plan, design decisions, AI-assistance log
 .github/     CI workflow, pull request and issue templates
 ```

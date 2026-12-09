@@ -1,0 +1,40 @@
+# Step 4 training configuration (values from the plan, base model chosen in Step 3: reports/bakeoff.md)
+model: unsloth/Qwen3.5-9B        # 4-bit NF4 base (QLoRA), loaded by scripts/common.py:load_model
+max_seq_length: 2048
+seed: 3407
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0
+  targets: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+batch:
+  per_device: 2                  # fall back to 1 x 16 if memory is tight (decided by the smoke test)
+  grad_accum: 8                  # effective 16
+
+optim:
+  name: adamw_8bit
+  lr: 1.0e-4
+  scheduler: cosine
+  warmup: 0.03                   # ratio of steps
+  weight_decay: 0.01
+
+precision: bf16
+gradient_checkpointing: unsloth
+assistant_only_loss: true        # system and user tokens masked
+packing: false
+epochs: 1
+max_steps: null                  # set from the throughput test so the run ends within the time budget
+
+eval_save_every: 250
+keep_best: 3                     # by eval loss (the latest checkpoint is also kept, for resuming)
+early_stop_rises: 3              # stop if validation loss rises on 3 consecutive evaluations
+time_budget_hours: 7
+vram_limit_mib: 11264            # 11 GB
+
+paths:
+  train: data/processed/train.jsonl
+  val: data/processed/val.jsonl
+  output_dir: outputs/run
+  adapter_dir: outputs/adapter_best
