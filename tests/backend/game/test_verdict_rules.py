@@ -29,7 +29,7 @@ REQUEST = ai.JudgeRequest(
         (OTHER_TURN_ID, ai.TranscriptLine("opponent", "Kaynaklar sınırlıdır.")),
     ],
     category_options={c.id: c.choices for c in CONFIG.categories},
-    metric_ids=[m.id for m in METRICS],
+    max_delta=CONFIG.max_delta,
 )
 
 

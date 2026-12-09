@@ -23,10 +23,14 @@ class JudgeRequest:
     player_side: Side
     transcript: list[tuple[str, TranscriptLine]]  # (turn id, line)
     category_options: dict[str, tuple[str, ...]]  # category id -> allowed choice ids
-    metric_ids: list[str]
+    max_delta: dict[str, float]  # metric id -> largest allowed absolute change
     # On a retry: why the game engine rejected the previous report of the same stage, so the
     # adapter can send a more constrained prompt. None on a first try.
     feedback: str | None = None
+
+    @property
+    def metric_ids(self) -> list[str]:
+        return list(self.max_delta)
 
 
 class Judge(Protocol):
