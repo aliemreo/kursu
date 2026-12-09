@@ -12,4 +12,4 @@
 - [ ] Tests added or updated for the change
 - [ ] `contracts/openapi.yaml` updated if the API changed
 - [ ] No secrets, `.env` files, datasets or model weights committed
-- [ ] AI assistance (if any) recorded in `docs/AI_CONTRIBUTIONS.md`
+- [ ] AI assistance (if any) recorded in `docs/AI_CONTRIBUTIONS.md`, with time and tokens

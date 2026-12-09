@@ -35,3 +35,6 @@ matplotlib==3.10.7
 
 # Step 5 evaluation (language ID for the Turkish-share check)
 lingua-language-detector==2.2.0
+
+# Temporary demo UI (scripts/web_ui.py)
+gradio==6.30.0

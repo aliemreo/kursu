@@ -1,0 +1,42 @@
+# Step 4, v3 run: short argumentative replies in the web UI's chat format (reports/data_card_v3.md).
+# Differences from configs/train_v2.yaml: 2 epochs (small set of short examples; the best checkpoint by validation
+# loss is kept and early stopping still applies), lr 1e-4 (the plan's default), eval/save every 25 steps, v3 paths.
+model: unsloth/Qwen3.5-9B        # 4-bit NF4 base (QLoRA), loaded by scripts/common.py:load_model
+max_seq_length: 2048
+seed: 3407
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0
+  targets: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+batch:
+  per_device: 2
+  grad_accum: 8                  # effective 16
+
+optim:
+  name: adamw_8bit
+  lr: 1.0e-4
+  scheduler: cosine
+  warmup: 0.03                   # ratio of steps
+  weight_decay: 0.01
+
+precision: bf16
+gradient_checkpointing: unsloth
+assistant_only_loss: true        # system and user tokens masked
+packing: false
+epochs: 2
+max_steps: null                  # epochs decide; the deadline still caps
+
+eval_save_every: 25
+keep_best: 3                     # by eval loss (the latest checkpoint is also kept, for resuming)
+early_stop_rises: 3              # stop if validation loss rises on 3 consecutive evaluations
+time_budget_hours: 7
+vram_limit_mib: 11264            # 11 GB
+
+paths:
+  train: data/processed/v3/train.jsonl
+  val: data/processed/v3/val.jsonl
+  output_dir: outputs/run_v3
+  adapter_dir: outputs/adapter_v3

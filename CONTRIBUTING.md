@@ -24,7 +24,7 @@ Short imperative messages, optionally prefixed with the area: `backend: add sess
 
 ## AI-assisted work
 
-AI coding assistants may be used for routine code, but every use is recorded in [docs/AI_CONTRIBUTIONS.md](docs/AI_CONTRIBUTIONS.md) with the task, the time spent and the human reviewer. AI-generated code is reviewed like any other code.
+AI coding assistants may be used for routine code, but every use is recorded in [docs/AI_CONTRIBUTIONS.md](docs/AI_CONTRIBUTIONS.md) with the task, the time spent, the tokens used and the human reviewer. AI-generated code is reviewed like any other code.
 
 ## Repository settings (one-time, by the repository owner)
 
