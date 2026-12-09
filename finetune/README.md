@@ -16,10 +16,16 @@ the processed data, checkpoints and weights are never committed (`data/`, `outpu
 |---|---|---|---|---|
 | v1 | Plan as written: 24,000 examples, 70% rebuttal pairs, 30% position speeches | 0.911 (1.052) | 2% | [eval_report_rep1.1.md](reports/eval_report_rep1.1.md) |
 | v2 | Real rebuttals only (B answers the speech directly before it), lr 5e-5 | 0.982 (1.127) | 4% | [eval_report_v2.md](reports/eval_report_v2.md) |
+| v3 | Short replies (40–110 words) paired with the part of A they answer; pairs kept only if the base model, as a zero-shot judge, sees a counter-argument | 0.953 (1.135) | 10% | [eval_report_v3.md](reports/eval_report_v3.md) |
+| v4 | v3 + preference tuning (DPO) on 549 pairs of its own replies, ranked by the base model as a judge | 0.970 (1.135) | 30% | [eval_report_v4.md](reports/eval_report_v4.md) |
+| v5 | Real MP passages as targets; the opponent text they answer is written by the base model (back-translation) | 0.979 (1.135) | 12% | [eval_report_v5.md](reports/eval_report_v5.md) |
 
-Both versions predict real replies better than the base model (lower bits per character) but lose
-the blind A/B comparison: they copy the floor style (procedure, addresses to the minister,
-repetition) instead of answering the opponent. The success bar is in Step 5 below.
+v1 and v2 use their own 2022 test sets; v3–v5 share the v3 test set. Every version predicts real
+replies better than the base model (lower bits per character) but loses the blind A/B comparison.
+v1 and v2 copy the floor style (procedure, addresses to the minister, repetition) instead of
+answering the opponent. Shorter, filtered pairs (v3) and especially preference tuning (v4) help, but
+no version reaches the 65% bar in Step 5 below. v6 (DPO of v5 with a pairwise judge calibrated
+against the blind rater, `scripts/v6_judge.py`, `run_v6_chain.sh`) was prepared but not run.
 
 ## Setup
 
@@ -42,6 +48,9 @@ laptop awake during long runs.
 | 3 Bake-off | `bash scripts/run_bakeoff.sh <model-key> bpc generate train`, then `python scripts/03_bakeoff.py --phase report` |
 | 4 Training | `bash scripts/run_smoke.sh`, then `powershell -File scripts\start_training.ps1 [-Config configs/train_v2.yaml]` |
 | 5 Evaluation | `powershell -File scripts\start_eval.ps1 -Tag <tag> ...`, rate `reports/ab_sheet_<tag>.md`, then `scripts\score_ab.ps1 -Tag <tag>` |
+| v3–v6 | One chain per version, from judging or sampling to evaluation: `bash scripts/run_v3_chain.sh` (also `run_v4_chain.sh`, `run_v5_chain.sh`, `run_v6_chain.sh`); rerunning skips finished steps |
+| Chat check | `bash scripts/run_chat_check.sh <tag> base= <name>=outputs/adapter_<v>`: scripted turn-based debates |
+| Demo UI | `python scripts/web_ui.py` (Gradio, localhost only by default; outputs pass through the anonymiser in `output_filter.py`) |
 
 `scripts/explore/` holds one-off diagnostics (counts and short excerpts only) that informed the
 decisions in the data cards and evaluation reports.
@@ -49,8 +58,9 @@ decisions in the data cards and evaluation reports.
 ## Layout
 
 ```
-configs/    training configurations (train.yaml = v1, train_v2.yaml)
-scripts/    numbered pipeline steps, shared helpers (common.py), runners, explore/ diagnostics
+configs/    training configurations (train.yaml = v1, train_v2/v3/v5.yaml; v4 is DPO, scripts/v4_dpo.py)
+scripts/    numbered pipeline steps, version scripts (02_build_v3/v5, v4_*, v5_*, v6_*), shared
+            helpers (common.py, chat_prompt.py, yes_judge.py), runners, explore/ diagnostics
 reports/    data cards, bake-off, training logs, evaluation reports and blind A/B sheets
 data/       raw corpus and processed JSONL (gitignored)
 outputs/    checkpoints, adapters, logs (gitignored)
