@@ -1,12 +1,12 @@
 /*
- * Frontend ile backend arasındaki veri sözleşmesi. contracts/openapi.yaml (v0.3) ile birebir
+ * Frontend ile backend arasındaki veri sözleşmesi. contracts/openapi.yaml (v0.3.0) ile birebir
  * aynı alan adlarını kullanır; sözleşme değişirse önce orası, sonra bu dosya güncellenir.
  * Mock ve gerçek API bu tipleri kullanır.
  */
 
 export type Side = 'for' | 'against';
 export type Speaker = 'player' | 'opponent';
-export type Winner = 'player' | 'opponent' | 'draw';
+export type Winner = 'player' | 'opponent';
 export type VictoryStrength = 'narrow' | 'clear' | 'decisive';
 export type ResultKind = 'full' | 'narrative_only' | 'neutral';
 export type GameStatus = 'active' | 'finished';
@@ -204,7 +204,7 @@ export interface Verdict {
   qualitative: JudgeQualitative;
   quantitative: JudgeQuantitative | null;
   rejection_reason?: string | null;
-  adopted_side: Side | null;
+  adopted_side: Side;
   metric_changes: MetricChange[];
   judge_model: string;
 }
@@ -221,7 +221,7 @@ export interface SessionResult {
   winner: Winner;
   victory_strength: VictoryStrength;
   result_kind: ResultKind;
-  adopted_side: Side | null;
+  adopted_side: Side;
   metric_changes: MetricChange[];
 }
 

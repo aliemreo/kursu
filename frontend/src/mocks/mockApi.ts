@@ -182,7 +182,10 @@ function addOpponentTurn(session: Session): Turn {
   return turn;
 }
 
-/** Mock hakem: karakter uzunluğuna dayalı deterministik bir değerlendirme üretir. */
+/**
+ * Mock hakem: karakter uzunluğuna dayalı deterministik bir değerlendirme üretir.
+ * Backend'deki gibi beraberlik yoktur (ADR 0005): eşitlikte rakip dar farkla kazanır.
+ */
 function judge(session: Session, metrics: Metric[]): Verdict {
   const charsBy = (speaker: Speaker) =>
     session.turns
@@ -193,13 +196,11 @@ function judge(session: Session, metrics: Metric[]): Verdict {
   const opponentChars = charsBy('opponent');
   const margin = Math.abs(playerChars - opponentChars) / Math.max(playerChars + opponentChars, 1);
 
-  const winner: Winner =
-    margin < 0.03 ? 'draw' : playerChars > opponentChars ? 'player' : 'opponent';
+  const winner: Winner = playerChars > opponentChars ? 'player' : 'opponent';
   const victoryStrength: VictoryStrength =
     margin < 0.1 ? 'narrow' : margin < 0.25 ? 'clear' : 'decisive';
   const playerSide = session.player_side as Side;
-  const adoptedSide: Side | null =
-    winner === 'draw' ? null : winner === 'player' ? playerSide : opposite(playerSide);
+  const adoptedSide: Side = winner === 'player' ? playerSide : opposite(playerSide);
 
   const winningTurn = session.turns.find((t) => t.speaker === (winner === 'opponent' ? 'opponent' : 'player'));
   const categories: CategoryChoice[] = [
@@ -209,14 +210,11 @@ function judge(session: Session, metrics: Metric[]): Verdict {
 
   const sign = winner === 'player' ? 1 : -1;
   const factor = VICTORY_FACTOR[victoryStrength];
-  const deltas =
-    winner === 'draw'
-      ? []
-      : metrics.map((metric, index) => ({
-          metric_id: metric.id,
-          delta: clamp(Math.round(BASE_DELTA[index % BASE_DELTA.length] * sign * factor), -MAX_DELTA, MAX_DELTA),
-          reason: 'Mock hakem: argüman uzunluğu ve tutarlılık.',
-        }));
+  const deltas = metrics.map((metric, index) => ({
+    metric_id: metric.id,
+    delta: clamp(Math.round(BASE_DELTA[index % BASE_DELTA.length] * sign * factor), -MAX_DELTA, MAX_DELTA),
+    reason: 'Mock hakem: argüman uzunluğu ve tutarlılık.',
+  }));
 
   const metricChanges: MetricChange[] = metrics.map((metric) => {
     const proposed = deltas.find((d) => d.metric_id === metric.id)?.delta ?? null;
@@ -233,15 +231,13 @@ function judge(session: Session, metrics: Metric[]): Verdict {
   });
 
   const narrative =
-    winner === 'draw'
-      ? 'İki taraf da benzer güçte argümanlar sundu; hakem bir tarafı öne çıkarmadı ve politika değişmedi.'
-      : winner === 'player'
-        ? 'Savunmanız daha tutarlı, daha iyi kanıtlanmış ve karşı argümanlara daha doğrudan yanıt veren bir yapıya sahipti.'
-        : 'Rakibin savunması daha tutarlı ve karşı argümanlara daha doğrudan yanıt veren bir yapıya sahipti.';
+    winner === 'player'
+      ? 'Savunmanız daha tutarlı, daha iyi kanıtlanmış ve karşı argümanlara daha doğrudan yanıt veren bir yapıya sahipti.'
+      : 'Rakibin savunması daha tutarlı ve karşı argümanlara daha doğrudan yanıt veren bir yapıya sahipti.';
 
   return {
     session_no: session.session_no,
-    result_kind: winner === 'draw' ? 'neutral' : 'full',
+    result_kind: 'full',
     qualitative: {
       winner,
       victory_strength: victoryStrength,
@@ -251,7 +247,7 @@ function judge(session: Session, metrics: Metric[]): Verdict {
         ? [{ turn_id: winningTurn.id, quote: winningTurn.text.slice(0, 140) }]
         : [],
     },
-    quantitative: winner === 'draw' ? null : { metric_deltas: deltas },
+    quantitative: { metric_deltas: deltas },
     rejection_reason: null,
     adopted_side: adoptedSide,
     metric_changes: metricChanges,

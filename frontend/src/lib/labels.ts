@@ -16,7 +16,6 @@ export const SPEAKER_LABELS: Record<Speaker, string> = {
 export const WINNER_LABELS: Record<Winner, string> = {
   player: 'Siz kazandınız',
   opponent: 'Rakip kazandı',
-  draw: 'Berabere',
 };
 
 export const SIDE_LABELS: Record<Side, string> = {
