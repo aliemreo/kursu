@@ -43,6 +43,8 @@ export function DebatePage() {
   const [draft, setDraft] = useState('');
   // Gönderilen argüman sunucu yanıtını beklemeden konuşmada gösterilir.
   const [pendingText, setPendingText] = useState<string | null>(null);
+  // Rakibin o ana kadar yazdığı metin; yanıt kelime kelime gelir (ADR 0009).
+  const [streamText, setStreamText] = useState<string | null>(null);
   const [busy, setBusy] = useState<Busy>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [lastVerdict, setLastVerdict] = useState<{
@@ -71,11 +73,12 @@ export function DebatePage() {
       setBusy('opponent');
       setActionError(null);
       try {
-        const result = await api.requestOpponentTurn(current.id, sessionNo);
+        const result = await api.streamOpponentTurn(current.id, sessionNo, setStreamText);
         replaceSession(current, result.session);
       } catch (err) {
         setActionError(toUserMessage(err));
       } finally {
+        setStreamText(null);
         setBusy(null);
       }
     },
@@ -193,6 +196,8 @@ export function DebatePage() {
       const result = await api.submitTurn(current.id, session!.session_no, {
         text,
         client_turn_id: clientTurnId.current,
+        // Rakip yanıtı ayrıca, yazıldıkça istenir (aşağıdaki otomatik istek).
+        opponent_reply: 'deferred',
       });
       replaceSession(current, result.session);
       clientTurnId.current = newUuid();
@@ -270,19 +275,29 @@ export function DebatePage() {
         />
       )}
       {(busy === 'opponent' || (busy === 'send' && pendingText && opponentReplies)) && (
-        <li className="turn turn--opponent turn--typing" aria-label="Rakip yanıt hazırlıyor">
+        <li
+          className={cx('turn turn--opponent', !streamText && 'turn--typing')}
+          aria-label={streamText ? 'Rakip konuşuyor' : 'Rakip yanıt hazırlıyor'}
+        >
           <span className="avatar avatar--opponent" aria-hidden="true">
             YZ
           </span>
           <div className="turn__content">
-            <p className="turn__bubble">
-              <span className="typing-dots" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </span>
-              Rakip yanıt hazırlıyor
-            </p>
+            {streamText ? (
+              <p className="turn__bubble">
+                {streamText}
+                <span className="stream-caret" aria-hidden="true" />
+              </p>
+            ) : (
+              <p className="turn__bubble">
+                <span className="typing-dots" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                Rakip yanıt hazırlıyor
+              </p>
+            )}
           </div>
         </li>
       )}
@@ -384,6 +399,7 @@ export function DebatePage() {
         metrics={game.metrics}
         busy={busy}
         pendingText={pendingText}
+        opponentText={streamText}
         onChooseSide={(side) => void handleChooseSide(side)}
         focus={focus}
         notice={notice}

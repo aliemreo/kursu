@@ -1,3 +1,5 @@
+import re
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import Protocol
 
@@ -38,8 +40,23 @@ class Opponent(Protocol):
     def reply(self, request: OpponentRequest) -> OpponentReply: ...
 
 
+class StreamingOpponent(Opponent, Protocol):
+    """An opponent that can also send its reply as it is written (ADR 0009)."""
+
+    def stream(self, request: OpponentRequest) -> Iterator[str | OpponentReply]:
+        """Pieces of the reply's text, then the final reply, whose text counts (it may differ
+        from the pieces). Raises OpponentUnavailable like reply()."""
+        ...
+
+
 class MockOpponent:
     """Deterministic replies for development and tests; no model needed."""
+
+    def stream(self, request: OpponentRequest) -> Iterator[str | OpponentReply]:
+        """The mock reply word by word, so streaming works without a model."""
+        reply = self.reply(request)
+        yield from re.findall(r"\S+\s*", reply.text)
+        yield reply
 
     def reply(self, request: OpponentRequest) -> OpponentReply:
         position = getattr(request.topic.positions, "for_" if request.side == "for" else "against")

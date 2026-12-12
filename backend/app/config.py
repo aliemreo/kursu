@@ -30,6 +30,18 @@ class Settings(BaseSettings):
     llm_base_url: str = ""
     llm_api_key: str = ""
     judge_model: str = ""
+    # Overrides llm_provider for the opponent, so that it can run on its own server (for
+    # example the local v8 fine-tune) while the judge stays on another one or on the mock.
+    # Without opponent_base_url the opponent uses llm_base_url and llm_api_key; with it, only
+    # opponent_api_key is sent there.
+    opponent_provider: str = ""
+    opponent_base_url: str = ""
+    opponent_api_key: str = ""
+    opponent_model: str = ""
+    # A URL the backend requests (GET, no key) when a game starts or a side is chosen, so that
+    # a hosted server that scales to zero when idle is loading the model before the opponent
+    # is needed. For llama-server: the endpoint's /health. Empty: off.
+    opponent_warmup_url: str = ""
     # json_schema makes the server enforce the answer's structure; json_object is for servers
     # or models without it, where the prompt alone describes the structure.
     judge_output: Literal["json_schema", "json_object"] = "json_schema"
@@ -48,6 +60,21 @@ class Settings(BaseSettings):
     @property
     def active_judge_provider(self) -> str:
         return self.judge_provider or self.llm_provider
+
+    @property
+    def active_opponent_provider(self) -> str:
+        return self.opponent_provider or self.llm_provider
+
+    @model_validator(mode="after")
+    def require_an_opponent_model(self) -> "Settings":
+        if self.active_opponent_provider == "openai-compatible" and not (
+            (self.opponent_base_url or self.llm_base_url) and self.opponent_model
+        ):
+            raise ValueError(
+                "The openai-compatible opponent needs OPPONENT_BASE_URL (or LLM_BASE_URL) "
+                "and OPPONENT_MODEL"
+            )
+        return self
 
     @model_validator(mode="after")
     def require_a_judge_model(self) -> "Settings":

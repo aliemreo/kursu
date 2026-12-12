@@ -1,5 +1,5 @@
 /*
- * Frontend ile backend arasındaki veri sözleşmesi. contracts/openapi.yaml (v0.3.0) ile birebir
+ * Frontend ile backend arasındaki veri sözleşmesi. contracts/openapi.yaml (v0.4.0) ile birebir
  * aynı alan adlarını kullanır; sözleşme değişirse önce orası, sonra bu dosya güncellenir.
  * Mock ve gerçek API bu tipleri kullanır.
  */
@@ -144,6 +144,8 @@ export interface Game extends GameSummary {
 export interface TurnRequest {
   text: string;
   client_turn_id: string;
+  /** 'deferred': rakip bu istekte yanıt vermez; yanıt akış endpoint'inden alınır (ADR 0009). */
+  opponent_reply?: 'inline' | 'deferred';
 }
 
 export interface TurnResult {

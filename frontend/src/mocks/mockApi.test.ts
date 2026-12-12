@@ -79,6 +79,27 @@ describe('mockApi (contract v0.3 game flow)', () => {
     expect(second.session.turns).toHaveLength(first.session.turns.length);
   });
 
+  it('defers the opponent reply and streams it word by word (contract 0.4.0)', async () => {
+    await loginDemo();
+    const game = await mockApi.createGame({ session_count: 1 });
+    await mockApi.chooseSide(game.id, 1, 'for');
+
+    const sent = await mockApi.submitTurn(game.id, 1, {
+      ...turn('Ücretsiz ulaşım devamı artırır.'),
+      opponent_reply: 'deferred',
+    });
+    expect(sent.opponent_turn).toBeNull();
+    expect(sent.session.status).toBe('awaiting_opponent');
+
+    const seen: string[] = [];
+    const result = await mockApi.streamOpponentTurn(game.id, 1, (text) => seen.push(text));
+
+    expect(seen.length).toBeGreaterThan(1);
+    expect(seen.every((text, i) => i === 0 || text.startsWith(seen[i - 1]))).toBe(true);
+    expect(seen[seen.length - 1]).toBe(result.opponent_turn.text);
+    expect(result.session.status).toBe('awaiting_player');
+  });
+
   it('rejects a session count outside /game-config', async () => {
     await loginDemo();
     const config = await mockApi.getGameConfig();
