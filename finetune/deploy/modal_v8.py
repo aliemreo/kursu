@@ -19,6 +19,8 @@ Data: ParlaMint-TR 5.0 (CC BY 4.0) derived; base model Qwen3.5-9B (Apache 2.0).
 import hashlib
 import os
 import subprocess
+import time
+import urllib.request
 
 import modal
 
@@ -30,6 +32,7 @@ MODELS = "/models"
 PORT = 8080
 SLOTS = 4  # games served at once; each slot has the 4,096-token context v8 was evaluated with
 GPU = "L4"  # "T4" is cheaper, "A10G" faster; measure before changing
+STARTUP_TIMEOUT = 300  # seconds for a cold container to load the model (about 60 s on an L4)
 
 app = modal.App("kursu-v8")
 volume = modal.Volume.from_name("kursu-v8", create_if_missing=True)
@@ -87,13 +90,19 @@ def download() -> None:
     secrets=[modal.Secret.from_name("kursu-v8")],
     scaledown_window=600,  # a game in progress stays warm between turns
     min_containers=0,  # 1 only on demo day
+    # One L4 serves SLOTS games at once; more requests wait instead of starting another GPU.
+    # /health needs no key, so without a cap anyone with the URL could start many containers.
+    max_containers=1,
 )
 @modal.concurrent(max_inputs=SLOTS)
-@modal.web_server(port=PORT, startup_timeout=300)
+@modal.web_server(port=PORT, startup_timeout=STARTUP_TIMEOUT)
 def serve() -> None:
     """llama-server with the flags of finetune/scripts/serve_v8.ps1; only host, port, slots and
-    the API key differ. /health answers without the key."""
-    subprocess.Popen(
+    the API key differ. /health answers without the key.
+
+    Returns only once the model is loaded: llama-server opens its port first and answers
+    503 Loading model until then, and Modal sends requests as soon as the port is open."""
+    server = subprocess.Popen(
         [
             "/llama.cpp/build/bin/llama-server",
             "-m", f"{MODELS}/{BASE}",
@@ -115,3 +124,20 @@ def serve() -> None:
             "--api-key", os.environ["LLAMA_API_KEY"],
         ]
     )  # fmt: skip
+    wait_until_loaded(server)
+
+
+def wait_until_loaded(server: subprocess.Popen) -> None:
+    """Wait until /health answers 200, a little less than Modal's startup timeout."""
+    deadline = time.monotonic() + STARTUP_TIMEOUT - 20
+    while time.monotonic() < deadline:
+        if server.poll() is not None:
+            raise RuntimeError(f"llama-server exited with code {server.returncode}")
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/health", timeout=5) as reply:
+                if reply.status == 200:
+                    return
+        except OSError:  # not listening yet, or 503 while the model loads
+            pass
+        time.sleep(1)
+    raise RuntimeError("llama-server did not load the model in time")
