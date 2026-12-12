@@ -11,14 +11,25 @@ from langchain_openai import ChatOpenAI
 from app.config import settings
 
 
-def chat_model(model: str, http_client: httpx.Client | None = None) -> ChatOpenAI:
+def chat_model(
+    model: str,
+    http_client: httpx.Client | None = None,
+    *,
+    base_url: str = "",
+    api_key: str = "",
+    temperature: float | None = 0,
+    max_tokens: int | None = None,
+) -> ChatOpenAI:
+    """`base_url` and `api_key` default to LLM_BASE_URL and LLM_API_KEY. A `temperature` of
+    None is not sent, so the server's own sampling settings apply."""
     return ChatOpenAI(
         model=model,
         # Always set explicitly, so a call never falls back to api.openai.com or to an
         # OPENAI_API_KEY in the environment. Local servers ignore the key.
-        base_url=settings.llm_base_url,
-        api_key=settings.llm_api_key or "not-needed",
-        temperature=0,
+        base_url=base_url or settings.llm_base_url,
+        api_key=api_key or settings.llm_api_key or "not-needed",
+        temperature=temperature,
+        max_tokens=max_tokens,
         timeout=settings.ai_timeout_seconds,
         max_retries=0,  # the game engine retries
         http_client=http_client,

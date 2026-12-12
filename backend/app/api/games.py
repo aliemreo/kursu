@@ -1,12 +1,16 @@
+import json
 import uuid
-from typing import Annotated
+from collections.abc import Iterator
+from typing import Annotated, Any
 
 from fastapi import APIRouter, HTTPException, Path, Response, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
+from app import ai, models
 from app import game as rules
-from app import models
+from app.ai.warmup import wake_opponent
 from app.api.deps import CurrentUser, DbSession
 from app.content import METRICS
 from app.errors import ApiError
@@ -141,6 +145,7 @@ def create_game(body: CreateGameRequest, db: DbSession, user: CurrentUser) -> Ga
     game = rules.create_game(user, body.session_count)
     db.add(game)
     db.commit()
+    wake_opponent()  # the first opponent turn is a few screens away
     return to_game(game)
 
 
@@ -192,6 +197,7 @@ def choose_side(
     game = owned_game(db, game_id, user, lock=True)
     session = rules.choose_side(game, session_no, body.side)
     db.commit()
+    wake_opponent()  # also for later sessions, after the server may have scaled down
     return to_session(session)
 
 
@@ -205,14 +211,34 @@ def play_opponent(
     the turn is stored under the lock only if no other request stored it meanwhile. Otherwise
     the stored turn is returned, so concurrent calls all answer with the same turn.
     """
+    request, seq = pending_opponent_turn(db, game_id, user, session_no)
+    reply = rules.ask_opponent(request)
+    return store_opponent_turn(db, game_id, user, session_no, seq, reply)
+
+
+def pending_opponent_turn(
+    db: DbSession, game_id: uuid.UUID, user: models.User, session_no: int
+) -> tuple[ai.OpponentRequest, int]:
+    """What the opponent needs, and the position of its turn; fails unless that turn is due.
+    Ends the transaction, so no lock is held while the model works."""
     game = owned_game(db, game_id, user, lock=True)
     session = rules.get_session(game, session_no)
     request = rules.opponent_request(game, session)
     seq = len(session.turns)
     db.commit()  # nothing changed; ends the transaction and releases the lock
+    return request, seq
 
-    reply = rules.ask_opponent(request)
 
+def store_opponent_turn(
+    db: DbSession,
+    game_id: uuid.UUID,
+    user: models.User,
+    session_no: int,
+    seq: int,
+    reply: ai.OpponentReply,
+) -> tuple[models.Turn, models.DebateSession]:
+    """Store the reply as the turn at `seq`, unless another request stored that turn first;
+    then that turn is returned."""
     db.expire_all()  # read what other requests stored while the model worked
     game = owned_game(db, game_id, user, lock=True)
     session = rules.get_session(game, session_no)
@@ -287,7 +313,7 @@ def submit_turn(
             ) from None
 
         opponent_turn = None
-        if session.status == "awaiting_opponent":
+        if session.status == "awaiting_opponent" and body.opponent_reply == "inline":
             opponent_turn, session = play_opponent(db, game_id, user, session_no)
     except HTTPException:
         db.rollback()
@@ -314,6 +340,52 @@ def request_opponent_turn(
         db.rollback()
         raise
     return OpponentTurnResult(opponent_turn=Turn.model_validate(turn), session=to_session(session))
+
+
+@router.post(
+    "/{game_id}/sessions/{session_no}/opponent-turn/stream",
+    response_class=StreamingResponse,
+    responses={200: {"content": {"text/event-stream": {}}}},
+)
+def stream_opponent_turn(
+    game_id: uuid.UUID, session_no: SessionNo, db: DbSession, user: CurrentUser
+) -> StreamingResponse:
+    """The pending opponent turn as server-sent events while it is written (ADR 0009).
+
+    The turn is checked before the stream starts, so those errors are ordinary JSON responses.
+    Errors after that arrive as an `error` event, because the 200 status is already sent.
+    """
+    try:
+        request, seq = pending_opponent_turn(db, game_id, user, session_no)
+    except HTTPException:
+        db.rollback()
+        raise
+
+    def events() -> Iterator[str]:
+        try:
+            for kind, value in rules.stream_opponent(request):
+                if kind == "delta":
+                    yield sse("delta", {"text": value})
+                elif kind == "reset":
+                    yield sse("reset", {})
+                else:
+                    turn, session = store_opponent_turn(db, game_id, user, session_no, seq, value)
+                    result = OpponentTurnResult(
+                        opponent_turn=Turn.model_validate(turn), session=to_session(session)
+                    )
+                    yield sse("done", result.model_dump(mode="json", by_alias=True))
+        except ApiError as exc:
+            db.rollback()
+            yield sse("error", {"detail": exc.detail, "code": exc.code})
+
+    # no-cache and X-Accel-Buffering: proxies (nginx) must pass each event on at once.
+    headers = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+    return StreamingResponse(events(), media_type="text/event-stream", headers=headers)
+
+
+def sse(event: str, data: dict[str, Any]) -> str:
+    """One server-sent event. JSON keeps the data on one line, as the format needs."""
+    return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
 
 @router.post("/{game_id}/sessions/{session_no}/evaluation", response_model=EvaluationResult)

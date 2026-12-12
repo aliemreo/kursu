@@ -1,19 +1,21 @@
 """Game rules: create games, open sessions, take turns, judge sessions and apply results.
 
 These functions change ORM objects but never commit; the routes decide when to commit. The
-model calls (ask_opponent, run_judge) touch no database object, so routes run them outside
-any transaction.
+model calls (ask_opponent, stream_opponent, run_judge) touch no database object, so routes run
+them outside any transaction.
 """
 
 import logging
 import math
+import queue
+import threading
 import time
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import status
 from pydantic import ValidationError
@@ -182,20 +184,128 @@ def ask_opponent(request: ai.OpponentRequest) -> ai.OpponentReply:
     settings.ai_timeout_seconds. Does not touch the database, so it runs outside any
     transaction."""
     opponent = ai.get_opponent()
-    for _ in range(1 + settings.opponent_retries):
+    tries = 1 + settings.opponent_retries
+    for attempt in range(1, tries + 1):
+        started = time.monotonic()
         try:
             reply = _opponent_calls.submit(opponent.reply, request).result(
                 timeout=settings.ai_timeout_seconds
             )
-        except (ai.OpponentUnavailable, TimeoutError):
+        except ai.OpponentUnavailable:
+            _log_try("reply", attempt, tries, started, "unavailable")
+            continue
+        except TimeoutError:
+            _log_try("reply", attempt, tries, started, "timeout")
             continue
         text = reply.text.strip()
         # An empty reply is invalid output and counts as a failed try.
         if text:
+            _log_try("reply", attempt, tries, started, "ok", chars=len(text))
             return replace(reply, text=text)
+        _log_try("reply", attempt, tries, started, "empty")
     raise ApiError(
         status.HTTP_503_SERVICE_UNAVAILABLE, "OPPONENT_UNAVAILABLE", "The opponent could not reply"
     )
+
+
+OpponentEvent = (
+    tuple[Literal["delta"], str] | tuple[Literal["reset"], None] | tuple[Literal["reply"], Any]
+)
+
+
+def stream_opponent(request: ai.OpponentRequest) -> Iterator[OpponentEvent]:
+    """ask_opponent as a stream (ADR 0009): ("delta", text) pieces of the reply, ("reset", None)
+    when a failed try is dropped and the next one starts, then ("reply", OpponentReply). Same
+    tries and per-try time limit as ask_opponent, and the same ApiError when all of them fail.
+    Does not touch the database."""
+    opponent = ai.get_opponent()
+    tries = 1 + settings.opponent_retries
+    sent = False
+    for attempt in range(1, tries + 1):
+        if sent:
+            yield ("reset", None)
+            sent = False
+        pieces: queue.Queue[Any] = queue.Queue()
+        stop = threading.Event()
+        _opponent_calls.submit(_pump, opponent, request, pieces, stop)
+        started = time.monotonic()
+        deadline = started + settings.ai_timeout_seconds
+        first: float | None = None
+        outcome = "timeout"
+        try:
+            while True:
+                item = pieces.get(timeout=max(0.0, deadline - time.monotonic()))
+                if isinstance(item, Exception):
+                    outcome = "unavailable"
+                    break
+                if isinstance(item, ai.OpponentReply):
+                    text = item.text.strip()
+                    if not text:  # an empty reply is invalid output, as in ask_opponent
+                        outcome = "empty"
+                        break
+                    _log_try("stream", attempt, tries, started, "ok", first, len(text))
+                    yield ("reply", replace(item, text=text))
+                    return
+                if first is None:
+                    first = time.monotonic()
+                yield ("delta", item)
+                sent = True
+        except queue.Empty:
+            pass  # this try's time is up
+        finally:
+            # Also when the client goes away: the adapter stops at its next piece.
+            stop.set()
+        _log_try("stream", attempt, tries, started, outcome, first)
+    raise ApiError(
+        status.HTTP_503_SERVICE_UNAVAILABLE, "OPPONENT_UNAVAILABLE", "The opponent could not reply"
+    )
+
+
+def _log_try(
+    mode: str,
+    attempt: int,
+    tries: int,
+    started: float,
+    outcome: str,
+    first: float | None = None,
+    chars: int = 0,
+) -> None:
+    """One line per opponent try, for latency and cost measurements (WBS-4.6). No debate text:
+    only the outcome, the times and the reply's length."""
+    first_piece = f", first piece after {first - started:.2f} s" if first is not None else ""
+    logger.info(
+        "Opponent %s try %d/%d: %s after %.2f s%s, %d characters (%s, %s)",
+        mode,
+        attempt,
+        tries,
+        outcome,
+        time.monotonic() - started,
+        first_piece,
+        chars,
+        settings.active_opponent_provider,
+        settings.opponent_model or "no model name",
+    )
+
+
+def _pump(
+    opponent: ai.Opponent,
+    request: ai.OpponentRequest,
+    pieces: "queue.Queue[Any]",
+    stop: threading.Event,
+) -> None:
+    """Runs one try in a worker and passes what it writes to stream_opponent."""
+    try:
+        stream = getattr(opponent, "stream", None)
+        items = stream(request) if stream else [opponent.reply(request)]
+        for item in items:
+            if stop.is_set():
+                return
+            pieces.put(item)
+        pieces.put(ai.OpponentUnavailable("the reply ended without a result"))
+    except Exception as exc:
+        if not isinstance(exc, ai.OpponentUnavailable):
+            logger.exception("Opponent stream failed")
+        pieces.put(exc)
 
 
 def add_opponent_turn(session: DebateSession, reply: ai.OpponentReply) -> Turn:

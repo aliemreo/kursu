@@ -1,11 +1,31 @@
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import __version__
+from app import __version__, ai
 from app.api import auth, games, health, leaderboard, topics
 from app.errors import ApiError, api_error_handler
 
-app = FastAPI(title="Kürsü API", version=__version__)
+# The app's own log lines (model calls and their timing, failures) at INFO: uvicorn configures
+# only its own loggers, so without this they are not shown. No player text is logged.
+_app_logger = logging.getLogger("app")
+if not _app_logger.handlers:
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(logging.Formatter("%(levelname)s:     %(name)s: %(message)s"))
+    _app_logger.addHandler(_handler)
+    _app_logger.setLevel(logging.INFO)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    ai.preload()
+    yield
+
+
+app = FastAPI(title="Kürsü API", version=__version__, lifespan=lifespan)
 app.add_exception_handler(ApiError, api_error_handler)
 
 app.add_middleware(
