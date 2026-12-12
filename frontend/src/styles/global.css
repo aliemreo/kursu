@@ -2849,3 +2849,766 @@ a:hover {
     opacity: 1;
   }
 }
+
+/* ---------- Canlı sahne (münazara ekranı) ----------
+ * Oturum, meclis salonunun içinde geçer: kamera konuşanı izler, altta tek bir odak yuvası
+ * (taraf seçimi | altyazı | yazma alanı | hakem | karar), en altta döküm şeridi.
+ * Görsel bir katmandır; akış DebatePage'dedir. */
+.debate--stage {
+  max-width: none;
+  gap: 0;
+}
+
+/* Sahne sayfasında içerik kapsayıcısı ekranın tamamına yayılır (100vw kaydırma çubuğunu da sayardı). */
+.main:has(> .debate--stage) {
+  max-width: none;
+  padding: 0;
+}
+
+.dstage {
+  position: relative;
+  color: var(--on-dark);
+}
+
+.dstage__view {
+  position: relative;
+  height: calc(100svh - 69px);
+  min-height: 620px;
+  overflow: hidden;
+  overflow: clip;
+  isolation: isolate;
+  background-color: var(--espresso);
+  background-image:
+    radial-gradient(ellipse at 18% 0%, rgba(181, 154, 104, 0.16), transparent 55%),
+    radial-gradient(ellipse at 100% 100%, rgba(114, 43, 60, 0.55), transparent 60%),
+    linear-gradient(160deg, var(--burgundy) 0%, var(--espresso) 70%);
+}
+
+.dstage__view::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background-image: var(--grain), var(--pattern);
+  background-size: 160px, 64px;
+  opacity: 0.1;
+  mix-blend-mode: soft-light;
+}
+
+/* Alt kısım hafifçe kararır; altyazı ve kartlar her zaman okunur. */
+.dstage__view::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 46%;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(30, 18, 15, 0.78) 70%, rgba(30, 18, 15, 0.92));
+}
+
+.dstage__world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1600px;
+  height: 900px;
+  transform-origin: 0 0;
+  transition: transform 1.3s cubic-bezier(0.65, 0, 0.25, 1);
+}
+
+.dstage__world > svg {
+  position: absolute;
+  inset: 0;
+  width: 1600px;
+  height: 900px;
+}
+
+.dstage__colonnade {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.4;
+  opacity: 0.2;
+}
+
+.dstage__seat {
+  fill: rgba(244, 239, 229, 0.13);
+  transition: fill 0.7s var(--ease);
+}
+
+.dstage__seat.is-lit {
+  fill: var(--gold-light);
+}
+
+.dstage__sector {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  line-height: 1.25;
+  white-space: nowrap;
+  transition: opacity 0.5s var(--ease);
+}
+
+.dstage__sector span {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+.dstage__sector b {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.dstage__sector em,
+.dstage__metrics em {
+  font-style: normal;
+  font-weight: 600;
+  margin-left: 6px;
+}
+
+.dstage .is-up {
+  color: #a9c79f;
+}
+
+.dstage .is-down {
+  color: #e3a3a8;
+}
+
+.is-close .dstage__sector,
+.dstage__world.is-choosing .dstage__sector {
+  opacity: 0;
+}
+
+.dstage__spot {
+  position: absolute;
+  top: 0;
+  width: 420px;
+  height: 780px;
+  margin-left: -210px;
+  clip-path: polygon(34% 0, 66% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, rgba(205, 182, 138, 0.32), rgba(205, 182, 138, 0.04) 85%, transparent);
+  opacity: 0;
+  transition: opacity 0.9s var(--ease);
+}
+
+.dstage__spot.is-on {
+  opacity: 1;
+}
+
+.dstage__pod {
+  position: absolute;
+  top: 450px;
+  width: 220px;
+  margin-left: -110px;
+}
+
+.dstage__person {
+  display: block;
+  width: 130px;
+  height: 130px;
+  margin: 0 auto -6px;
+  fill: #1f1411;
+  stroke: rgba(205, 182, 138, 0.25);
+  stroke-width: 2;
+  transition: stroke 0.6s, filter 0.6s;
+}
+
+.dstage__pod.is-on .dstage__person {
+  stroke: var(--gold-light);
+  filter: drop-shadow(0 0 14px rgba(205, 182, 138, 0.45));
+}
+
+.dstage__desk {
+  position: relative;
+  height: 190px;
+  background: linear-gradient(180deg, var(--walnut), #2a1a14);
+  clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%);
+}
+
+.dstage__desk::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 8px;
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold-light), var(--gold-deep));
+}
+
+.dstage__plate {
+  position: absolute;
+  left: 50%;
+  top: 44px;
+  transform: translateX(-50%);
+  padding: 6px 18px;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-xs);
+  background: var(--wine);
+  color: var(--ivory);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Rakip kürsüsü, döküm ekranındaki .avatar--opponent ile aynı dili konuşur. */
+.dstage__pod--opponent .dstage__plate {
+  background: var(--cream);
+  color: var(--walnut);
+  border-color: var(--line-strong);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.dstage__pod--judge {
+  left: 800px;
+  top: 540px;
+  width: 300px;
+  margin-left: -150px;
+}
+
+.dstage__pod--judge .dstage__desk {
+  height: 110px;
+}
+
+.dstage__pod--judge .dstage__plate {
+  top: 28px;
+  background: var(--espresso);
+  color: var(--gold-light);
+  font-size: 14px;
+}
+
+.dstage__chair {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto -14px;
+  border-radius: 40px 40px 8px 8px;
+  background: radial-gradient(circle at 50% 30%, var(--wine-light), var(--burgundy));
+  transition: box-shadow 0.6s;
+}
+
+.dstage__pod--judge.is-on .dstage__chair {
+  box-shadow: 0 0 50px 10px rgba(205, 182, 138, 0.35);
+}
+
+.dstage__voice {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 3px;
+}
+
+.dstage__voice i {
+  width: 3px;
+  height: 16px;
+  background: var(--gold-light);
+  animation: voice 0.9s infinite ease-in-out;
+}
+
+.dstage__voice i:nth-child(2n) {
+  animation-delay: 0.2s;
+}
+
+.dstage__voice i:nth-child(3n) {
+  animation-delay: 0.45s;
+}
+
+/* Tez kartları: taraf seçimi kürsülerin üstünde yapılır. */
+.dstage__plaque {
+  display: block;
+  width: 330px;
+  padding: 14px 18px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--wine);
+  border-radius: var(--radius);
+  background: rgba(251, 248, 242, 0.96);
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.45;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+
+.dstage__plaque.is-against {
+  border-top-color: var(--walnut);
+}
+
+.dstage__plaque:hover:not(:disabled) {
+  transform: translateY(-4px);
+  box-shadow: 0 0 0 2px var(--gold), 0 22px 46px rgba(0, 0, 0, 0.4);
+}
+
+.dstage__plaque:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.dstage__plaque small {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--wine);
+}
+
+.dstage__plaque.is-against small {
+  color: var(--walnut);
+}
+
+.dstage__plaque em {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--gold-deep);
+}
+
+.dstage__plaques .dstage__plaque {
+  position: absolute;
+  top: 262px;
+  margin-left: -165px;
+}
+
+.dstage__plaques .dstage__plaque:hover:not(:disabled) {
+  transform: translateY(-4px);
+}
+
+.dstage__choices {
+  display: none;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.dstage__choices .dstage__plaque {
+  width: auto;
+  font-size: 15px;
+}
+
+/* Künye: konu, önerge ve konuşan; kamera yaklaşınca küçülür. */
+.dstage__title {
+  position: absolute;
+  z-index: 6;
+  left: max(3vw, 16px);
+  top: 24px;
+  max-width: min(560px, 60%);
+}
+
+.dstage__progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.dstage__progress .eyebrow {
+  margin: 0;
+}
+
+.dstage__progress ol {
+  list-style: none;
+  display: flex;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+}
+
+.dstage__progress li {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid rgba(181, 154, 104, 0.6);
+}
+
+.dstage__progress li.is-done {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.dstage__progress li.is-current {
+  border-color: var(--gold-light);
+  box-shadow: 0 0 0 3px rgba(205, 182, 138, 0.2);
+}
+
+.dstage__title h1 {
+  margin: 6px 0 8px;
+  color: var(--on-dark);
+  font-size: clamp(1.9rem, 3.6vw, 3.2rem);
+  transition: font-size 0.6s var(--ease);
+}
+
+.dstage__title blockquote {
+  margin: 0;
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--gold);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  line-height: 1.45;
+  color: var(--on-dark-soft);
+  max-width: 46ch;
+}
+
+.is-close .dstage__title h1 {
+  font-size: 1.25rem;
+}
+
+.is-close .dstage__title blockquote {
+  display: none;
+}
+
+.dstage__speaker {
+  margin-top: var(--space-4);
+  padding-left: 14px;
+  border-left: 2px solid var(--gold);
+  animation: rise 0.5s var(--ease);
+}
+
+.dstage__speaker h3 {
+  color: var(--on-dark);
+  font-size: clamp(1.2rem, 2.2vw, 1.7rem);
+}
+
+.dstage__speaker p {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+.dstage__speaker q {
+  display: block;
+  margin-top: 6px;
+  max-width: 34ch;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--on-dark-soft);
+  quotes: none;
+}
+
+.dstage__metrics {
+  position: absolute;
+  z-index: 6;
+  right: max(3vw, 16px);
+  top: 24px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: right;
+  font-size: 0.86rem;
+  color: var(--on-dark-soft);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+
+.dstage__metrics b {
+  margin-left: 8px;
+  color: var(--on-dark);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Odak yuvası: aynı anda tek içerik. */
+.dstage__focus {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: 84px;
+  width: min(780px, calc(100% - 32px));
+  max-height: calc(100% - 180px);
+  overflow-y: auto;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  scrollbar-width: thin;
+}
+
+.dstage__subs {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.05rem, 1.9vw, 1.5rem);
+  line-height: 1.45;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+  animation: rise 0.5s var(--ease);
+}
+
+/* Uzun konuşmalar sahnede dört satırla sınırlanır; tam metin "Tam döküm"dedir. */
+.dstage__subs q {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  quotes: none;
+}
+
+.dstage__subs small {
+  display: block;
+  margin-top: var(--space-2);
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 0.78rem;
+  color: var(--on-dark-soft);
+  text-shadow: none;
+}
+
+.dstage__subs .typing-dots {
+  margin-right: 10px;
+  vertical-align: middle;
+}
+
+.dstage__subs .typing-dots span {
+  background: var(--gold-light);
+}
+
+.dstage__skip {
+  margin-top: var(--space-3);
+  font-style: normal;
+}
+
+.dstage__focus .composer {
+  position: static;
+}
+
+.dstage__focus .alert {
+  margin: 0;
+}
+
+.dstage__focus .judge-panel {
+  justify-content: center;
+  gap: var(--space-5);
+  padding: var(--space-3) 0;
+  background: none;
+  box-shadow: none;
+}
+
+.dstage__focus .judge-panel h2 {
+  color: var(--on-dark);
+  font-size: 1.5rem;
+}
+
+.dstage__focus .judge-panel__text {
+  color: var(--on-dark-soft);
+}
+
+.dstage__verdict {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.dstage__verdict .action-bar {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* Alt şerit: döküm (konuşmaları yeniden oynatır) + kamera. */
+.dstage__rail {
+  position: absolute;
+  z-index: 7;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px max(3vw, 16px);
+  border-top: 1px solid rgba(181, 154, 104, 0.22);
+  background: rgba(30, 18, 15, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.dstage__label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--on-dark-soft);
+}
+
+.dstage__turns {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dstage__chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 99px;
+  border: 1px solid rgba(244, 239, 229, 0.22);
+  background: transparent;
+  color: var(--on-dark-soft);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dstage__chip i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--wine-light);
+}
+
+.dstage__chip.is-opponent i {
+  background: var(--cream);
+}
+
+.dstage__chip[aria-pressed='true'],
+.dstage__chip.is-live {
+  border-color: var(--gold);
+  color: var(--gold-light);
+  background: rgba(181, 154, 104, 0.14);
+}
+
+.dstage__chip.is-empty {
+  cursor: default;
+  border-style: dashed;
+  opacity: 0.5;
+}
+
+.dstage__cams {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dstage__rail .btn[aria-pressed='true'] {
+  border-color: var(--gold);
+  color: var(--gold-light);
+  background: rgba(181, 154, 104, 0.18);
+}
+
+/* Tam döküm çekmecesi: konuşmaların okunabilir hali. */
+.dstage__drawer {
+  position: absolute;
+  z-index: 9;
+  inset: 0 0 0 auto;
+  width: min(440px, 100%);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: -24px 0 48px rgba(0, 0, 0, 0.35);
+  transform: translateX(105%);
+  visibility: hidden;
+  transition:
+    transform 0.45s var(--ease),
+    visibility 0s linear 0.45s;
+}
+
+.dstage__drawer.is-open {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.45s var(--ease);
+}
+
+.dstage__drawer header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.dstage__drawer h2 {
+  color: var(--ink);
+}
+
+.dstage__drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-5);
+}
+
+.dstage__drawer .turn {
+  max-width: 94%;
+}
+
+@keyframes voice {
+  50% {
+    transform: scaleY(0.3);
+  }
+}
+
+@media (max-width: 760px) {
+  .dstage__view {
+    min-height: 660px;
+  }
+
+  .dstage__plaques {
+    display: none;
+  }
+
+  .dstage__choices {
+    display: grid;
+  }
+
+  .dstage__title {
+    max-width: calc(100% - 32px);
+  }
+
+  .dstage__speaker q {
+    display: none;
+  }
+
+  .dstage__metrics {
+    top: auto;
+    bottom: 300px;
+    font-size: 0.78rem;
+  }
+
+  .is-close .dstage__metrics {
+    display: none;
+  }
+
+  .dstage__focus {
+    bottom: 124px;
+    max-height: calc(100% - 200px);
+  }
+
+  .dstage__rail {
+    flex-wrap: wrap;
+  }
+
+  .dstage__cams {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .dstage__cams .dstage__label {
+    display: none;
+  }
+
+  .dstage__subs q {
+    -webkit-line-clamp: 3;
+  }
+}

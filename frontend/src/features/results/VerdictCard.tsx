@@ -38,9 +38,7 @@ export function VerdictCard({ verdict, topicTitle, playerSide, highlight = false
             {WINNER_LABELS[qualitative.winner]}
           </h3>
         </div>
-        {qualitative.winner !== 'draw' && (
-          <span className="verdict__strength">{VICTORY_LABELS[qualitative.victory_strength]}</span>
-        )}
+        <span className="verdict__strength">{VICTORY_LABELS[qualitative.victory_strength]}</span>
       </header>
 
       <section className="verdict__stage" aria-label="1. aşama: niteliksel değerlendirme">
@@ -76,9 +74,7 @@ export function VerdictCard({ verdict, topicTitle, playerSide, highlight = false
         </p>
         <p className="muted">
           {RESULT_KIND_LABELS[verdict.result_kind]}
-          {verdict.adopted_side
-            ? ` · Kabul edilen politika: ${SIDE_LABELS[verdict.adopted_side]}`
-            : ' · Politika değişmedi'}
+          {` · Kabul edilen politika: ${SIDE_LABELS[verdict.adopted_side]}`}
         </p>
         {verdict.rejection_reason && (
           <p className="field__hint">Öneri uygulanmadı: {verdict.rejection_reason}</p>

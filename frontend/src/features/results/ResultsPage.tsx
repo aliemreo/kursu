@@ -46,10 +46,8 @@ export function ResultsPage() {
   if (!data) return null;
 
   const { results, verdicts } = data;
-  const count = (winner: string) => results.sessions.filter((s) => s.winner === winner).length;
-  const wins = count('player');
-  const draws = count('draw');
-  const losses = count('opponent');
+  const wins = results.sessions.filter((s) => s.winner === 'player').length;
+  const losses = results.sessions.length - wins;
 
   return (
     <div className="page">
@@ -65,9 +63,6 @@ export function ResultsPage() {
             <ul className="tally" aria-label="Oturum sonuçları">
               <li className="tally__item tally__item--win">
                 <strong>{wins}</strong> galibiyet
-              </li>
-              <li className="tally__item">
-                <strong>{draws}</strong> beraberlik
               </li>
               <li className="tally__item tally__item--loss">
                 <strong>{losses}</strong> mağlubiyet

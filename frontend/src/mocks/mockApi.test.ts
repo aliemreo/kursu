@@ -36,6 +36,9 @@ describe('mockApi (contract v0.3 game flow)', () => {
     const evaluation = await mockApi.evaluateSession(game.id, 1);
     expect(evaluation.game.status).toBe('finished');
     expect(evaluation.verdict.metric_changes).toHaveLength(game.metrics.length);
+    // Contract 0.3.0 (ADR 0005): no draws, so every verdict names a winner and adopts a side.
+    expect(['player', 'opponent']).toContain(evaluation.verdict.qualitative.winner);
+    expect(['for', 'against']).toContain(evaluation.verdict.adopted_side);
 
     // Evaluating again returns the same verdict without applying it twice.
     const again = await mockApi.evaluateSession(game.id, 1);

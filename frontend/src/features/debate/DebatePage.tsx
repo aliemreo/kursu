@@ -5,21 +5,20 @@ import {
   useState,
   type FormEvent,
   type KeyboardEvent,
+  type ReactNode,
 } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
-import { StatusBadge } from '../../components/ui/StatusBadge';
-import { VavMark } from '../../components/ui/VavMark';
 import { ErrorState, LoadingState } from '../../components/ui/StateViews';
 import { useAsync } from '../../hooks/useAsync';
 import { cx } from '../../lib/cx';
 import { isApiError, toUserMessage } from '../../lib/errors';
-import { SIDE_LABELS, opposite } from '../../lib/labels';
 import { newUuid } from '../../lib/uuid';
 import { api } from '../../services';
 import type { Game, Session, Side, Verdict } from '../../types/api';
 import { VerdictCard } from '../results/VerdictCard';
+import { DebateStage } from './DebateStage';
 import { TurnMessage } from './TurnMessage';
 
 /** /game-config yüklenemezse kullanılır; backend aynı sınırı ayrıca doğrular. */
@@ -54,14 +53,8 @@ export function DebatePage() {
   // Aynı argüman tekrar gönderilirse aynı kimlik kullanılır; backend ikinci bir tur oluşturmaz.
   const clientTurnId = useRef(newUuid());
   const autoRequested = useRef<string | null>(null);
-  const threadEndRef = useRef<HTMLDivElement>(null);
 
   const session = game?.sessions[game.current_session - 1];
-  const turnCount = session?.turns.length ?? 0;
-
-  useEffect(() => {
-    threadEndRef.current?.scrollIntoView?.({ block: 'end', behavior: 'smooth' });
-  }, [turnCount, busy, pendingText]);
 
   const replaceSession = useCallback(
     (current: Game, updated: Session) => {
@@ -104,31 +97,52 @@ export function DebatePage() {
 
   if (lastVerdict) {
     const finished = game.status === 'finished';
+    // Karar, değerlendirilen oturumun sahnesinde geniş planda açıklanır.
+    const judged = game.sessions[lastVerdict.verdict.session_no - 1] ?? session;
     return (
-      <div className="debate">
-        <SessionStrip game={game} highlight={lastVerdict.verdict.session_no} />
-        <VerdictCard
-          verdict={lastVerdict.verdict}
-          topicTitle={lastVerdict.topicTitle}
-          playerSide={lastVerdict.side}
-          highlight
+      <div className="debate debate--stage">
+        <DebateStage
+          session={judged}
+          sessions={game.sessions}
+          metrics={game.metrics}
+          busy={null}
+          pendingText={null}
+          mode="verdict"
+          metricChanges={lastVerdict.verdict.metric_changes}
+          transcript={
+            <ol className="thread">
+              {judged.turns.map((turn, index) => (
+                <TurnMessage key={turn.id} turn={turn} number={index + 1} />
+              ))}
+            </ol>
+          }
+          focus={
+            <div className="dstage__verdict">
+              <VerdictCard
+                verdict={lastVerdict.verdict}
+                topicTitle={lastVerdict.topicTitle}
+                playerSide={lastVerdict.side}
+                highlight
+              />
+              <div className="action-bar">
+                <span className="muted">
+                  {finished
+                    ? 'Tüm oturumlar tamamlandı. Nihai skorunuz hazır.'
+                    : `Sıradaki: ${game.current_session}. oturum · ${session.topic.title}`}
+                </span>
+                {finished ? (
+                  <Link to={`/games/${game.id}/results`} className="btn btn--primary btn--lg">
+                    Oyun sonucunu gör
+                  </Link>
+                ) : (
+                  <Button className="btn--lg" onClick={() => setLastVerdict(null)}>
+                    Sonraki oturuma geç
+                  </Button>
+                )}
+              </div>
+            </div>
+          }
         />
-        <div className="action-bar">
-          <span className="muted">
-            {finished
-              ? 'Tüm oturumlar tamamlandı. Nihai skorunuz hazır.'
-              : `Sıradaki: ${game.current_session}. oturum · ${session.topic.title}`}
-          </span>
-          {finished ? (
-            <Link to={`/games/${game.id}/results`} className="btn btn--primary btn--lg">
-              Oyun sonucunu gör
-            </Link>
-          ) : (
-            <Button className="btn--lg" onClick={() => setLastVerdict(null)}>
-              Sonraki oturuma geç
-            </Button>
-          )}
-        </div>
       </div>
     );
   }
@@ -139,7 +153,6 @@ export function DebatePage() {
 
   const current = game;
   const playerSide = session.player_side;
-  const opponentTurns = session.turns.filter((t) => t.speaker === 'opponent').length;
   const remaining = session.max_rounds - session.rounds_played;
   const nearLimit = draft.length > maxTurnLength * 0.9;
   // Aleyhindeki oyuncunun kapanış konuşmasına yanıt gelmez.
@@ -226,96 +239,58 @@ export function DebatePage() {
     }
   }
 
-  return (
-    <div className="debate">
-      <SessionStrip game={game} highlight={session.session_no} />
-
-      <header className="debate__header">
-        <div className="debate__title">
-          <p className="eyebrow">
-            Oturum {session.session_no} / {game.session_count}
-          </p>
-          <h1 className="display display--ink">{session.topic.title}</h1>
-          <blockquote className="motion">{session.topic.motion}</blockquote>
-        </div>
-
-        {playerSide && (
-          <div className="stance-panel" aria-label="Taraflar">
-            <div className="stance stance--player">
-              <span className="stance__label">Siz · {SIDE_LABELS[playerSide]}</span>
-              <strong>{session.topic.positions[playerSide]}</strong>
-              <RoundDots
-                done={session.rounds_played}
-                total={session.max_rounds}
-                label="Sizin konuşmalarınız"
-              />
-            </div>
-            <div className="stance stance--opponent">
-              <span className="stance__label">
-                Yapay zekâ · {SIDE_LABELS[opposite(playerSide)]}
+  const transcript = (
+    <ol className="thread">
+      {session.turns.length === 0 && !pendingText && (
+        <li className="thread__empty">
+          {session.status === 'awaiting_player' ? (
+            <>
+              <strong>İlk söz sizde.</strong> Tezinizi açık bir iddia ve en az bir gerekçeyle kurun;
+              hakem dökümün tamamını değerlendirir.
+            </>
+          ) : (
+            'Henüz konuşma yok.'
+          )}
+        </li>
+      )}
+      {session.turns.map((turn, index) => (
+        <TurnMessage key={turn.id} turn={turn} number={index + 1} />
+      ))}
+      {pendingText && (
+        <TurnMessage
+          turn={{
+            id: 'pending',
+            speaker: 'player',
+            text: pendingText,
+            created_at: '',
+            citations: [],
+          }}
+          number={session.turns.length + 1}
+          pending
+        />
+      )}
+      {(busy === 'opponent' || (busy === 'send' && pendingText && opponentReplies)) && (
+        <li className="turn turn--opponent turn--typing" aria-label="Rakip yanıt hazırlıyor">
+          <span className="avatar avatar--opponent" aria-hidden="true">
+            YZ
+          </span>
+          <div className="turn__content">
+            <p className="turn__bubble">
+              <span className="typing-dots" aria-hidden="true">
+                <span />
+                <span />
+                <span />
               </span>
-              <strong>{session.topic.positions[opposite(playerSide)]}</strong>
-              <RoundDots
-                done={opponentTurns}
-                total={session.max_rounds}
-                label="Rakibin konuşmaları"
-              />
-            </div>
+              Rakip yanıt hazırlıyor
+            </p>
           </div>
-        )}
-      </header>
-
-      {session.status === 'choosing_side' && (
-        <SidePicker session={session} busy={busy === 'side'} onChoose={handleChooseSide} />
+        </li>
       )}
+    </ol>
+  );
 
-      {playerSide && (
-        <section aria-label="Münazara konuşması">
-          <ol className="thread" aria-live="polite">
-            {session.turns.length === 0 && !pendingText && session.status === 'awaiting_player' && (
-              <li className="thread__empty">
-                <strong>İlk söz sizde.</strong> Tezinizi açık bir iddia ve en az bir gerekçeyle
-                kurun; hakem dökümün tamamını değerlendirir.
-              </li>
-            )}
-            {session.turns.map((turn, index) => (
-              <TurnMessage key={turn.id} turn={turn} number={index + 1} />
-            ))}
-            {pendingText && (
-              <TurnMessage
-                turn={{
-                  id: 'pending',
-                  speaker: 'player',
-                  text: pendingText,
-                  created_at: '',
-                  citations: [],
-                }}
-                number={session.turns.length + 1}
-                pending
-              />
-            )}
-            {(busy === 'opponent' || (busy === 'send' && pendingText && opponentReplies)) && (
-              <li className="turn turn--opponent turn--typing" aria-label="Rakip yanıt hazırlıyor">
-                <span className="avatar avatar--opponent" aria-hidden="true">
-                  YZ
-                </span>
-                <div className="turn__content">
-                  <p className="turn__bubble">
-                    <span className="typing-dots" aria-hidden="true">
-                      <span />
-                      <span />
-                      <span />
-                    </span>
-                    Rakip yanıt hazırlıyor
-                  </p>
-                </div>
-              </li>
-            )}
-            <div ref={threadEndRef} className="thread__end" />
-          </ol>
-        </section>
-      )}
-
+  const notice = (
+    <>
       {session.status === 'awaiting_opponent' && busy !== 'opponent' && actionError && (
         <div className="row">
           <Button
@@ -326,156 +301,94 @@ export function DebatePage() {
           </Button>
         </div>
       )}
-
       {actionError && <Alert tone="error">{actionError}</Alert>}
+    </>
+  );
 
-      {session.status === 'awaiting_player' && (
-        <form className="composer" onSubmit={handleSubmit}>
-          <div className="composer__head">
-            <label htmlFor="turn-input" className="field__label">
-              Sıra sizde
-            </label>
-            <span
-              className={cx('composer__remaining', remaining === 1 && 'composer__remaining--last')}
-            >
-              {remaining === 1 ? 'Kapanış konuşmanız' : `${remaining} konuşma hakkınız kaldı`}
-            </span>
-          </div>
-          <textarea
-            id="turn-input"
-            className="textarea"
-            rows={3}
-            maxLength={maxTurnLength}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={handleKeyDown}
-            disabled={busy === 'send'}
-            aria-describedby="turn-help"
-            placeholder="İddianız, gerekçeniz ve rakibin argümanına yanıtınız…"
-          />
-          <div className="composer__footer">
-            <span id="turn-help" className={cx('field__hint', nearLimit && 'field__hint--warn')}>
-              {draft.length} / {maxTurnLength} · Ctrl+Enter ile gönderin
-            </span>
-            <Button
-              type="submit"
-              className="btn--lg"
-              loading={busy === 'send'}
-              disabled={!draft.trim()}
-            >
-              {busy === 'send' ? 'Gönderiliyor…' : 'Gönder'}
-            </Button>
-          </div>
-        </form>
-      )}
-
-      {EVALUATION_STATUSES.includes(session.status) && (
-        <section className="judge-panel surface-dark" aria-labelledby="judge-title">
-          <VavMark
-            size="lg"
-            caption={session.status === 'evaluation_failed' ? undefined : 'Söz hakemde'}
-          />
-          <div className="judge-panel__text">
-            <h2 id="judge-title">
-              {session.status === 'evaluation_failed'
-                ? 'Değerlendirme tamamlanamadı'
-                : 'Konuşmalar tamamlandı'}
-            </h2>
-            <p>
-              {session.status === 'evaluation_failed'
-                ? 'Metrikler değişmedi. Değerlendirmeyi yeniden başlatabilirsiniz.'
-                : 'Bağımsız hakem dökümün tamamını okuyup önce kazananı, sonra metriklere etkisini belirleyecek.'}
-            </p>
-          </div>
-          <Button
-            className="btn--lg btn--gold"
-            onClick={handleEvaluate}
-            loading={busy === 'evaluate'}
+  let focus: ReactNode = null;
+  if (session.status === 'awaiting_player') {
+    focus = (
+      <form className="composer" onSubmit={handleSubmit}>
+        <div className="composer__head">
+          <label htmlFor="turn-input" className="field__label">
+            Sıra sizde
+          </label>
+          <span
+            className={cx('composer__remaining', remaining === 1 && 'composer__remaining--last')}
           >
-            {busy === 'evaluate'
-              ? 'Hakem değerlendiriyor…'
-              : session.status === 'awaiting_evaluation'
-                ? 'Kararı açıkla'
-                : 'Tekrar dene'}
-          </Button>
-        </section>
-      )}
-    </div>
-  );
-}
-
-function RoundDots({ done, total, label }: { done: number; total: number; label: string }) {
-  return (
-    <span className="round-dots" role="img" aria-label={`${label}: ${done} / ${total}`}>
-      {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={cx('round-dots__dot', i < done && 'round-dots__dot--done')} />
-      ))}
-    </span>
-  );
-}
-
-function SidePicker({
-  session,
-  busy,
-  onChoose,
-}: {
-  session: Session;
-  busy: boolean;
-  onChoose: (side: Side) => void;
-}) {
-  const sides: Side[] = ['for', 'against'];
-  return (
-    <section className="stack" aria-labelledby="side-title">
-      <div>
-        <h2 id="side-title" className="section-title">
-          Hangi tarafı savunacaksınız?
-        </h2>
-        <p className="muted">
-          Rakip diğer tarafı savunur. Her taraf {session.max_rounds} kez konuşur.
-        </p>
-      </div>
-      <div className="side-picker">
-        {sides.map((side) => (
-          <button
-            key={side}
-            type="button"
-            className={cx('side-option', `side-option--${side}`)}
-            onClick={() => onChoose(side)}
-            disabled={busy}
-          >
-            <span className="side-option__label">{SIDE_LABELS[side]}</span>
-            <span className="side-option__text">{session.topic.positions[side]}</span>
-            <span className="side-option__hint">
-              {side === 'for' ? 'İlk sözü siz alırsınız' : 'Rakip açılışı yapar, siz kapanışı'}
-            </span>
-          </button>
-        ))}
-      </div>
-      {busy && <LoadingState label="Taraf kaydediliyor…" />}
-    </section>
-  );
-}
-
-function SessionStrip({ game, highlight }: { game: Game; highlight: number }) {
-  return (
-    <ol className="session-strip" aria-label="Oturumlar">
-      {game.sessions.map((s) => (
-        <li
-          key={s.session_no}
-          className={cx(
-            'session-strip__item',
-            s.status === 'finished' && 'session-strip__item--done',
-            s.session_no === highlight && 'session-strip__item--current',
-          )}
-          aria-current={s.session_no === highlight ? 'step' : undefined}
-        >
-          <span className="session-strip__no">{s.status === 'finished' ? '✓' : s.session_no}</span>
-          <span className="session-strip__body">
-            <span className="session-strip__title">{s.topic.title}</span>
-            <StatusBadge kind="session" status={s.status} />
+            {remaining === 1 ? 'Kapanış konuşmanız' : `${remaining} konuşma hakkınız kaldı`}
           </span>
-        </li>
-      ))}
-    </ol>
+        </div>
+        <textarea
+          id="turn-input"
+          className="textarea"
+          rows={3}
+          maxLength={maxTurnLength}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={handleKeyDown}
+          disabled={busy === 'send'}
+          aria-describedby="turn-help"
+          placeholder="İddianız, gerekçeniz ve rakibin argümanına yanıtınız…"
+        />
+        <div className="composer__footer">
+          <span id="turn-help" className={cx('field__hint', nearLimit && 'field__hint--warn')}>
+            {draft.length} / {maxTurnLength} · Ctrl+Enter ile gönderin
+          </span>
+          <Button
+            type="submit"
+            className="btn--lg"
+            loading={busy === 'send'}
+            disabled={!draft.trim()}
+          >
+            {busy === 'send' ? 'Gönderiliyor…' : 'Gönder'}
+          </Button>
+        </div>
+      </form>
+    );
+  } else if (EVALUATION_STATUSES.includes(session.status)) {
+    focus = (
+      <section className="judge-panel" aria-labelledby="judge-title">
+        <div className="judge-panel__text">
+          <h2 id="judge-title">
+            {session.status === 'evaluation_failed'
+              ? 'Değerlendirme tamamlanamadı'
+              : 'Konuşmalar tamamlandı'}
+          </h2>
+          <p>
+            {session.status === 'evaluation_failed'
+              ? 'Metrikler değişmedi. Değerlendirmeyi yeniden başlatabilirsiniz.'
+              : 'Bağımsız hakem dökümün tamamını okuyup önce kazananı, sonra metriklere etkisini belirleyecek.'}
+          </p>
+        </div>
+        <Button
+          className="btn--lg btn--gold"
+          onClick={handleEvaluate}
+          loading={busy === 'evaluate'}
+        >
+          {busy === 'evaluate'
+            ? 'Hakem değerlendiriyor…'
+            : session.status === 'awaiting_evaluation'
+              ? 'Kararı açıkla'
+              : 'Tekrar dene'}
+        </Button>
+      </section>
+    );
+  }
+
+  return (
+    <div className="debate debate--stage">
+      <DebateStage
+        session={session}
+        sessions={game.sessions}
+        metrics={game.metrics}
+        busy={busy}
+        pendingText={pendingText}
+        onChooseSide={(side) => void handleChooseSide(side)}
+        focus={focus}
+        notice={notice}
+        transcript={transcript}
+      />
+    </div>
   );
 }
