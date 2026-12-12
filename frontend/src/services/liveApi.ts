@@ -1,6 +1,11 @@
-import { http } from '../lib/httpClient';
+import { env } from '../lib/env';
+import { ApiError, messageFor } from '../lib/errors';
+import { http, UNAUTHORIZED_EVENT } from '../lib/httpClient';
+import { tokenStorage } from '../lib/tokenStorage';
 import type { KursuApi } from './contracts';
+import { readOpponentStream } from './opponentStream';
 import type {
+  ApiErrorBody,
   AuthResult,
   EvaluationResult,
   Game,
@@ -85,6 +90,47 @@ export const liveApi: KursuApi = {
       { timeout: AI_TIMEOUT_MS },
     );
     return data;
+  },
+  async streamOpponentTurn(gameId, sessionNo, onText) {
+    // axios yanıtı parça parça okuyamadığı için fetch kullanılır; kimlik ve hata eşlemesi
+    // httpClient ile aynıdır.
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
+    const token = tokenStorage.get();
+    const url = `${env.apiBaseUrl}${sessionPath(gameId, sessionNo)}/opponent-turn/stream`;
+    try {
+      let response: Response;
+      try {
+        response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            Accept: 'text/event-stream',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          signal: controller.signal,
+        });
+      } catch {
+        throw new ApiError(0, 'NETWORK_ERROR', messageFor(0));
+      }
+      if (!response.ok || !response.body) {
+        const body = (await response.json().catch(() => undefined)) as ApiErrorBody | undefined;
+        if (response.status === 401 && token) {
+          tokenStorage.clear();
+          window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+        }
+        throw new ApiError(
+          response.status,
+          body?.code ?? 'REQUEST_FAILED',
+          messageFor(response.status, body?.code, body?.detail),
+        );
+      }
+      return await readOpponentStream(response.body, onText);
+    } catch (err) {
+      if (controller.signal.aborted) throw new ApiError(0, 'NETWORK_ERROR', messageFor(0));
+      throw err;
+    } finally {
+      window.clearTimeout(timer);
+    }
   },
   async evaluateSession(gameId, sessionNo) {
     const { data } = await http.post<EvaluationResult>(

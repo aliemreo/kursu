@@ -37,6 +37,8 @@ import {
  */
 
 const LATENCY_MS = 300;
+/** Mock rakip akışında iki kelime arası bekleme; testlerde beklenmez. */
+const STREAM_PIECE_MS = import.meta.env.MODE === 'test' ? 0 : 40;
 const STORAGE_KEY = 'kursu.mockState.v2';
 const BASE_DELTA = [4, 3, 2];
 const VICTORY_FACTOR: Record<VictoryStrength, number> = {
@@ -441,7 +443,9 @@ export const mockApi: KursuApi = {
     advance(session);
     // advance() durumu değiştirdiği için TypeScript'in önceki daraltması burada geçerli değil.
     const statusAfter = session.status as Session['status'];
-    const opponentTurn = statusAfter === 'awaiting_opponent' ? addOpponentTurn(session) : null;
+    // 'deferred': rakip yanıtı bu istekte gelmez; istemci akış endpoint'inden ister.
+    const repliesNow = statusAfter === 'awaiting_opponent' && payload.opponent_reply !== 'deferred';
+    const opponentTurn = repliesNow ? addOpponentTurn(session) : null;
 
     entry.clientTurns[payload.client_turn_id] = {
       sessionNo,
@@ -462,6 +466,26 @@ export const mockApi: KursuApi = {
 
     const opponentTurn = addOpponentTurn(session);
     persist();
+    return clone({ opponent_turn: opponentTurn, session });
+  },
+
+  async streamOpponentTurn(gameId, sessionNo, onText) {
+    await wait();
+    const entry = ownedGame(gameId);
+    const session = sessionOf(entry, sessionNo);
+
+    if (session.status === 'awaiting_player') fail(409, 'NOT_YOUR_TURN');
+    if (session.status !== 'awaiting_opponent') fail(409, 'SESSION_NOT_ACTIVE');
+
+    const opponentTurn = addOpponentTurn(session);
+    persist();
+    // Gerçek akış gibi metin kelime kelime gelir.
+    let shown = '';
+    for (const piece of opponentTurn.text.match(/\S+\s*/g) ?? []) {
+      await new Promise<void>((resolve) => setTimeout(resolve, STREAM_PIECE_MS));
+      shown += piece;
+      onText(shown);
+    }
     return clone({ opponent_turn: opponentTurn, session });
   },
 

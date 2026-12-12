@@ -39,6 +39,15 @@ export interface KursuApi {
   chooseSide(gameId: string, sessionNo: number, side: Side): Promise<Session>;
   submitTurn(gameId: string, sessionNo: number, payload: TurnRequest): Promise<TurnResult>;
   requestOpponentTurn(gameId: string, sessionNo: number): Promise<OpponentTurnResult>;
+  /**
+   * Bekleyen rakip turunu yazıldıkça getirir (ADR 0009). `onText` o ana kadar yazılan metni
+   * alır (bir deneme başarısız olup baştan başlarsa boş metinle); dönen sonuç kaydedilen turdur.
+   */
+  streamOpponentTurn(
+    gameId: string,
+    sessionNo: number,
+    onText: (text: string) => void,
+  ): Promise<OpponentTurnResult>;
   evaluateSession(gameId: string, sessionNo: number): Promise<EvaluationResult>;
   getVerdict(gameId: string, sessionNo: number): Promise<Verdict>;
   getResults(gameId: string): Promise<GameResults>;

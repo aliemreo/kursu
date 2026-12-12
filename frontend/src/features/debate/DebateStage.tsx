@@ -14,6 +14,8 @@ interface DebateStageProps {
   /** Sayfadaki işlem durumu; sahne yalnızca okur. */
   busy: Busy;
   pendingText: string | null;
+  /** Rakibin yazılmakta olan yanıtı (akış sürerken); yoksa "hazırlıyor" gösterilir. */
+  opponentText?: string | null;
   /** 'verdict': karar açıklandı, sahne geniş planda kararı gösterir. */
   mode?: 'live' | 'verdict';
   /** Karar sonrası koltuk sektörlerinde gösterilecek metrik değişimleri. */
@@ -73,6 +75,7 @@ export function DebateStage({
   metrics,
   busy,
   pendingText,
+  opponentText = null,
   mode = 'live',
   metricChanges = [],
   onChooseSide,
@@ -248,6 +251,16 @@ export function DebateStage({
     );
   } else if (pendingText) {
     focusContent = <Subtitle text={pendingText} />;
+  } else if (busy === 'opponent' && opponentText) {
+    // Subtitle'dan farklı olarak anahtar yok: metin büyüdükçe altyazı yeniden kurulmaz.
+    focusContent = (
+      <div className="dstage__subs" aria-live="off">
+        <q>
+          {opponentText}
+          <span className="stream-caret" aria-hidden="true" />
+        </q>
+      </div>
+    );
   } else if (busy === 'opponent') {
     focusContent = (
       <p className="dstage__subs">
