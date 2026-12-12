@@ -218,6 +218,346 @@ SPEECHES: tuple[Speech, ...] = (
         "nedeniyle göçler, aynı evde yaşama tercihi, konut ihtiyacına olan talebi artırıyor "
         "ancak konut pahalı, arsa pahalı, kira pahalı.",
     ),
+    _speech(
+        "single-use-plastics",
+        "for",
+        "tbmm-2019-10-15sit01spe0050par0188",
+        "Milletvekili",
+        "Tek kullanımlık plastikleri yasaklayalım, yaşamı iki dakikada tüketmeyelim.",
+    ),
+    _speech(
+        "single-use-plastics",
+        "for",
+        "tbmm-2022-06-09sit03spe0119par0107",
+        "Milletvekili",
+        "Plastik poşetleri paralı yapmak yerine onları tamamen hayatımızdan çıkarmalıyız.",
+    ),
+    _speech(
+        "single-use-plastics",
+        "against",
+        "tbmm-2019-12-14sit05spe0449par0207",
+        "Bakan",
+        "Biliyorsunuz, bütün vekillerimizin de desteğiyle plastik poşetleri ücretli hâle "
+        "getirdik ve bu çerçevede yüzde 77 oranında azalma sağladık.",
+    ),
+    _speech(
+        "single-use-plastics",
+        "against",
+        "tbmm-2018-11-21sit06spe0397par0041",
+        "Milletvekili",
+        "Plastik poşet kullanımı ne yazık ki yasaklanamıyor çünkü bunu üretenler var ve bu "
+        "sektör önemli bir geçim kaynağı.",
+    ),
+    _speech(
+        "workplace-childcare",
+        "for",
+        "tbmm-2011-12-14sit03spe0157par0442",
+        "Milletvekili",
+        "Kreş açma zorunluluğunu esnetirseniz, kadın istihdamını hiç desteklemiş olmazsınız.",
+    ),
+    _speech(
+        "workplace-childcare",
+        "for",
+        "tbmm-2018-03-07sit11spe0247par0021",
+        "Milletvekili",
+        "Kreş açma veya hizmet satın alma zorunluluğu, 150’den fazla kadın işçi çalıştıran iş"
+        " yerlerini kapsaması sebebiyle çok küçük bir kesime hitap ediyor.",
+    ),
+    _speech(
+        "workplace-childcare",
+        "against",
+        "tbmm-2016-01-20sit05spe0357par0076",
+        "Milletvekili",
+        "Hayır, bence bizim hiçbir firmaya kreş açma zorunluluğu getirmememiz lazım. Bu, "
+        "devletin bir görevidir, devletin politikaları gereği yapılan bir şeydir.",
+    ),
+    _speech(
+        "workplace-childcare",
+        "against",
+        "tbmm-2018-03-06sit05spe0156par0238",
+        "Bakan",
+        "Bundan sonra, bu yasal düzenleme çıktığı takdirde artık bir iş yerinde çalışan bir "
+        "kadın çalışanın eğer çocuğu bir kreşe gitmişse bu kreş için yapılan ödemenin "
+        "yaklaşık 1.015 lirasına kadar devletin buna vergi istisnası olarak destek vermesini "
+        "sağlıyoruz.",
+    ),
+    _speech(
+        "street-cameras",
+        "for",
+        "tbmm-2013-12-14sit02spe0120par0097",
+        "Bakan",
+        "Sayın Başkan, değerli milletvekilleri; suç işlenmesinin önlenmesi ve işlenen "
+        "suçların faillerinin yakalanması konusunda büyük yararlarını gördüğümüz MOBESE "
+        "sistemi bütün ülkeye yaygınlaştırılmış bulunuyor.",
+    ),
+    _speech(
+        "street-cameras",
+        "for",
+        "tbmm-2016-10-12sit01spe0029par0134",
+        "Milletvekili",
+        "Taksici cinayetlerini önlemek, taksici esnafımızın can güvenliğini sağlamak adına "
+        "çalışma yapılması, araçlara kurşun geçirmez cam ya da güvenlik kamerası takılması "
+        "suretiyle kötü niyetli insanlar için caydırıcı önlemler alınması artık elzem hâle "
+        "gelmiştir.",
+    ),
+    _speech(
+        "street-cameras",
+        "against",
+        "tbmm-2018-02-20sit01spe0007par0040",
+        "Milletvekili",
+        "Günümüzde jandarma, polis, güvenlik kameraları, hapishaneler, mahkemeler ve kanunlar"
+        " olmasına rağmen suçlar azalmamakta, bilakis artmaktadır.",
+    ),
+    _speech(
+        "street-cameras",
+        "against",
+        "tbmm-2016-03-23sit08spe0796par0642",
+        "Milletvekili",
+        "Başka biri, yaygın olan bir uygulama, trafik hızını tespit etmeye yarayan "
+        "düzeneklerde video kaydının yapılamaması çünkü orada trafik hızını ihlal etmeyen "
+        "insanın görüntüsünü almaya devletin hakkı yoktur ama burada bizim polisimiz kapı "
+        "kapı gezip dükkânlara güvenlik kamerası taktırıyor, bir yerde bir olay oldu mu iş "
+        "yerlerinin kameralarına bakıyor.",
+    ),
+    _speech(
+        "exam-support",
+        "for",
+        "tbmm-2022-04-07sit01spe0069par0298",
+        "Milletvekili",
+        "Devlet okullarının destekleme ve yetiştirme kurslarında görülen yetersizlik "
+        "öğrencileri özel ders almaya ve kurslara itmektedir. Uygulamadaki farklı fiyatların "
+        "ortalaması esas alındığında soru ve test kitaplarının fiyatı aylık 1.200 liradan "
+        "fazladır, kursların ücreti de yıllık ortalama olarak 18 bin lira; ayrıca, özel "
+        "dersler için de yılda 20 bin lira gerekmektedir.",
+    ),
+    _speech(
+        "exam-support",
+        "for",
+        "tbmm-2019-11-06sit01spe0032par0142",
+        "Milletvekili",
+        "Böylece sınav harcamaları artmış durumdadır, ortalama yıllık maliyet 15 bin Türk "
+        "lirası olmuştur. Bu, tam bir fırsat eşitsizliğidir.",
+    ),
+    _speech(
+        "exam-support",
+        "against",
+        "tbmm-2022-06-09sit01spe0060par0337",
+        "Milletvekili",
+        "Şimdi de yardımcı kaynakları öğrencilerimize ücretsiz vermek suretiyle eğitimde "
+        "fırsat adaletini sağlayacak her adımı attık.",
+    ),
+    _speech(
+        "exam-support",
+        "against",
+        "tbmm-2015-03-16sit09spe0173par0256",
+        "Bakan",
+        "Örgün ve yaygın eğitimi destekleme ve yetiştirme kursları öğrencilerin talebi "
+        "üzerine öğrenciden herhangi bir bedel alınmadan açılan kurslardır, bu şekilde tarif "
+        "ediliyor.",
+    ),
+    _speech(
+        "food-donation",
+        "for",
+        "tbmm-2017-10-16sit01spe0033par0140",
+        "Milletvekili",
+        "Birleşmiş Milletler verilerine göre, gıda israfının sıfıra indirilebilmesi hâlinde 2"
+        " milyar kişi daha doyabilecektir.",
+    ),
+    _speech(
+        "food-donation",
+        "for",
+        "tbmm-2018-12-13sit03spe0176par0434",
+        "Milletvekili",
+        "Dünyada 800 milyondan fazla insan şu anda açlık çekmekte, 1,3 milyon ton kadar da "
+        "gıda israfı yapılmakta.",
+    ),
+    _speech(
+        "food-donation",
+        "against",
+        "tbmm-2019-11-14sit08spe0316par0022",
+        "Milletvekili",
+        "Gıda bankacılığı yapan vakıflara ve derneklere yapılan gıda maddesi bağışlarının "
+        "tamamı gelir vergisi ve kurumlar vergisinden düşürülmekte, aynı zamanda KDV’den de "
+        "istisna edilmektedir.",
+    ),
+    _speech(
+        "food-donation",
+        "against",
+        "tbmm-2021-04-06sit02spe0012par0039",
+        "Milletvekili",
+        "Gıda israfının yüzde 42’si hanelerde yapılmaktadır, buradan da gıda israfının "
+        "önlenmesine evimizden başlamamız gerektiği sonucuna ulaşmak mümkündür.",
+    ),
+    _speech(
+        "intern-pay",
+        "for",
+        "tbmm-2017-06-15sit08spe0480par0316",
+        "Milletvekili",
+        "Yapılması gereken, staj ücretlerinin kaldırılması ya da insafa bırakılması değildir;"
+        " olması gereken, staj yapanların daha üstün bir verim almaları için ücretlerin "
+        "artırılması, staj sürelerinin uzatılmasıdır.",
+    ),
+    _speech(
+        "intern-pay",
+        "for",
+        "tbmm-2022-06-07sit02spe0215par0091",
+        "Milletvekili",
+        "Stajyer avukatlar, avukatlık bürolarının, patronlarının elinde neredeyse ücretsiz iş"
+        " gücü olmuş durumda.",
+    ),
+    _speech(
+        "intern-pay",
+        "against",
+        "tbmm-2016-01-14sit06spe0303par0161",
+        "Milletvekili",
+        "İş yerlerinde çırak ve stajyer öğrenci istihdam eden işverenlerin ücret yüklerini "
+        "hafifletecek herhangi bir düzenleme yapılmamıştır.",
+    ),
+    _speech(
+        "intern-pay",
+        "against",
+        "tbmm-2022-06-07sit02spe0247par0234",
+        "Milletvekili",
+        "Bir kere, işverene bir işçi statüsüyle bağlı olan bir stajyer gerçek anlamda "
+        "avukatlık stajını yapamaz yani stajyerlik anlamında öğrenmesi gereken şeyleri "
+        "öğrenemez.",
+    ),
+    _speech(
+        "school-canteens",
+        "for",
+        "tbmm-2013-05-14sit02spe0118par0432",
+        "Bakan",
+        "Özellikle gençlerimizi ve çocuklarımızı korumak adına okul kantinlerinde sağlıksız "
+        "gıdaların bulundurulmamasına yönelik düzenlemeleri Millî Eğitim ve Gıda, Tarım ve "
+        "Hayvancılık Bakanlığımız ile yaptık.",
+    ),
+    _speech(
+        "school-canteens",
+        "for",
+        "tbmm-2018-11-15sit03spe0121par0067",
+        "Milletvekili",
+        "Yine, kilo problemi yüzünden anasının, babasının evde ekmeği yasakladığı "
+        "çocuklarımızın okul kantinlerinde günde iki üç ekmek yediğini de tespit etmekteyiz.",
+    ),
+    _speech(
+        "school-canteens",
+        "against",
+        "tbmm-2021-10-12sit02spe0111par0108",
+        "Milletvekili",
+        "Bugün kantinlerde satılması gereken logolu ürünler satışa dahi çıkarılamadı, "
+        "piyasada yok yani; ancak öğrenciler kantinlerde satışı yasak ürünleri dışarıdan "
+        "kolaylıkla alıp tüketebildiler.",
+    ),
+    _speech(
+        "school-canteens",
+        "against",
+        "tbmm-2021-10-12sit02spe0111par0108",
+        "Milletvekili",
+        "Bir kantinci, bu durumu şöyle isyan ederek seslendiriyor: “Eskiden 100 ürün satarken"
+        " son yasaklarla 5 ürüne indik; kira artıyor, vergi artıyor ama bizler yasalara "
+        "uyduğumuz için resmen cezalandırılıyoruz.”",
+    ),
+    _speech(
+        "daylight-saving",
+        "for",
+        "tbmm-2017-11-07sit04spe0196par0394",
+        "Milletvekili",
+        "Yaz saati uygulamasıyla birlikte öğrenciler, zifirî karanlıkta uyanıp "
+        "alacakaranlıkta okul yoluna düşmeye başlamaktadır.",
+    ),
+    _speech(
+        "daylight-saving",
+        "for",
+        "tbmm-2018-12-12sit04spe0326par0631",
+        "Milletvekili",
+        "Kış saati uygulamasından vazgeçilen 2016 yılında ise tüketim artışı 15 milyar "
+        "kilovatsaat olmuştur yani yaz saati uygulaması, vatandaşımıza tasarruf "
+        "sağlamamıştır.",
+    ),
+    _speech(
+        "daylight-saving",
+        "against",
+        "tbmm-2018-12-12sit04spe0334par0662",
+        "Bakan",
+        "Hakikaten, İstanbul Teknik Üniversitesine son derece bilimsel bir çalışma "
+        "yaptırmıştık. Bu sürekli yaz saati uygulamasına geçince tek zamanlı tarifeler için "
+        "yaklaşık 540 milyon liralık, 3 zamanlı tarifeler için de 800 milyon liralık bir "
+        "tasarruf söz konusu.",
+    ),
+    _speech(
+        "daylight-saving",
+        "against",
+        "tbmm-2018-12-12sit04spe0334par0662",
+        "Bakan",
+        "Avrupa Birliği de bunu tartışmaya başladı. Avrupa'daki vatandaşlar da diyor ki: "
+        "“Artık, gerçekten bir şehir efsanesi, verimliliği yok ve herkesin psikolojisi "
+        "bozuluyor.” Şimdi onlar da tek saat uygulamasına geçmek üzere harekete geçti "
+        "biliyorsunuz, biz iki yıl oldu geçtik.",
+    ),
+    _speech(
+        "earthquake-insurance",
+        "for",
+        "tbmm-2021-10-05sit03spe0237par0096",
+        "Milletvekili",
+        "DASK başta olmak üzere binaların depreme karşı güvende olup olmadığı o binaya dair "
+        "her işlem esnasında sorgulanmalıdır.",
+    ),
+    _speech(
+        "earthquake-insurance",
+        "for",
+        "tbmm-2013-12-20sit05spe0257par0033",
+        "Milletvekili",
+        "Türkiye’de, on dört ay gibi çok kısa bir süre içerisinde deprem sigortası olan "
+        "evlerin sayısı hızla artarak 6 milyonu buldu.",
+    ),
+    _speech(
+        "earthquake-insurance",
+        "against",
+        "tbmm-2016-12-15sit02spe0107par0364",
+        "Milletvekili",
+        "Ayrıca, köylülerden deprem sigortası istenmesi de köylüleri mağdur ediyor, “Köydeki "
+        "kerpiç evin sigortası mı olur?” diye soruyorlar köylüler.",
+    ),
+    _speech(
+        "earthquake-insurance",
+        "against",
+        "tbmm-2019-10-30sit05spe0086par0350",
+        "Milletvekili",
+        "DASK sigortasından dolayı ne yazık ki bugün Acıpayam’da sadece 24 vatandaşımız "
+        "yardımlardan faydalanabilmekte ama 960 tane ev hasar görmüş, ağır hasarlı.",
+    ),
+    _speech(
+        "city-restaurants",
+        "for",
+        "tbmm-2021-12-16sit04spe0388par0368",
+        "Milletvekili",
+        "Vatandaş, halk ekmekten aldığı her 1,25 TL’lik ekmekle en az 1,75 TL tasarruf ediyor.",
+    ),
+    _speech(
+        "city-restaurants",
+        "for",
+        "tbmm-2018-05-15sit03spe0111par0034",
+        "Milletvekili",
+        "Halk Ekmek gibi yerel yönetim tarafından işletilen işletmelerde ürün çeşitliliğinin "
+        "artırılması, bu yönde yerel yönetimlerde farkındalık oluşturulması uygun olacaktır.",
+    ),
+    _speech(
+        "city-restaurants",
+        "against",
+        "tbmm-2018-05-10sit01spe0047par0235",
+        "Milletvekili",
+        "Ama daha spesifik konular olarak, örneğin şimdi -hakikaten böyle bir şey başladı- "
+        "belediyeler her işi yapıyor, yani lokanta açıyor, kafe açıyor, her türlü hizmet "
+        "sektörüne özellikle belediyeler girmiş durumda. Belediye ile özel bir kuruluşun "
+        "rekabet etmesi imkânı yok çünkü bir sürü maliyet belediye bütçesinden karşılanıyor.",
+    ),
+    _speech(
+        "city-restaurants",
+        "against",
+        "tbmm-2012-01-31sit01spe0054par0525",
+        "Milletvekili",
+        "Fırıncılar, fırıncı esnafı, belediyelerin haksız rekabetiyle karşı karşıyalar.",
+    ),
 )
 
 

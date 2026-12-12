@@ -45,8 +45,10 @@ def stage_1(**changes: Any) -> dict[str, Any]:
     return answer | changes
 
 
-def stage_2(change: float = 3) -> dict[str, Any]:
-    return {"metrics": {m: {"reason": "Kısa neden.", "change": change} for m in CONFIG.max_delta}}
+def stage_2(change: float | dict[str, float] = 3) -> dict[str, Any]:
+    """The same change for every metric, or one per metric."""
+    changes = change if isinstance(change, dict) else dict.fromkeys(CONFIG.max_delta, change)
+    return {"metrics": {m: {"reason": "Kısa neden.", "change": changes[m]} for m in changes}}
 
 
 class FakeServer:
@@ -234,12 +236,13 @@ def test_a_quote_may_differ_in_case_spacing_and_outer_punctuation(server: FakeSe
 
 
 def test_a_rejected_answer_is_retried_with_the_reason_as_data(server: FakeServer) -> None:
-    limit = max(CONFIG.max_delta.values())
-    server.answers = ["no json", stage_1(), stage_2(limit + 1), stage_2(limit)]
+    # Each metric at its own limit: a topic's limits differ by metric.
+    limits = CONFIG.max_delta
+    server.answers = ["no json", stage_1(), stage_2(max(limits.values()) + 1), stage_2(limits)]
 
     judgement = rules.run_judge(REQUEST, CONFIG)
 
-    assert judgement.deltas == {metric_id: limit for metric_id in CONFIG.max_delta}
+    assert judgement.deltas == limits
     assert "rejected_because" not in server.data(0)
     assert "JSON" in server.data(1)["rejected_because"]
     assert "limit" in server.data(3)["rejected_because"]

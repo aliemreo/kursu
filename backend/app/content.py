@@ -1,8 +1,8 @@
-"""Topic catalog, game settings, metrics and outcome rules.
+"""Topic catalog, game settings, metrics and outcome rules (WBS-3.4, ADR 0010).
 
-PLACEHOLDER content so the API is playable end to end. The real topics, categories and
-metric bounds are written in WBS-3.4 and replace the values below. Every catalog must pass
-validate_catalog, and CATALOG_VERSION changes whenever the catalog does.
+Every catalog must pass validate_catalog, and CATALOG_VERSION changes whenever the catalog
+does. Every topic needs at least two ParlaMint-TR excerpts per side in app/speeches.py, and every
+category and choice id needs a Turkish label in frontend/src/lib/labels.ts; tests check both.
 """
 
 import random
@@ -13,8 +13,11 @@ from typing import Literal, get_args
 from app.schemas import MAX_TURN_LENGTH, GameConfig, Positions, Topic
 
 # Stored with every game, so it is known which catalog its topics came from (FR-17).
-CATALOG_VERSION = "0.1-placeholder"
+CATALOG_VERSION = "1.0"
 MIN_TOPICS = 5
+# The sum of a topic's max_delta. Every topic puts the same total at stake, so the best possible
+# score does not depend on which topics a game drew; a topic only spreads it by relevance.
+TOPIC_STAKE = 30
 
 MIN_SESSIONS = 1
 # Upper limit on sessions per game; a smaller catalog lowers it further.
@@ -53,11 +56,21 @@ class Category:
     choices: tuple[str, ...]
 
 
-# Categories every topic offers; topics may add their own.
+# Categories every topic offers. Their choices are the areas of the three metrics, so that stage 2
+# can raise the metric of the main benefit and lower the metric of the main cost.
 GLOBAL_CATEGORIES: tuple[Category, ...] = (
-    Category("main_benefit", "Main benefit", ("social", "economic", "institutional")),
-    Category("main_cost", "Main cost", ("social", "economic", "institutional")),
+    Category("main_benefit", "Temel kazanım", ("social", "economic", "institutional")),
+    Category("main_cost", "Temel maliyet", ("social", "economic", "institutional")),
 )
+
+# Offered in every topic's own category, so that the judge rarely needs OTHER_CHOICE, which
+# would cost the session its metric changes.
+GENERAL_PUBLIC = "general_public"
+
+
+def most_affected(*groups: str) -> Category:
+    """A topic's own category: the group the adopted policy affects most."""
+    return Category("most_affected", "En çok etkilenen kesim", (*groups, GENERAL_PUBLIC))
 
 
 @dataclass(frozen=True)
@@ -75,9 +88,27 @@ class TopicConfig:
     )
 
 
-def _topic(id: str, title: str, motion: str, for_: str, against: str) -> TopicConfig:
+def _topic(
+    id: str,
+    title: str,
+    motion: str,
+    for_: str,
+    against: str,
+    *,
+    limits: tuple[float, float, float],
+    affected: tuple[str, ...],
+) -> TopicConfig:
+    """`limits` are the max_delta of social cohesion, economic stability and institutional
+    trust, in that order; `affected` are the groups of the topic's own category."""
+    social, economic, institutional = limits
     return TopicConfig(
-        Topic(id=id, title=title, motion=motion, positions=Positions(for_=for_, against=against))
+        Topic(id=id, title=title, motion=motion, positions=Positions(for_=for_, against=against)),
+        max_delta={
+            "social_cohesion": social,
+            "economic_stability": economic,
+            "institutional_trust": institutional,
+        },
+        categories=(*GLOBAL_CATEGORIES, most_affected(*affected)),
     )
 
 
@@ -88,6 +119,8 @@ CATALOG: tuple[TopicConfig, ...] = (
         "Büyükşehirlerde toplu taşıma öğrencilere ücretsiz olmalıdır.",
         "Ücretsiz toplu taşıma eğitime erişimi kolaylaştırır.",
         "Kaynaklar hat ve sefer sayısını artırmaya ayrılmalıdır.",
+        limits=(12, 12, 6),
+        affected=("students", "low_income", "public_budget", "city_residents"),
     ),
     _topic(
         "renewable-energy",
@@ -95,6 +128,8 @@ CATALOG: tuple[TopicConfig, ...] = (
         "Yeni enerji yatırımlarının yarısı yenilenebilir kaynaklara ayrılmalıdır.",
         "Yenilenebilir enerji dışa bağımlılığı azaltır.",
         "Kota yerine maliyet ve arz güvenliği esas alınmalıdır.",
+        limits=(8, 14, 8),
+        affected=("consumers", "future_generations", "public_budget"),
     ),
     _topic(
         "remote-work",
@@ -102,6 +137,8 @@ CATALOG: tuple[TopicConfig, ...] = (
         "Kamuda haftada iki gün uzaktan çalışma hakkı tanınmalıdır.",
         "Uzaktan çalışma verimliliği ve şehir trafiğini iyileştirir.",
         "Kamu hizmetinin yüz yüze sunulması önceliklidir.",
+        limits=(8, 10, 12),
+        affected=("public_servants", "city_residents", "families"),
     ),
     _topic(
         "school-meals",
@@ -109,6 +146,8 @@ CATALOG: tuple[TopicConfig, ...] = (
         "İlkokullarda tüm öğrencilere ücretsiz öğle yemeği verilmelidir.",
         "Ücretsiz yemek beslenmeyi ve okula devamı artırır.",
         "Destek yalnızca ihtiyacı olan ailelere yöneltilmelidir.",
+        limits=(14, 10, 6),
+        affected=("children", "families", "low_income", "public_budget"),
     ),
     _topic(
         "urban-green",
@@ -116,6 +155,111 @@ CATALOG: tuple[TopicConfig, ...] = (
         "Belediyeler imar planlarında kişi başına asgari yeşil alanı iki katına çıkarmalıdır.",
         "Yeşil alan halk sağlığını ve yaşam kalitesini artırır.",
         "Konut arzı ve arsa maliyetleri öncelikli tutulmalıdır.",
+        limits=(12, 10, 8),
+        affected=("city_residents", "homeowners", "municipalities", "future_generations"),
+    ),
+    _topic(
+        "single-use-plastics",
+        "Tek kullanımlık plastik",
+        "Poşet, pipet, tabak ve çatal-bıçak gibi tek kullanımlık plastik ürünler yasaklanmalıdır.",
+        "Yasak, doğaya ve denizlere karışan plastik atığı kaynağında durdurur.",
+        "Ücretlendirme, depozito ve geri dönüşümle kademeli azaltım sürdürülmelidir.",
+        limits=(12, 10, 8),
+        affected=("consumers", "small_businesses", "future_generations"),
+    ),
+    _topic(
+        "workplace-childcare",
+        "İşyeri kreşi",
+        "Elliden fazla çalışanı olan her işyeri kreş açmak ya da kreş hizmeti satın almakla "
+        "yükümlü olmalıdır.",
+        "İşyeri kreşi kadınların çalışma hayatında kalmasını kolaylaştırır.",
+        "Kreş işverene yük olmamalı; kamu kreşleri ve kreş desteği yaygınlaştırılmalıdır.",
+        limits=(12, 12, 6),
+        affected=("women_workers", "children", "employers", "public_budget"),
+    ),
+    _topic(
+        "street-cameras",
+        "Güvenlik kamerası",
+        "Büyükşehirlerde her caddeye ve ana sokağa güvenlik kamerası yerleştirilmelidir.",
+        "Yaygın kamera ağı suçu caydırır ve faillerin bulunmasını hızlandırır.",
+        "Her yeri izlemek mahremiyeti zedeler ve suçu tek başına azaltmaz; kaynak önleyici "
+        "hizmetlere ayrılmalıdır.",
+        limits=(10, 6, 14),
+        affected=("city_residents", "small_businesses", "public_budget"),
+    ),
+    _topic(
+        "exam-support",
+        "Sınav desteği",
+        "LGS ve YKS'ye hazırlanan öğrencilere devletin verdiği ücretsiz test kitabı ve kurs "
+        "desteği artırılmalıdır.",
+        "Test kitapları ve kurslar çok pahalı; devletin mevcut desteği yetersiz kaldıkça fırsat "
+        "eşitsizliği büyür.",
+        "Devlet kaynak ve kursları zaten ücretsiz sağlıyor; bütçe sınav yarışına değil okul "
+        "eğitimine ayrılmalıdır.",
+        limits=(14, 8, 8),
+        affected=("students", "families", "low_income", "public_budget"),
+    ),
+    _topic(
+        "food-donation",
+        "Gıda bağışı",
+        "Büyük marketler satamadıkları ama tüketilebilir durumdaki gıdaları gıda bankalarına "
+        "bağışlamak zorunda olmalıdır.",
+        "Zorunlu bağış israfı azaltır ve gıdayı ihtiyaç sahiplerine ulaştırır.",
+        "Bağış gönüllü ve vergi teşvikli kalmalı; israfla mücadele hanelerden başlamalıdır.",
+        limits=(12, 10, 8),
+        affected=("low_income", "businesses", "consumers", "public_budget"),
+    ),
+    _topic(
+        "intern-pay",
+        "Stajyer ücreti",
+        "Zorunlu staj yapan üniversite öğrencilerine asgari ücretin en az yarısı kadar ücret "
+        "ödenmelidir.",
+        "Stajyer ucuz iş gücü olarak kullanılmamalı, emeğinin karşılığını almalıdır.",
+        "Ücret yükü staj yerlerini azaltır; staj bir eğitim süreci olarak kalmalıdır.",
+        limits=(12, 12, 6),
+        affected=("students", "employers", "public_budget"),
+    ),
+    _topic(
+        "school-canteens",
+        "Okul kantini",
+        "Okul kantinlerinde yalnızca sağlıklı ürünler satılmalı ve fiyatlar devletin belirlediği "
+        "tavanı aşmamalıdır.",
+        "Sağlıklı ürün zorunluluğu ve fiyat tavanı her öğrencinin uygun fiyata sağlıklı "
+        "beslenmesini sağlar.",
+        "Ürün ve fiyat kısıtlaması kantin esnafını zorlar, öğrenciler okul dışından alır; "
+        "denetim ve beslenme eğitimi yeterlidir.",
+        limits=(12, 10, 8),
+        affected=("children", "families", "small_businesses"),
+    ),
+    _topic(
+        "daylight-saving",
+        "Yaz saati",
+        "Türkiye kalıcı yaz saatinden vazgeçip yeniden yaz-kış saati uygulamasına dönmelidir.",
+        "Kışın karanlık sabahlar öğrencilerin ve çalışanların güvenliğini ve sağlığını etkiler.",
+        "Tek saat uygulaması enerji tasarrufu sağlar ve yılda iki kez saat değiştirmeyi önler.",
+        limits=(12, 10, 8),
+        affected=("students", "workers", "consumers"),
+    ),
+    _topic(
+        "earthquake-insurance",
+        "Deprem sigortası",
+        "Zorunlu deprem sigortası olmayan konutlarda elektrik, su ve tapu işlemleri "
+        "yapılmamalıdır.",
+        "Sigortayı işlemlere bağlamak kapsamı genişletir ve deprem sonrası yükü devletten alır.",
+        "Bu şart dar gelirlileri ve köylüleri cezalandırır; öncelik binaları güçlendirmektir.",
+        limits=(10, 8, 12),
+        affected=("homeowners", "rural_residents", "public_budget"),
+    ),
+    _topic(
+        "city-restaurants",
+        "Kent lokantası",
+        "Büyükşehir belediyeleri her ilçede uygun fiyatlı yemek sunan bir kent lokantası açmakla "
+        "yükümlü olmalıdır.",
+        "Kent lokantası dar gelirlilere ucuz ve sağlıklı yemek sağlar, fiyatları da dengeler.",
+        "Belediye, maliyetini bütçeden karşılayarak esnafla haksız rekabete girer; destek "
+        "ihtiyaç sahiplerine doğrudan verilmelidir.",
+        limits=(12, 12, 6),
+        affected=("low_income", "small_businesses", "municipalities", "public_budget"),
     ),
 )
 
