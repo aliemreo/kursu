@@ -1,6 +1,8 @@
 # 0007: Judge service on a real model
 
-- **Status:** proposed; the final score also weighs debate performance (ADR 0015)
+- **Status:** proposed; the final score also weighs debate performance (ADR 0015); the judge
+  runs on DeepSeek, the code gives the player an advantage on its scores and stage 2 sees the
+  debate (ADR 0016)
 - **Date:** 2026-12-07
 
 ## Context

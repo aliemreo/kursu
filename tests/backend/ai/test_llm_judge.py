@@ -12,7 +12,7 @@ from pydantic import ValidationError
 
 from app import ai
 from app import game as rules
-from app.ai.llm_judge import PROMPT_VERSION
+from app.ai.llm_judge import CRITERIA, PROMPT_VERSION
 from app.config import Settings, settings
 from app.content import CATALOG, METRIC_BY_ID, OTHER_CHOICE
 
@@ -31,11 +31,23 @@ REQUEST = ai.JudgeRequest(
 )
 
 
+def side_scores(for_: int | list[int], against: int | list[int]) -> dict[str, dict[str, int]]:
+    """Scores per side: the same for every criterion, or one per criterion."""
+
+    def each(value: int | list[int]) -> dict[str, int]:
+        values = value if isinstance(value, list) else [value] * len(CRITERIA)
+        return dict(zip(CRITERIA, values, strict=True))
+
+    return {"for": each(for_), "against": each(against)}
+
+
 def stage_1(**changes: Any) -> dict[str, Any]:
+    """A valid answer; its scores (8 against 6 per criterion) agree with its winner."""
+    winner = changes.get("winner", "for")
     answer = {
         "assessment": "The for side answered more points.",
+        "scores": side_scores(8, 6) if winner == "for" else side_scores(6, 8),
         "winner": "for",
-        "victory_strength": "clear",
         "narrative": "Lehte taraf daha tutarlıydı.",
         "categories": {
             c.id: {"choice": c.choices[0], "explanation": None} for c in CONFIG.categories
@@ -45,10 +57,21 @@ def stage_1(**changes: Any) -> dict[str, Any]:
     return answer | changes
 
 
+def verdict() -> dict[str, Any]:
+    """A valid answer to the extra call that writes the verdict for the winner by the bonus."""
+    answer = stage_1()
+    return {key: answer[key] for key in ("narrative", "categories", "evidence")} | {
+        "narrative": "Lehte taraf kıl payı kazandı."
+    }
+
+
 def stage_2(change: float | dict[str, float] = 3) -> dict[str, Any]:
     """The same change for every metric, or one per metric."""
     changes = change if isinstance(change, dict) else dict.fromkeys(CONFIG.max_delta, change)
-    return {"metrics": {m: {"reason": "Kısa neden.", "change": changes[m]} for m in changes}}
+    return {
+        "policy": "The for side commits to free fares for all students.",
+        "metrics": {m: {"reason": "Kısa neden.", "change": changes[m]} for m in changes},
+    }
 
 
 class FakeServer:
@@ -111,6 +134,8 @@ def server(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(settings, "judge_model", "test-model")
     monkeypatch.setattr(settings, "judge_output", "json_schema")
     monkeypatch.setattr(settings, "judge_retries", 1)
+    monkeypatch.setattr(settings, "judge_player_bonus", 2)
+    monkeypatch.setattr(settings, "judge_extra_body", "")
     yield fake
     fake.http.shutdown()
     thread.join()
@@ -126,7 +151,7 @@ def test_both_stages_give_a_full_result(server: FakeServer) -> None:
     assert judgement.qualitative.winner == "player"
     assert judgement.qualitative.evidence[0].turn_id == "id-1"
     assert judgement.deltas == {metric_id: 3 for metric_id in CONFIG.max_delta}
-    assert judgement.judge_model == f"test-model (prompt {PROMPT_VERSION})"
+    assert judgement.judge_model == f"test-model (prompt {PROMPT_VERSION}, bonus 2)"
     assert server.calls[0]["temperature"] == 0
 
 
@@ -161,19 +186,103 @@ def test_the_winning_side_is_translated_and_its_position_scored(
     assert "player" not in json.dumps([call["messages"] for call in server.calls])
 
 
-def test_stage_2_gets_the_verdict_and_the_limits_but_no_transcript(server: FakeServer) -> None:
+def test_stage_2_reads_the_debate_but_not_the_victory_strength(server: FakeServer) -> None:
+    """Furkan's brief (ADR 0015): the size of a change follows from what the winner actually
+    defended, so stage 2 reads every turn; the victory strength already counts in debate
+    performance and must not set the size."""
     server.answers = [stage_1(), stage_2()]
     rules.run_judge(REQUEST, CONFIG)
 
     data = server.data(1)
     assert data["max_change"] == CONFIG.max_delta
-    assert data["verdict"]["victory_strength"] == "clear"
+    assert data["adopted_side"] == "for"
+    assert [(t["side"], t["text"]) for t in data["debate"]] == [
+        ("for", PLAYER_TEXT),
+        ("against", OPPONENT_TEXT),
+    ]
+    assert "victory_strength" not in json.dumps(data)
+    assert "narrow" not in server.system(1)
+    assert "policy's content" in server.system(1)
     # Both stages say what the topic's metrics measure, and only those metrics.
     for stage in (0, 1):
         meanings = server.data(stage)["metrics"]
         assert list(meanings) == list(CONFIG.max_delta)
         assert meanings == {m: METRIC_BY_ID[m].description for m in CONFIG.max_delta}
-    assert OPPONENT_TEXT not in json.dumps(data, ensure_ascii=False)
+
+
+@pytest.mark.parametrize(
+    ("player", "opponent", "bonus", "model_winner", "winner", "strength"),
+    [
+        pytest.param(7, [7, 7, 7, 8], 2, "against", "player", "narrow", id="bonus-wins"),
+        pytest.param(7, [8, 8, 7, 7], 2, "against", "player", "narrow", id="bonus-makes-a-tie"),
+        pytest.param(7, [8, 8, 8, 7], 2, "against", "opponent", "narrow", id="bonus-too-small"),
+        pytest.param(7, 7, 0, "against", "player", "narrow", id="tie-goes-to-the-player"),
+        pytest.param(7, 7, 0, "for", "player", "narrow", id="tie-model-agrees"),
+        pytest.param(5, 8, 2, "against", "opponent", "clear", id="clear-loss"),
+        pytest.param(9, 5, 2, "for", "player", "decisive", id="decisive-win"),
+    ],
+)
+def test_the_code_adds_the_bonus_and_decides_the_winner(
+    server: FakeServer,
+    monkeypatch: pytest.MonkeyPatch,
+    player: int | list[int],
+    opponent: int | list[int],
+    bonus: int,
+    model_winner: str,
+    winner: str,
+    strength: str,
+) -> None:
+    """The player is "for"; a victory is narrow up to a lead of 4 points, clear up to 10. When
+    the bonus changes the model's winner, one more call writes the verdict for the new one."""
+    monkeypatch.setattr(settings, "judge_player_bonus", bonus)
+    scores = side_scores(player, opponent)
+    server.answers = [stage_1(winner=model_winner, scores=scores), verdict()]
+
+    report = ai.get_judge().qualitative(REQUEST)
+
+    assert (report.winner, report.victory_strength) == (winner, strength)
+    flipped = (winner == "player") != (model_winner == "for")
+    assert len(server.calls) == (2 if flipped else 1)
+    if flipped:
+        assert server.data(1)["winner"] == "for"
+        assert server.data(1)["victory_strength"] == strength
+        assert report.narrative == "Lehte taraf kıl payı kazandı."
+    # The bonus never reaches the model.
+    assert "bonus" not in json.dumps([call["messages"] for call in server.calls])
+
+
+def test_a_winner_with_the_lower_total_is_rejected_and_retried(server: FakeServer) -> None:
+    server.answers = [stage_1(winner="against", scores=side_scores(8, 6)), stage_1(), stage_2()]
+
+    judgement = rules.run_judge(REQUEST, CONFIG)
+
+    assert judgement.qualitative.winner == "player"
+    assert "the 'against' side has the lower total" in server.data(1)["rejected_because"]
+
+
+def test_an_invented_quote_in_the_rewritten_verdict_is_rejected(server: FakeServer) -> None:
+    rewritten = verdict() | {"evidence": [{"turn": "T1", "quote": "Bunu kimse söylemedi"}]}
+    server.answers = [stage_1(winner="against", scores=side_scores(7, 7)), rewritten]
+
+    with pytest.raises(ValidationError, match="evidence"):
+        ai.get_judge().qualitative(REQUEST)
+
+
+@pytest.mark.parametrize("score", [0, 11, 7.5])
+def test_scores_must_be_whole_numbers_from_1_to_10(server: FakeServer, score: float) -> None:
+    server.answers = [stage_1(scores=side_scores(8, [score, 6, 6, 6]))]
+
+    with pytest.raises(ValidationError, match="scores"):
+        ai.get_judge().qualitative(REQUEST)
+
+
+def test_extra_request_fields_are_sent(server: FakeServer, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "judge_extra_body", '{"thinking": {"type": "disabled"}}')
+    server.answers = [stage_1()]
+
+    ai.get_judge().qualitative(REQUEST)
+
+    assert server.calls[0]["thinking"] == {"type": "disabled"}
 
 
 def test_the_schema_allows_only_configured_values(server: FakeServer) -> None:
@@ -187,6 +296,8 @@ def test_the_schema_allows_only_configured_values(server: FakeServer) -> None:
     turn = first["properties"]["evidence"]["items"]["properties"]["turn"]
     assert turn["enum"] == ["T1", "T2"]
     assert second["properties"]["metrics"]["required"] == list(CONFIG.max_delta)
+    # The policy is described before the numbers, so that they follow from it.
+    assert second["required"] == ["policy", "metrics"]
 
 
 def test_json_object_mode_is_for_servers_without_schemas(
@@ -319,6 +430,22 @@ def test_the_app_does_not_start_without_the_judge_settings(missing: str) -> None
 
     with pytest.raises(ValidationError, match="LLM_BASE_URL and JUDGE_MODEL"):
         Settings(_env_file=None, judge_provider="openai-compatible", **values)
+
+
+@pytest.mark.parametrize(
+    ("values", "problem"),
+    [
+        ({"judge_extra_body": "{nope"}, "JUDGE_EXTRA_BODY is not valid JSON"),
+        ({"judge_extra_body": "[1]"}, "JUDGE_EXTRA_BODY must be a JSON object"),
+        ({"judge_player_bonus": -1}, "judge_player_bonus"),
+        ({"judge_player_bonus": 11}, "judge_player_bonus"),
+    ],
+)
+def test_the_app_does_not_start_with_invalid_judge_tuning(
+    values: dict[str, Any], problem: str
+) -> None:
+    with pytest.raises(ValidationError, match=problem):
+        Settings(_env_file=None, **values)
 
 
 def test_the_judge_follows_llm_provider_unless_overridden() -> None:

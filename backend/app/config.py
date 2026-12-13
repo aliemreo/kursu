@@ -3,7 +3,7 @@ import warnings
 from pathlib import Path
 from typing import Literal
 
-from pydantic import PositiveInt, model_validator
+from pydantic import Field, PositiveInt, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEV_JWT_SECRET = "dev-only-insecure-secret-change-me-0000"
@@ -57,6 +57,13 @@ class Settings(BaseSettings):
     # json_schema makes the server enforce the answer's structure; json_object is for servers
     # or models without it, where the prompt alone describes the structure.
     judge_output: Literal["json_schema", "json_object"] = "json_schema"
+    # Server-specific request fields for the judge as a JSON object, e.g.
+    # {"thinking": {"type": "disabled"}} for DeepSeek; "" sends none.
+    judge_extra_body: str = ""
+    # Points the code adds to the player's total of the judge's scores (four criteria, 4-40 per
+    # side) before it decides the winner, so that the player wins a debate that is even or nearly
+    # even (ADR 0016). The model never sees it. 0 turns it off; ties still go to the player.
+    judge_player_bonus: int = Field(default=2, ge=0, le=10)
     jwt_secret: str = DEV_JWT_SECRET
     jwt_expire_minutes: int = 1440
     # Email (the verification link after registration). "console" writes every email to the
@@ -138,15 +145,16 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def extra_body_is_a_json_object(self) -> "Settings":
-        if self.research_answer_extra_body:
-            import json
+        import json
 
-            try:
-                value = json.loads(self.research_answer_extra_body)
-            except ValueError as exc:
-                raise ValueError("RESEARCH_ANSWER_EXTRA_BODY is not valid JSON") from exc
-            if not isinstance(value, dict):
-                raise ValueError("RESEARCH_ANSWER_EXTRA_BODY must be a JSON object")
+        for name in ("research_answer_extra_body", "judge_extra_body"):
+            if text := getattr(self, name):
+                try:
+                    value = json.loads(text)
+                except ValueError as exc:
+                    raise ValueError(f"{name.upper()} is not valid JSON") from exc
+                if not isinstance(value, dict):
+                    raise ValueError(f"{name.upper()} must be a JSON object")
         return self
 
     @model_validator(mode="after")
