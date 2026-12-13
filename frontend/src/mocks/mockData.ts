@@ -67,6 +67,7 @@ export const MOCK_METRICS = [
   { id: 'income_equality', name: 'Gelir eşitliği', min: 0, max: 100, initial: 50 },
   { id: 'economic_prosperity', name: 'Ekonomik refah', min: 0, max: 100, initial: 50 },
   { id: 'public_services', name: 'Kamu hizmetleri', min: 0, max: 100, initial: 50 },
+  { id: 'debate_performance', name: 'Münazara performansı', min: 0, max: 100, initial: 50 },
 ] as const;
 
 export const MOCK_GAME_CONFIG: GameConfig = {

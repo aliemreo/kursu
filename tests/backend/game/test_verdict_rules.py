@@ -12,7 +12,15 @@ from pydantic import ValidationError
 from app import ai
 from app import game as rules
 from app.config import settings
-from app.content import CATALOG, METRIC_BY_ID, METRICS, OTHER_CHOICE
+from app.content import (
+    CATALOG,
+    DEBATE_PERFORMANCE,
+    GAME_METRICS,
+    METRIC_BY_ID,
+    METRICS,
+    OTHER_CHOICE,
+    final_score,
+)
 from app.schemas import CategoryChoice, Evidence, JudgeQualitative, JudgeQuantitative, MetricDelta
 
 CONFIG = CATALOG[0]
@@ -166,12 +174,12 @@ def test_non_finite_changes_are_rejected(value: str) -> None:
 
 def test_changes_cover_every_metric_and_stop_at_its_bounds() -> None:
     other = next(m for m in METRICS if m.id != METRIC.id)
-    values = {m.id: m.initial for m in METRICS} | {METRIC.id: METRIC.max - 1}
+    values = {m.id: m.initial for m in GAME_METRICS} | {METRIC.id: METRIC.max - 1}
 
     changes = rules.metric_changes(values, {METRIC.id: 5, other.id: -3}, {METRIC.id: 5})
 
     by_id = {change["metric_id"]: change for change in changes}
-    assert list(by_id) == [m.id for m in METRICS]
+    assert list(by_id) == [m.id for m in GAME_METRICS]
     assert by_id[METRIC.id] == {
         "metric_id": METRIC.id,
         "before": METRIC.max - 1,
@@ -187,12 +195,45 @@ def test_changes_cover_every_metric_and_stop_at_its_bounds() -> None:
 
 
 def test_fractional_changes_are_applied_exactly() -> None:
-    values = {m.id: 50.0 for m in METRICS}
+    values = {m.id: 50.0 for m in GAME_METRICS}
 
     by_id = {c["metric_id"]: c for c in rules.metric_changes(values, {METRIC.id: 0.1}, {})}
     change = by_id[METRIC.id]
 
     assert (change["applied_delta"], change["capped"]) == (0.1, False)
+
+
+# Debate performance and the final score (ADR 0015)
+
+
+@pytest.mark.parametrize(
+    ("winner", "strength", "change"),
+    [
+        ("player", "narrow", 4),
+        ("player", "clear", 7),
+        ("player", "decisive", 10),
+        ("opponent", "narrow", -5),
+        ("opponent", "clear", -10),
+        ("opponent", "decisive", -15),
+    ],
+)
+def test_debate_performance_follows_the_verdict_and_a_loss_costs_more_than_a_win(
+    winner: str, strength: str, change: float
+) -> None:
+    report = qualitative(winner=winner, victory_strength=strength)
+
+    assert rules.performance_delta(report) == change
+
+
+def test_debate_performance_weighs_a_third_less_than_the_country_in_the_final_score() -> None:
+    country = {m.id: 60.0 for m in METRICS}
+
+    assert final_score(country | {DEBATE_PERFORMANCE.id: 60}) == 60
+    # 0.7 * 60 + 0.3 * 20
+    assert final_score(country | {DEBATE_PERFORMANCE.id: 20}) == 48
+    # Only the mean of the country metrics counts, whichever metric moved.
+    uneven = country | {METRICS[0].id: 15, METRICS[1].id: 105, DEBATE_PERFORMANCE.id: 60}
+    assert final_score(uneven) == 60
 
 
 # The two-stage judge run (FR-11, UC-05)

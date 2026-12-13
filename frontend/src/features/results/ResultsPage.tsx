@@ -8,6 +8,7 @@ import { ErrorState, LoadingState } from '../../components/ui/StateViews';
 import { useAsync } from '../../hooks/useAsync';
 import { cx } from '../../lib/cx';
 import { formatDate, formatDelta } from '../../lib/labels';
+import { PERFORMANCE_WEIGHT } from '../../lib/score';
 import { api } from '../../services';
 import type { GameResults, Metric } from '../../types/api';
 import { MetricHistoryChart } from './MetricHistoryChart';
@@ -68,6 +69,10 @@ export function ResultsPage() {
                 <strong>{losses}</strong> mağlubiyet
               </li>
             </ul>
+            <p className="score-hero__note">
+              Nihai skor: ülke metriklerinin ortalaması %{Math.round((1 - PERFORMANCE_WEIGHT) * 100)},
+              münazara performansınız %{Math.round(PERFORMANCE_WEIGHT * 100)} ağırlıkla.
+            </p>
             <div className="row">
               <Link to="/games/new" className="btn btn--gold btn--lg">
                 Yeni oyun başlat

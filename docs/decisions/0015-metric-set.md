@@ -1,4 +1,4 @@
-# 0015: Nine game metrics, at stake per topic
+# 0015: Nine country metrics at stake per topic, and debate performance
 
 - **Status:** proposed
 - **Date:** 2026-12-13
@@ -14,6 +14,11 @@ for the country, as the stage 2 prompt says: public tension became social peace,
 inequality became income equality. Public opinion stays split into cities and the countryside,
 measured as satisfaction with living conditions, not as support for one policy: a metric carries
 over from session to session, and each session adopts a different policy.
+
+The metrics follow the adopted policy, whoever won (ADR 0007). The team chose to keep this:
+the game is about running a country. But then the final score, the mean of the metrics, did
+not depend on how well the player debated: a player could lose every session and still gain
+points (user story US-06 asks that the player's arguments matter).
 
 ## Decision
 
@@ -32,11 +37,19 @@ over from session to session, and each session adopts a different policy.
   the 0–100 bounds never cut a change and take nothing from the stake. This replaces the
   relevance weighting of up to 14 in ADR 0010: relevance now shows in which metrics a topic
   names, and in limits from 6 to 10.
-- **Final score.** It stays the provisional mean of the final metric values (ADR 0005). The
-  mean now moves by at most 40/9 ≈ 4.4 per session, against 10 with three metrics, so final
-  scores lie closer together.
-- **Old games.** Migration 0009 deletes the games of catalog `1.0` and earlier with their
-  sessions, turns and verdicts. They store the three old metrics: they cannot be played on or
+- **Debate performance.** A tenth metric, `debate_performance` (0 to 100, starts at 50), is
+  the player's own, not the country's. No topic puts it at stake and the judge proposes no
+  change for it. The engine changes it after every verdict, also a narrative-only one, by the
+  winner and the victory strength: +4, +7 or +10 for a narrow, clear or decisive win, and -5,
+  -10 or -15 for a loss. A loss costs more than a win earns. This table is provisional until
+  the judge rates the player's arguments itself; only `game.performance_delta` would change.
+  The debate stage does not show it among the country's sectors.
+- **Final score.** 30% the final debate performance and 70% the mean of the nine country
+  metrics (`PERFORMANCE_WEIGHT`), in place of the provisional mean of ADR 0005. The country
+  mean moves by at most 40/9 ≈ 4.4 per session, so debate performance decides most of the
+  difference between players: with five sessions it moves the score by up to 15 up or down.
+- **Old games.** Migration 0009 deletes every game without debate performance with its
+  sessions, turns and verdicts. Games of catalog `1.0` and earlier store the three old metrics: they cannot be played on or
   shown, and their scores do not compare with the new ones. The leaderboard starts again. Users
   stay. The downgrade does not bring the games back.
 
@@ -45,7 +58,10 @@ over from session to session, and each session adopts a different policy.
 - Every topic needs limits for the metrics it affects, at most 10 each and 40 in all, and every
   metric must be at stake in at least one topic; tests check both. Rural satisfaction is at
   stake in six of the fifteen topics.
-- Verdicts show all nine metrics. Those outside the topic have no proposed change and stay as
-  they were.
+- Verdicts show all ten metrics. Country metrics outside the topic have no proposed change and
+  stay as they were. Debate performance has no proposed change either and moves with every
+  verdict.
+- A player can still lose a debate and see the country improve, but their score falls with
+  their debate performance. The contract (0.7.1) names `debate_performance` and the weights.
 - The metric names and the limits need the team's review before merge (NFR-10, WBS-4.4).
 - The judge evaluation set (WBS-4.6, FR-18) is tagged with catalog `2.0` and prompt `2-draft`.

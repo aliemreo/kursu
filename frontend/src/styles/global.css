@@ -2331,6 +2331,12 @@ a:hover {
   gap: var(--space-4);
 }
 
+.score-hero__note {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
 .score-hero__text .eyebrow {
   margin-bottom: 0;
 }

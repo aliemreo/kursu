@@ -567,11 +567,12 @@ def test_verdict_downgrade_fills_a_missing_stage_2_report(alembic_config: Config
 
 
 def test_metric_set_migration_deletes_the_games_of_the_old_metrics(alembic_config: Config) -> None:
-    """0009: games of the three old metrics go with their sessions, turns and verdicts; users
-    and games of the current metrics stay."""
+    """0009: games of the three old metrics, and of the country metrics without debate
+    performance, go with their sessions, turns and verdicts; users and games of the current
+    metrics stay."""
     command.upgrade(alembic_config, "0008")
     engine = create_engine(alembic_config.get_main_option("sqlalchemy.url"))
-    user_id, old_game, new_game = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    user_id, new_game = uuid.uuid4(), uuid.uuid4()
     old_metrics = {"social_cohesion": 50, "economic_stability": 50, "institutional_trust": 50}
     try:
         with engine.begin() as connection:
@@ -583,7 +584,11 @@ def test_metric_set_migration_deletes_the_games_of_the_old_metrics(alembic_confi
                 username="a",
                 password_hash="hash",
             )
-            for game_id, metrics in ((old_game, old_metrics), (new_game, {"budget": 50})):
+            for game_id, metrics in (
+                (uuid.uuid4(), old_metrics),
+                (uuid.uuid4(), {"budget": 50}),
+                (new_game, {"budget": 50, "debate_performance": 50}),
+            ):
                 insert(
                     connection,
                     "games",

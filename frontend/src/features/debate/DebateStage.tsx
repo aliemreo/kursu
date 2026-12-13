@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { Link, useParams } from 'react-router-dom';
 import { cx } from '../../lib/cx';
 import { SIDE_LABELS, formatDelta, opposite } from '../../lib/labels';
+import { isCountryMetric } from '../../lib/score';
 import type { Metric, MetricChange, Session, Side } from '../../types/api';
 
 type Shot = 'wide' | 'player' | 'opponent' | 'judge';
@@ -174,7 +175,9 @@ export function DebateStage({
     return `translate(${tx}px, ${ty}px) scale(${scale})`;
   }, [shot, size]);
 
-  const sectorCount = Math.max(metrics.length, 1);
+  // Salonun sektörleri ülkeyi gösterir; münazara performansı yalnızca aşağıdaki listede durur.
+  const sectors = useMemo(() => metrics.filter(isCountryMetric), [metrics]);
+  const sectorCount = Math.max(sectors.length, 1);
   const seats = useMemo(() => {
     const list: { x: number; y: number; sector: number; rank: number }[] = [];
     for (let row = 0; row < 8; row++) {
@@ -200,7 +203,7 @@ export function DebateStage({
     return list;
   }, [sectorCount]);
 
-  const fill = metrics.map((m) => (m.max > m.min ? (m.value - m.min) / (m.max - m.min) : 0));
+  const fill = sectors.map((m) => (m.max > m.min ? (m.value - m.min) / (m.max - m.min) : 0));
   const deltaOf = (id: string) => metricChanges.find((c) => c.metric_id === id)?.applied_delta;
 
   const choosing = mode === 'live' && session.status === 'choosing_side';
@@ -332,7 +335,7 @@ export function DebateStage({
             ))}
           </svg>
 
-          {metrics.map((m, k) => {
+          {sectors.map((m, k) => {
             const mid = ((182 + (176 * (k + 0.5)) / sectorCount) * Math.PI) / 180;
             const delta = deltaOf(m.id);
             return (

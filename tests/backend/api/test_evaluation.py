@@ -15,7 +15,15 @@ from sqlalchemy.orm import Session
 from app import ai, content, models
 from app import game as rules
 from app.config import settings
-from app.content import METRICS, OTHER_CHOICE, TOPICS
+from app.content import (
+    DEBATE_PERFORMANCE,
+    GAME_METRICS,
+    METRIC_BY_ID,
+    METRICS,
+    OTHER_CHOICE,
+    PERFORMANCE_CHANGE,
+    TOPICS,
+)
 from app.schemas import CategoryChoice, JudgeQuantitative, MetricDelta
 
 Headers = dict[str, str]
@@ -128,15 +136,19 @@ def test_an_evaluation_applies_the_verdict_and_opens_the_next_session(
     winner = verdict["qualitative"]["winner"]
     assert verdict["adopted_side"] == ("for" if winner == "player" else "against")
     changes = verdict["metric_changes"]
-    assert [c["metric_id"] for c in changes] == [m.id for m in METRICS]
-    assert [c["name"] for c in changes] == [m.name for m in METRICS]
-    # The judge proposes changes for the topic's metrics only; the others stay unchanged.
+    assert [c["metric_id"] for c in changes] == [m.id for m in GAME_METRICS]
+    assert [c["name"] for c in changes] == [m.name for m in GAME_METRICS]
+    # The judge proposes changes for the topic's metrics only; the other country metrics stay
+    # unchanged, and the engine changes debate performance.
     at_stake = TOPICS[game["sessions"][0]["topic"]["id"]].max_delta
+    performance = PERFORMANCE_CHANGE[winner][verdict["qualitative"]["victory_strength"]]
     for change, metric in zip(changes, game["metrics"], strict=True):
         assert change["before"] == metric["value"]
         assert change["after"] == change["before"] + change["applied_delta"]
         if change["metric_id"] in at_stake:
             assert change["applied_delta"] == change["proposed_delta"]
+        elif change["metric_id"] == DEBATE_PERFORMANCE.id:
+            assert (change["proposed_delta"], change["applied_delta"]) == (None, performance)
         else:
             assert (change["proposed_delta"], change["applied_delta"]) == (None, 0)
     assert (summary["completed_sessions"], summary["current_session"]) == (1, 2)
@@ -194,8 +206,10 @@ def test_a_change_beyond_a_metric_bound_is_capped_and_shown(
     use_judge: Callable,
     db_session: Session,
 ) -> None:
-    metric = METRICS[0]
-    game_id = start_game(side="for")["id"]
+    game = start_game(side="for")
+    game_id = game["id"]
+    # Topics are picked at random: push the first metric of this game's topic.
+    metric = METRIC_BY_ID[next(iter(TOPICS[game["sessions"][0]["topic"]["id"]].max_delta))]
     stored = db_session.get(models.Game, uuid.UUID(game_id))
     stored.metrics = stored.metrics | {metric.id: metric.max - 1}
     db_session.commit()
@@ -204,10 +218,10 @@ def test_a_change_beyond_a_metric_bound_is_capped_and_shown(
 
     changes = evaluate(client, player, game_id).json()["verdict"]["metric_changes"]
 
-    capped = changes[0]
+    capped = next(c for c in changes if c["metric_id"] == metric.id)
     assert (capped["proposed_delta"], capped["applied_delta"]) == (5, 1)
     assert (capped["after"], capped["capped"]) == (metric.max, True)
-    assert [c["capped"] for c in changes[1:]] == [False] * (len(METRICS) - 1)
+    assert [c["metric_id"] for c in changes if c["capped"]] == [metric.id]
 
 
 # Repeated calls (FR-12, NFR-05)
@@ -373,12 +387,18 @@ def test_a_rejected_stage_2_gives_a_narrative_only_result_and_the_game_goes_on(
     assert verdict["result_kind"] == "narrative_only"
     assert "limit" in verdict["rejection_reason"]
     at_stake = TOPICS[game["sessions"][0]["topic"]["id"]].max_delta
-    assert [c["proposed_delta"] for c in verdict["metric_changes"]] == [
+    *country, performance = verdict["metric_changes"]
+    assert [c["proposed_delta"] for c in country] == [
         999 if m.id in at_stake else None for m in METRICS
     ]
-    assert [c["applied_delta"] for c in verdict["metric_changes"]] == [0] * len(METRICS)
+    assert [c["applied_delta"] for c in country] == [0] * len(METRICS)
+    # Stage 1 named a winner, so debate performance changes all the same.
+    qualitative = verdict["qualitative"]
+    expected = PERFORMANCE_CHANGE[qualitative["winner"]][qualitative["victory_strength"]]
+    assert (performance["proposed_delta"], performance["applied_delta"]) == (None, expected)
     after = game_of(client, player, game["id"])
-    assert after["metrics"] == game["metrics"]
+    assert after["metrics"][:-1] == game["metrics"][:-1]
+    assert after["metrics"][-1]["value"] == performance["after"]
     assert after["current_session"] == 2
     assert stored_verdict(db_session, game["id"]).needs_review is True
 

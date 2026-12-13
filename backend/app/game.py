@@ -22,7 +22,14 @@ from pydantic import ValidationError
 
 from app import ai, content
 from app.config import settings
-from app.content import METRICS, OTHER_CHOICE, TopicConfig, final_score
+from app.content import (
+    DEBATE_PERFORMANCE,
+    GAME_METRICS,
+    OTHER_CHOICE,
+    PERFORMANCE_CHANGE,
+    TopicConfig,
+    final_score,
+)
 from app.errors import ApiError
 from app.models import DebateSession, Game, Turn, User, Verdict
 from app.schemas import JudgeQualitative, JudgeQuantitative, ResultKind, Side, Speaker, Topic
@@ -59,7 +66,7 @@ def create_game(owner: User, session_count: int) -> Game:
         status="active",
         current_session=1,
         catalog_version=config.catalog_version,
-        metrics={metric.id: metric.initial for metric in METRICS},
+        metrics={metric.id: metric.initial for metric in GAME_METRICS},
         sessions=sessions,
     )
 
@@ -525,7 +532,7 @@ def metric_changes(
     """What applying `deltas` does to every metric. A metric stops at its own bounds; the
     change is then marked capped, so it is shown and never cut silently."""
     changes = []
-    for metric in METRICS:
+    for metric in GAME_METRICS:
         before, delta = values[metric.id], deltas.get(metric.id, 0)
         after = min(metric.max, max(metric.min, before + delta))
         capped = after != before + delta
@@ -542,9 +549,15 @@ def metric_changes(
     return changes
 
 
+def performance_delta(qualitative: JudgeQualitative) -> float:
+    """The change of the player's debate performance after a session (ADR 0015)."""
+    return PERFORMANCE_CHANGE[qualitative.winner][qualitative.victory_strength]
+
+
 def store_verdict(game: Game, session: DebateSession, judgement: Judgement) -> Verdict:
     """Store the judgement and what it does to every metric; the session is then `evaluated`.
-    Nothing is applied to the game yet (apply_verdict)."""
+    Debate performance changes with every verdict, also when stage 2 failed. Nothing is
+    applied to the game yet (apply_verdict)."""
     proposed = (
         {item.metric_id: item.delta for item in judgement.quantitative.metric_deltas}
         if judgement.quantitative
@@ -560,7 +573,11 @@ def store_verdict(game: Game, session: DebateSession, judgement: Judgement) -> V
         rejection_reason=judgement.rejection_reason,
         # The winning side's policy is adopted (FR-12).
         adopted_side=side if winner == "player" else opposite(side),
-        metric_changes=metric_changes(game.metrics, judgement.deltas, proposed),
+        metric_changes=metric_changes(
+            game.metrics,
+            judgement.deltas | {DEBATE_PERFORMANCE.id: performance_delta(judgement.qualitative)},
+            proposed,
+        ),
         needs_review=judgement.needs_review,
         judge_model=judgement.judge_model,
     )

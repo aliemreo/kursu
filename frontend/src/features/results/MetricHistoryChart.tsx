@@ -22,6 +22,7 @@ const METRIC_COLORS = [
   '#C0603A',
   '#4C6E91',
   '#7D8B3A',
+  '#A8434F',
 ];
 
 interface MetricHistoryChartProps {

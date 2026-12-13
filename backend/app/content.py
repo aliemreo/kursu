@@ -80,6 +80,23 @@ METRICS: tuple[MetricDefinition, ...] = (
 )
 METRIC_BY_ID: dict[str, MetricDefinition] = {metric.id: metric for metric in METRICS}
 
+# Not a metric of the country but of the player: how well they debate. No topic puts it at
+# stake and the judge proposes no change for it; the engine changes it after every verdict
+# (PERFORMANCE_CHANGE). Every game holds GAME_METRICS.
+DEBATE_PERFORMANCE = MetricDefinition(
+    "debate_performance", "Münazara performansı", "how well the player argues"
+)
+GAME_METRICS: tuple[MetricDefinition, ...] = (*METRICS, DEBATE_PERFORMANCE)
+# Share of debate performance in the final score; the country metrics share the rest.
+PERFORMANCE_WEIGHT = 0.3
+# PROVISIONAL until the judge rates the player's arguments itself (ADR 0015): the change of
+# debate performance after a session, by the verdict's winner and victory strength. A loss
+# costs more than a win earns.
+PERFORMANCE_CHANGE: dict[str, dict[str, float]] = {
+    "player": {"narrow": 4, "clear": 7, "decisive": 10},
+    "opponent": {"narrow": -5, "clear": -10, "decisive": -15},
+}
+
 
 @dataclass(frozen=True)
 class Category:
@@ -461,9 +478,11 @@ def validate_catalog(
 
 
 def final_score(values: dict[str, float]) -> float:
-    """PROVISIONAL scoring until the team agrees on the formula (ADR 0005): the mean of the
-    final metric values."""
-    return round(sum(values.values()) / len(values), 1)
+    """The final debate performance weighs PERFORMANCE_WEIGHT, the mean of the final country
+    metrics the rest (ADR 0015)."""
+    country = sum(values[metric.id] for metric in METRICS) / len(METRICS)
+    performance = values[DEBATE_PERFORMANCE.id]
+    return round((1 - PERFORMANCE_WEIGHT) * country + PERFORMANCE_WEIGHT * performance, 1)
 
 
 # A broken catalog stops the app at startup instead of failing during a game.

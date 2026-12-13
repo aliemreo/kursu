@@ -1,11 +1,15 @@
 openapi: 3.1.0
 info:
   title: Kürsü API
-  version: 0.7.0
+  version: 0.7.1
   description: >
     Contract for WBS-1.2, aligned with the Requirements Specification v1.0. Any change is
     made here first, in the same pull request as the code. Game metrics are a configurable
-    list, so their number and names are not fixed here.
+    list, so their number and names are not fixed here, with one exception: the metric
+    `debate_performance` is the player's own, not the country's. The judge's metric changes
+    follow the adopted policy; debate performance changes with every verdict, by its winner
+    and victory strength, and a loss costs more than a win earns. The final score weighs debate
+    performance 30% and the mean of the other metrics 70% (since 0.7.1).
 
 
     **Accounts.** Registering sends an email with a verification link; the account can log in
@@ -764,7 +768,11 @@ components:
         current_session:
           type: integer
           description: Number of the open session; the last session once the game is finished
-        final_score: { type: [number, "null"] }
+        final_score:
+          type: [number, "null"]
+          description: >
+            Set when the game finishes: 30% the final debate performance, 70% the mean of the
+            other final metrics
         created_at: { type: string, format: date-time }
         finished_at: { type: [string, "null"], format: date-time }
     Game:
