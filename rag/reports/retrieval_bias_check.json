@@ -1,0 +1,396 @@
+{
+ "gold_provenance": {
+  "R": 223,
+  "D+R": 68,
+  "D": 8
+ },
+ "questions_kept": 60,
+ "r_only_speeches": 223,
+ "configs": {
+  "bm25_prefix5": {
+   "recall10_all_gold": 0.19,
+   "recall10_R_only": 0.178,
+   "mrr10_R_only": 0.239
+  },
+  "bm25_snowball": {
+   "recall10_all_gold": 0.204,
+   "recall10_R_only": 0.207,
+   "mrr10_R_only": 0.252
+  },
+  "dense": {
+   "recall10_all_gold": 0.364,
+   "recall10_R_only": 0.181,
+   "mrr10_R_only": 0.196
+  },
+  "hybrid_prefix5": {
+   "recall10_all_gold": 0.281,
+   "recall10_R_only": 0.223,
+   "mrr10_R_only": 0.27
+  },
+  "hybrid_snowball": {
+   "recall10_all_gold": 0.281,
+   "recall10_R_only": 0.205,
+   "mrr10_R_only": 0.276
+  },
+  "hybrid_prefix5+rerank": {
+   "recall10_all_gold": 0.323,
+   "recall10_R_only": 0.229,
+   "mrr10_R_only": 0.26
+  },
+  "hybrid_snowball+rerank": {
+   "recall10_all_gold": 0.318,
+   "recall10_R_only": 0.227,
+   "mrr10_R_only": 0.254
+  },
+  "hybrid_prefix5+rerank_cpu_settings": {
+   "recall10_all_gold": 0.281,
+   "recall10_R_only": 0.223,
+   "mrr10_R_only": 0.286
+  }
+ },
+ "r_only_gold": {
+  "q01": [
+   "tbmm-2015-12-23sit07spe0350",
+   "tbmm-2015-12-29sit05spe0388",
+   "tbmm-2016-01-12sit04spe0281",
+   "tbmm-2016-10-26sit02spe0180"
+  ],
+  "q02": [
+   "tbmm-2013-06-18sit05spe0299",
+   "tbmm-2014-07-16sit09spe0614",
+   "tbmm-2014-07-19sit07spe0258",
+   "tbmm-2019-02-21sit04spe0231"
+  ],
+  "q03": [
+   "tbmm-2018-01-10sit02spe0002",
+   "tbmm-2018-03-07sit10spe0243",
+   "tbmm-2018-05-10sit05spe0311"
+  ],
+  "q04": [
+   "tbmm-2018-10-16sit02spe0109",
+   "tbmm-2019-02-12sit03spe0220",
+   "tbmm-2022-05-12sit01spe0071",
+   "tbmm-2022-10-13sit03spe0066",
+   "tbmm-2022-10-13sit03spe0071"
+  ],
+  "q05": [
+   "tbmm-2014-05-21sit01spe0036",
+   "tbmm-2014-05-21sit02spe0040",
+   "tbmm-2014-05-22sit02spe0020",
+   "tbmm-2015-01-28sit03spe0036"
+  ],
+  "q06": [
+   "tbmm-2022-07-01sit03spe0078",
+   "tbmm-2022-07-01sit04spe0138",
+   "tbmm-2022-07-01sit04spe0239"
+  ],
+  "q07": [
+   "tbmm-2016-08-19sit08spe0168",
+   "tbmm-2016-12-13sit06spe0267",
+   "tbmm-2017-11-15sit09spe0340"
+  ],
+  "q08": [
+   "tbmm-2018-10-10sit05spe0176",
+   "tbmm-2018-12-18sit01spe0002"
+  ],
+  "q09": [
+   "tbmm-2020-12-16sit03spe0199",
+   "tbmm-2021-12-06sit01spe0068",
+   "tbmm-2021-12-22sit01spe0157"
+  ],
+  "q10": [
+   "tbmm-2021-11-23sit02spe0074",
+   "tbmm-2021-12-06sit03spe0108"
+  ],
+  "q11": [
+   "tbmm-2022-02-03sit02spe0179"
+  ],
+  "q12": [
+   "tbmm-2020-04-07sit01spe0007",
+   "tbmm-2020-04-08sit04spe0206",
+   "tbmm-2020-04-09sit03spe0196",
+   "tbmm-2020-04-11sit07spe0574"
+  ],
+  "q13": [
+   "tbmm-2017-02-08sit03spe0127",
+   "tbmm-2017-02-08sit03spe0152",
+   "tbmm-2017-07-17sit02spe0088",
+   "tbmm-2018-01-30sit05spe0224"
+  ],
+  "q14": [
+   "tbmm-2016-07-21sit01spe0003",
+   "tbmm-2016-07-21sit01spe0006",
+   "tbmm-2016-07-21sit01spe0008",
+   "tbmm-2016-07-21sit01spe0016",
+   "tbmm-2016-07-21sit02spe0018"
+  ],
+  "q15": [
+   "tbmm-2016-11-22sit02spe0118",
+   "tbmm-2016-11-24sit03spe0225"
+  ],
+  "q16": [
+   "tbmm-2012-04-25sit01spe0026",
+   "tbmm-2012-04-25sit01spe0042",
+   "tbmm-2012-04-25sit02spe0091",
+   "tbmm-2014-05-28sit02spe0141"
+  ],
+  "q17": [
+   "tbmm-2021-03-23sit01spe0068",
+   "tbmm-2021-03-23sit03spe0171",
+   "tbmm-2021-04-06sit06spe0300"
+  ],
+  "q18": [
+   "tbmm-2016-05-17sit04spe0108",
+   "tbmm-2016-05-17sit04spe0138",
+   "tbmm-2016-05-17sit07spe0336",
+   "tbmm-2016-05-17sit07spe0342"
+  ],
+  "q19": [
+   "tbmm-2013-06-18sit04spe0216",
+   "tbmm-2013-06-18sit04spe0255",
+   "tbmm-2013-11-27sit02spe0237"
+  ],
+  "q20": [
+   "tbmm-2020-07-28sit02spe0155",
+   "tbmm-2020-07-28sit02spe0172",
+   "tbmm-2020-07-28sit02spe0213",
+   "tbmm-2020-07-28sit03spe0247"
+  ],
+  "q21": [
+   "tbmm-2022-05-31sit01spe0050",
+   "tbmm-2022-10-04sit02spe0165",
+   "tbmm-2022-10-12sit06spe0203",
+   "tbmm-2022-10-12sit07spe0214"
+  ],
+  "q22": [
+   "tbmm-2013-10-30sit03spe0110",
+   "tbmm-2013-11-13sit04spe0101",
+   "tbmm-2013-11-13sit04spe0112",
+   "tbmm-2013-11-13sit04spe0114"
+  ],
+  "q23": [
+   "tbmm-2018-11-20sit03spe0102",
+   "tbmm-2020-12-10sit02spe0017"
+  ],
+  "q24": [
+   "tbmm-2019-10-08sit02spe0139",
+   "tbmm-2019-12-14sit01spe0015",
+   "tbmm-2019-12-14sit01spe0044"
+  ],
+  "q25": [
+   "tbmm-2016-03-02sit05spe0529",
+   "tbmm-2016-04-25sit03spe0068",
+   "tbmm-2016-04-25sit05spe0099",
+   "tbmm-2016-05-03sit02spe0105",
+   "tbmm-2016-12-07sit04spe0406"
+  ],
+  "q26": [
+   "tbmm-2021-07-13sit01spe0043",
+   "tbmm-2021-10-19sit02spe0076",
+   "tbmm-2021-10-19sit02spe0078",
+   "tbmm-2021-12-13sit05spe0413"
+  ],
+  "q27": [
+   "tbmm-2019-10-15sit02spe0234",
+   "tbmm-2019-10-16sit01spe0002",
+   "tbmm-2019-10-16sit01spe0009",
+   "tbmm-2019-10-16sit06spe0294",
+   "tbmm-2019-10-24sit02spe0126"
+  ],
+  "q28": [
+   "tbmm-2020-01-02sit01spe0015",
+   "tbmm-2020-01-02sit01spe0027",
+   "tbmm-2020-01-02sit01spe0029",
+   "tbmm-2020-01-02sit01spe0031",
+   "tbmm-2020-01-02sit01spe0034"
+  ],
+  "q29": [
+   "tbmm-2016-01-12sit02spe0087",
+   "tbmm-2016-01-12sit02spe0107",
+   "tbmm-2016-01-12sit02spe0111",
+   "tbmm-2016-04-18sit02spe0106"
+  ],
+  "q30": [
+   "tbmm-2016-06-27sit01spe0083",
+   "tbmm-2016-06-27sit01spe0095",
+   "tbmm-2016-06-28sit05spe0188",
+   "tbmm-2016-08-19sit09spe0267",
+   "tbmm-2016-08-19sit09spe0282"
+  ],
+  "q31": [
+   "tbmm-2019-12-05sit02spe0171",
+   "tbmm-2019-12-12sit04spe0311"
+  ],
+  "q32": [
+   "tbmm-2019-06-12sit02spe0256",
+   "tbmm-2019-06-18sit04spe0203",
+   "tbmm-2019-06-19sit02spe0155"
+  ],
+  "q33": [
+   "tbmm-2017-07-17sit03spe0153",
+   "tbmm-2019-04-30sit03spe0105",
+   "tbmm-2019-05-28sit03spe0210",
+   "tbmm-2019-07-17sit01spe0047"
+  ],
+  "q34": [
+   "tbmm-2016-10-01sit02spe0016",
+   "tbmm-2016-12-10sit06spe0454",
+   "tbmm-2016-12-22sit01spe0044",
+   "tbmm-2016-12-22sit02spe0102",
+   "tbmm-2016-12-22sit03spe0146"
+  ],
+  "q35": [
+   "tbmm-2012-03-21sit01spe0060",
+   "tbmm-2012-03-28sit02spe0113"
+  ],
+  "q36": [
+   "tbmm-2013-11-13sit02spe0069",
+   "tbmm-2014-02-26sit06spe0312",
+   "tbmm-2014-02-26sit08spe0372",
+   "tbmm-2014-02-28sit03spe0102",
+   "tbmm-2014-02-28sit05spe0162"
+  ],
+  "q37": [
+   "tbmm-2020-12-13sit02spe0066",
+   "tbmm-2020-12-13sit02spe0092",
+   "tbmm-2020-12-13sit06spe0436",
+   "tbmm-2021-01-27sit05spe0270"
+  ],
+  "q38": [
+   "tbmm-2016-10-05sit01spe0126",
+   "tbmm-2016-11-22sit04spe0307",
+   "tbmm-2019-02-13sit01spe0118"
+  ],
+  "q39": [
+   "tbmm-2017-06-17sit01spe0069",
+   "tbmm-2018-12-16sit04spe0376",
+   "tbmm-2019-07-18sit01spe0002",
+   "tbmm-2020-12-12sit05spe0436"
+  ],
+  "q40": [
+   "tbmm-2020-03-19sit01spe0002",
+   "tbmm-2020-03-19sit01spe0018",
+   "tbmm-2020-04-07sit02spe0067",
+   "tbmm-2020-04-07sit02spe0076",
+   "tbmm-2020-04-14sit01spe0059"
+  ],
+  "q41": [
+   "tbmm-2022-02-22sit01spe0060",
+   "tbmm-2022-03-01sit01spe0253"
+  ],
+  "q42": [
+   "tbmm-2017-06-01sit02spe0126",
+   "tbmm-2022-03-02sit08spe0139",
+   "tbmm-2022-03-02sit08spe0158",
+   "tbmm-2022-03-03sit07spe0409"
+  ],
+  "q43": [
+   "tbmm-2022-01-05sit01spe0086",
+   "tbmm-2022-01-19sit02spe0104"
+  ],
+  "q44": [
+   "tbmm-2019-11-14sit07spe0306",
+   "tbmm-2019-11-20sit03spe0150",
+   "tbmm-2019-12-05sit02spe0105",
+   "tbmm-2019-12-14sit05spe0449"
+  ],
+  "q45": [
+   "tbmm-2019-07-17sit01spe0096",
+   "tbmm-2019-07-17sit01spe0113",
+   "tbmm-2019-10-10sit02spe0351",
+   "tbmm-2019-12-16sit03spe0274"
+  ],
+  "q46": [
+   "tbmm-2021-06-09sit01spe0043",
+   "tbmm-2021-06-10sit01spe0117",
+   "tbmm-2021-06-10sit02spe0119",
+   "tbmm-2021-06-10sit02spe0152",
+   "tbmm-2021-06-30sit01spe0071"
+  ],
+  "q47": [
+   "tbmm-2021-10-14sit02spe0143",
+   "tbmm-2021-11-16sit03spe0182",
+   "tbmm-2021-11-16sit03spe0185",
+   "tbmm-2021-12-10sit05spe0361",
+   "tbmm-2021-12-16sit07spe0762"
+  ],
+  "q48": [
+   "tbmm-2017-12-20sit05spe0465",
+   "tbmm-2018-03-07sit06spe0135",
+   "tbmm-2018-03-15sit07spe0337",
+   "tbmm-2018-04-03sit08spe0315"
+  ],
+  "q49": [
+   "tbmm-2013-11-05sit01spe0025",
+   "tbmm-2016-11-17sit01spe0041",
+   "tbmm-2016-11-17sit01spe0047",
+   "tbmm-2016-11-17sit01spe0049"
+  ],
+  "q50": [
+   "tbmm-2021-10-12sit01spe0062",
+   "tbmm-2022-01-13sit02spe0191",
+   "tbmm-2022-03-30sit01spe0037",
+   "tbmm-2022-06-28sit03spe0241"
+  ],
+  "q51": [
+   "tbmm-2019-12-17sit02spe0343",
+   "tbmm-2020-01-14sit01spe0090",
+   "tbmm-2020-01-14sit01spe0093",
+   "tbmm-2022-02-15sit05spe0302"
+  ],
+  "q52": [
+   "tbmm-2018-12-15sit05spe0475",
+   "tbmm-2019-05-16sit01spe0228",
+   "tbmm-2019-12-16sit06spe0517",
+   "tbmm-2020-07-14sit01spe0130"
+  ],
+  "q53": [
+   "tbmm-2018-05-09sit06spe0249",
+   "tbmm-2018-12-13sit05spe0392",
+   "tbmm-2019-07-02sit03spe0246"
+  ],
+  "q54": [
+   "tbmm-2012-03-15sit04spe0127",
+   "tbmm-2012-03-15sit06spe0211",
+   "tbmm-2012-05-02sit03spe0185",
+   "tbmm-2012-05-15sit04spe0118",
+   "tbmm-2013-07-01sit05spe0127"
+  ],
+  "q55": [
+   "tbmm-2012-04-11sit02spe0086",
+   "tbmm-2012-04-12sit01spe0019",
+   "tbmm-2012-04-12sit01spe0022",
+   "tbmm-2012-04-12sit02spe0063",
+   "tbmm-2013-01-29sit03spe0101"
+  ],
+  "q56": [
+   "tbmm-2017-01-09sit03spe0341",
+   "tbmm-2017-01-09sit04spe0415",
+   "tbmm-2017-01-09sit04spe0447",
+   "tbmm-2017-01-11sit06spe0507"
+  ],
+  "q57": [
+   "tbmm-2022-03-29sit04spe0135",
+   "tbmm-2022-03-29sit04spe0142",
+   "tbmm-2022-03-29sit05spe0333",
+   "tbmm-2022-03-30sit03spe0290"
+  ],
+  "q58": [
+   "tbmm-2017-07-24sit04spe0137",
+   "tbmm-2017-07-24sit05spe0160",
+   "tbmm-2017-07-24sit06spe0340",
+   "tbmm-2017-07-26sit04spe0394"
+  ],
+  "q59": [
+   "tbmm-2014-01-30sit08spe0394",
+   "tbmm-2014-02-05sit02spe0111",
+   "tbmm-2014-02-05sit04spe0176"
+  ],
+  "q60": [
+   "tbmm-2012-12-04sit02spe0059",
+   "tbmm-2013-04-25sit02spe0176",
+   "tbmm-2017-05-10sit02spe0048",
+   "tbmm-2017-05-10sit02spe0055"
+  ]
+ }
+}

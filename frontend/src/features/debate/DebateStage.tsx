@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { cx } from '../../lib/cx';
 import { SIDE_LABELS, formatDelta, opposite } from '../../lib/labels';
 import type { Metric, MetricChange, Session, Side } from '../../types/api';
@@ -247,6 +248,7 @@ export function DebateStage({
             <SideCard key={side} session={session} side={side} disabled={sideBusy} onChoose={onChooseSide} />
           ))}
         </div>
+        <PrepareLinks topicId={session.topic.id} />
       </>
     );
   } else if (pendingText) {
@@ -527,6 +529,24 @@ function citationOf(turn: Session['turns'][number]): string | undefined {
   const cite = turn.citations[0];
   if (!cite) return undefined;
   return ['Kaynak konuşma · ParlaMint-TR', cite.speaker, cite.date].filter(Boolean).join(' · ');
+}
+
+/** Taraf seçmeden önce Çalışma Salonu'na geçiş: her tez için Meclis kaydı ve seçilmiş alıntılar. */
+function PrepareLinks({ topicId }: { topicId: string }) {
+  const { gameId } = useParams();
+  const url = (side: Side) =>
+    `/calisma/ara?${new URLSearchParams({ oyun: topicId, tez: side, ...(gameId ? { oyun_id: gameId } : {}) })}`;
+  return (
+    <p className="dstage__prep">
+      Önce hazırlanın:{' '}
+      {SIDES.map((side, i) => (
+        <span key={side}>
+          {i > 0 && ' · '}
+          <Link to={url(side)}>{SIDE_LABELS[side]} tez için kaynaklar</Link>
+        </span>
+      ))}
+    </p>
+  );
 }
 
 function Subtitle({ text, source, children }: { text: string; source?: string; children?: ReactNode }) {

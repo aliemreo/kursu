@@ -11,6 +11,12 @@ import type {
   Leaderboard,
   OpponentTurnResult,
   Registration,
+  AnswerRequest,
+  ResearchAnswer,
+  ResearchOverview,
+  ResearchResults,
+  ResearchSearchParams,
+  ResearchSpeech,
   Session,
   Side,
   Topic,
@@ -52,4 +58,14 @@ export interface KursuApi {
   getVerdict(gameId: string, sessionNo: number): Promise<Verdict>;
   getResults(gameId: string): Promise<GameResults>;
   getLeaderboard(limit?: number): Promise<Leaderboard>;
+  /** Çalışma Salonu kapağı için kaynak, kapsam, konular ve oyun konularının hazırlık ayarları. Herkese açık. */
+  getResearchOverview(): Promise<ResearchOverview>;
+  /** Tutanakta arama: her taraftan en fazla `k` bölüm. Arşiv kapalıysa RESEARCH_UNAVAILABLE (503). */
+  searchResearch(params: ResearchSearchParams): Promise<ResearchResults>;
+  getResearchSpeech(speechId: string): Promise<ResearchSpeech>;
+  /**
+   * Soruya, yalnızca bulunan konuşmalardan yazılmış ve sunucuda denetlenmiş kısa bir cevap.
+   * Model kapalıysa ANSWER_UNAVAILABLE (503), sınır aşılırsa ANSWER_RATE_LIMITED (429).
+   */
+  answerResearch(payload: AnswerRequest): Promise<ResearchAnswer>;
 }

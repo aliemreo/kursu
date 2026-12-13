@@ -15,6 +15,10 @@ import type {
   HealthResponse,
   Leaderboard,
   OpponentTurnResult,
+  ResearchAnswer,
+  ResearchOverview,
+  ResearchResults,
+  ResearchSpeech,
   Session,
   Topic,
   TurnResult,
@@ -28,6 +32,8 @@ const sessionPath = (gameId: string, sessionNo: number) =>
 
 /** Yapay zekâ çağrıları (rakip, hakem) normal isteklerden uzun sürebilir. */
 const AI_TIMEOUT_MS = 120000;
+/** Tutanak araması GPU'suz sunucuda 5 sn'yi bulabilir; backend 15 sn'de vazgeçer. */
+const RESEARCH_TIMEOUT_MS = 30000;
 
 /**
  * Gerçek backend'e giden çağrılar. Endpoint sözleşmesi contracts/openapi.yaml dosyasındadır.
@@ -150,6 +156,30 @@ export const liveApi: KursuApi = {
   },
   async getLeaderboard(limit = 20) {
     const { data } = await http.get<Leaderboard>('/leaderboard', { params: { limit } });
+    return data;
+  },
+  async getResearchOverview() {
+    const { data } = await http.get<ResearchOverview>('/research/overview');
+    return data;
+  },
+  async searchResearch(params) {
+    const { data } = await http.get<ResearchResults>('/research/search', {
+      params,
+      timeout: RESEARCH_TIMEOUT_MS,
+    });
+    return data;
+  },
+  async answerResearch(payload) {
+    // Bulma ve yazma (gerekirse bir kez yeniden) birkaç saniye, kötü durumda bir dakikayı bulabilir.
+    const { data } = await http.post<ResearchAnswer>('/research/answer', payload, {
+      timeout: AI_TIMEOUT_MS,
+    });
+    return data;
+  },
+  async getResearchSpeech(speechId) {
+    const { data } = await http.get<ResearchSpeech>(`/research/speeches/${enc(speechId)}`, {
+      timeout: RESEARCH_TIMEOUT_MS,
+    });
     return data;
   },
 };

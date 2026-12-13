@@ -11,6 +11,7 @@ tests/
     contract/       The backend serves exactly the endpoints in contracts/openapi.yaml
     game/           Game rules without the API: topic catalog, speaking order, judge reports
     corpus/         Curated ParlaMint-TR excerpts and the corpus tool
+    research/       Study room API: mock provider, the http provider against a fake service, excerpts
     db/             Migrations match the models, have a single head and can be rolled back
 ```
 

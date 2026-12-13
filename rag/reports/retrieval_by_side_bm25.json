@@ -1,0 +1,1784 @@
+{
+ "mode": "bm25",
+ "settings": null,
+ "questions": 45,
+ "placement": {
+  "embedder": "off",
+  "reranker": "off",
+  "vectors": "off",
+  "mode": "bm25",
+  "fallbacks": []
+ },
+ "search": {
+  "hit10": 0.711,
+  "recall10": 0.196,
+  "both_sides": 0.711,
+  "ms_p50": 1,
+  "ms_p95": 1
+ },
+ "by_side": {
+  "hit10": 0.756,
+  "recall10": 0.24,
+  "both_sides": 1.0,
+  "ms_p50": 6,
+  "ms_p95": 9
+ },
+ "runtime_min": 0.1,
+ "per_question": [
+  {
+   "id": "q02",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 0.0,
+    "ms": 1.2,
+    "speeches": [
+     "tbmm-2019-02-21sit04spe0231",
+     "tbmm-2017-06-13sit01spe0028",
+     "tbmm-2016-02-29sit01spe0041",
+     "tbmm-2019-02-21sit04spe0231",
+     "tbmm-2019-07-17sit02spe0151",
+     "tbmm-2016-04-20sit03spe0076",
+     "tbmm-2019-11-06sit03spe0215",
+     "tbmm-2016-04-05sit01spe0058",
+     "tbmm-2017-05-02sit02spe0045",
+     "tbmm-2020-06-18sit02spe0204"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 7.8,
+    "speeches": [
+     "tbmm-2011-07-15sit03spe0092",
+     "tbmm-2012-12-14sit03spe0181",
+     "tbmm-2020-11-04sit03spe0167",
+     "tbmm-2020-07-14sit01spe0054",
+     "tbmm-2013-01-29sit01spe0056",
+     "tbmm-2019-02-21sit04spe0231",
+     "tbmm-2017-06-13sit01spe0028",
+     "tbmm-2016-02-29sit01spe0041",
+     "tbmm-2019-07-17sit02spe0151",
+     "tbmm-2016-04-20sit03spe0076"
+    ]
+   }
+  },
+  {
+   "id": "q03",
+   "search": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 1.0,
+    "ms": 1.1,
+    "speeches": [
+     "tbmm-2016-04-19sit01spe0041",
+     "tbmm-2018-07-25sit02spe0124",
+     "tbmm-2019-02-21sit03spe0082",
+     "tbmm-2022-10-25sit02spe0089",
+     "tbmm-2017-11-22sit05spe0145",
+     "tbmm-2015-12-30sit02spe0407",
+     "tbmm-2018-01-11sit05spe0252",
+     "tbmm-2016-04-19sit01spe0043",
+     "tbmm-2013-07-03sit04spe0092",
+     "tbmm-2022-04-22sit01spe0034"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 7.9,
+    "speeches": [
+     "tbmm-2018-07-25sit02spe0124",
+     "tbmm-2019-02-21sit03spe0082",
+     "tbmm-2018-05-10sit05spe0311",
+     "tbmm-2013-10-23sit03spe0119",
+     "tbmm-2021-11-30sit01spe0066",
+     "tbmm-2016-04-19sit01spe0041",
+     "tbmm-2022-10-25sit02spe0089",
+     "tbmm-2017-11-22sit05spe0145",
+     "tbmm-2015-12-30sit02spe0407",
+     "tbmm-2018-01-11sit05spe0252"
+    ]
+   }
+  },
+  {
+   "id": "q04",
+   "search": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 1.0,
+    "ms": 1.0,
+    "speeches": [
+     "tbmm-2019-11-06sit01spe0022",
+     "tbmm-2014-07-19sit09spe0303",
+     "tbmm-2018-11-21sit01spe0030",
+     "tbmm-2018-11-27sit01spe0029",
+     "tbmm-2017-11-20sit01spe0015",
+     "tbmm-2018-11-28sit01spe0032",
+     "tbmm-2014-07-20sit03spe0187",
+     "tbmm-2013-06-06sit02spe0262",
+     "tbmm-2019-11-26sit01spe0009",
+     "tbmm-2018-10-17sit07spe0282"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 3.1,
+    "speeches": [
+     "tbmm-2014-07-19sit09spe0303",
+     "tbmm-2018-10-16sit02spe0109",
+     "tbmm-2012-02-29sit04spe0205",
+     "tbmm-2018-11-21sit01spe0097",
+     "tbmm-2018-10-17sit08spe0300",
+     "tbmm-2019-11-06sit01spe0022",
+     "tbmm-2018-11-21sit01spe0030",
+     "tbmm-2018-11-27sit01spe0029",
+     "tbmm-2017-11-20sit01spe0015",
+     "tbmm-2018-11-28sit01spe0032"
+    ]
+   }
+  },
+  {
+   "id": "q05",
+   "search": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 0.0,
+    "ms": 1.3,
+    "speeches": [
+     "tbmm-2017-02-07sit03spe0107",
+     "tbmm-2014-05-21sit02spe0088",
+     "tbmm-2015-01-29sit04spe0162",
+     "tbmm-2017-05-09sit02spe0004",
+     "tbmm-2014-07-17sit02spe0106",
+     "tbmm-2014-12-04sit03spe0082",
+     "tbmm-2015-01-29sit03spe0087",
+     "tbmm-2014-05-22sit02spe0016",
+     "tbmm-2015-01-28sit03spe0042",
+     "tbmm-2016-01-13sit06spe0436"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 8.5,
+    "speeches": [
+     "tbmm-2014-11-04sit05spe0049",
+     "tbmm-2014-05-27sit02spe0063",
+     "tbmm-2014-11-12sit01spe0044",
+     "tbmm-2014-05-21sit02spe0040",
+     "tbmm-2014-12-09sit05spe0165",
+     "tbmm-2017-02-07sit03spe0107",
+     "tbmm-2014-05-21sit02spe0088",
+     "tbmm-2015-01-29sit04spe0162",
+     "tbmm-2017-05-09sit02spe0004",
+     "tbmm-2014-07-17sit02spe0106"
+    ]
+   }
+  },
+  {
+   "id": "q07",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.4,
+    "both_sides": 0.0,
+    "ms": 1.3,
+    "speeches": [
+     "tbmm-2017-12-20sit03spe0289",
+     "tbmm-2020-12-02sit01spe0116",
+     "tbmm-2016-08-19sit04spe0108",
+     "tbmm-2017-02-09sit01spe0014",
+     "tbmm-2016-08-19sit08spe0168",
+     "tbmm-2020-02-19sit07spe0335",
+     "tbmm-2020-12-08sit03spe0091",
+     "tbmm-2017-02-21sit05spe0168",
+     "tbmm-2016-08-19sit04spe0108",
+     "tbmm-2016-08-19sit04spe0108"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.4,
+    "both_sides": 1.0,
+    "ms": 3.9,
+    "speeches": [
+     "tbmm-2017-12-20sit05spe0465",
+     "tbmm-2017-02-21sit05spe0170",
+     "tbmm-2017-12-20sit03spe0292",
+     "tbmm-2020-12-02sit01spe0145",
+     "tbmm-2017-02-09sit04spe0154",
+     "tbmm-2017-12-20sit03spe0289",
+     "tbmm-2020-12-02sit01spe0116",
+     "tbmm-2016-08-19sit04spe0108",
+     "tbmm-2017-02-09sit01spe0014",
+     "tbmm-2016-08-19sit08spe0168"
+    ]
+   }
+  },
+  {
+   "id": "q08",
+   "search": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 1.0,
+    "ms": 0.8,
+    "speeches": [
+     "tbmm-2021-12-17sit04spe0087",
+     "tbmm-2021-12-15sit01spe0010",
+     "tbmm-2020-10-13sit06spe0216",
+     "tbmm-2016-12-16sit01spe0002",
+     "tbmm-2022-11-03sit03spe0247",
+     "tbmm-2018-12-18sit02spe0098",
+     "tbmm-2018-12-10sit01spe0005",
+     "tbmm-2019-01-09sit01spe0008",
+     "tbmm-2022-10-26sit05spe0311",
+     "tbmm-2021-12-02sit02spe0088"
+    ]
+   },
+   "by_side": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 1.0,
+    "ms": 7.1,
+    "speeches": [
+     "tbmm-2022-11-03sit03spe0247",
+     "tbmm-2018-12-18sit02spe0098",
+     "tbmm-2018-12-10sit01spe0005",
+     "tbmm-2019-01-09sit01spe0008",
+     "tbmm-2022-10-26sit05spe0311",
+     "tbmm-2021-12-17sit04spe0087",
+     "tbmm-2021-12-15sit01spe0010",
+     "tbmm-2020-10-13sit06spe0216",
+     "tbmm-2016-12-16sit01spe0002",
+     "tbmm-2021-12-02sit02spe0088"
+    ]
+   }
+  },
+  {
+   "id": "q09",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 0.0,
+    "ms": 1.0,
+    "speeches": [
+     "tbmm-2022-03-08sit01spe0069",
+     "tbmm-2022-10-06sit01spe0154",
+     "tbmm-2021-12-22sit02spe0292",
+     "tbmm-2017-11-16sit09spe0144",
+     "tbmm-2022-01-05sit08spe0422",
+     "tbmm-2021-11-18sit04spe0439",
+     "tbmm-2022-01-13sit03spe0209",
+     "tbmm-2015-03-16sit08spe0097",
+     "tbmm-2022-06-01sit03spe0209",
+     "tbmm-2022-07-01sit04spe0144"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.4,
+    "both_sides": 1.0,
+    "ms": 7.2,
+    "speeches": [
+     "tbmm-2022-01-20sit03spe0156",
+     "tbmm-2022-06-23sit01spe0053",
+     "tbmm-2022-02-22sit03spe0269",
+     "tbmm-2021-12-09sit02spe0183",
+     "tbmm-2019-12-18sit02spe0154",
+     "tbmm-2022-03-08sit01spe0069",
+     "tbmm-2022-10-06sit01spe0154",
+     "tbmm-2021-12-22sit02spe0292",
+     "tbmm-2017-11-16sit09spe0144",
+     "tbmm-2022-01-05sit08spe0422"
+    ]
+   }
+  },
+  {
+   "id": "q10",
+   "search": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 0.0,
+    "ms": 1.0,
+    "speeches": [
+     "tbmm-2021-04-29sit01spe0148",
+     "tbmm-2021-04-21sit03spe0177",
+     "tbmm-2021-04-14sit01spe0114",
+     "tbmm-2021-04-14sit01spe0119",
+     "tbmm-2021-04-15sit01spe0086",
+     "tbmm-2021-12-17sit02spe0015",
+     "tbmm-2021-04-14sit01spe0167",
+     "tbmm-2020-12-07sit02spe0084",
+     "tbmm-2021-04-13sit01spe0077",
+     "tbmm-2021-04-15sit01spe0117"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 8.1,
+    "speeches": [
+     "tbmm-2021-10-27sit03spe0218",
+     "tbmm-2021-07-06sit01spe0057",
+     "tbmm-2021-04-13sit01spe0117",
+     "tbmm-2016-12-12sit02spe0177",
+     "tbmm-2018-12-20sit04spe0618",
+     "tbmm-2021-04-29sit01spe0148",
+     "tbmm-2021-04-21sit03spe0177",
+     "tbmm-2021-04-14sit01spe0114",
+     "tbmm-2021-04-14sit01spe0119",
+     "tbmm-2021-04-15sit01spe0086"
+    ]
+   }
+  },
+  {
+   "id": "q12",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 1.1,
+    "speeches": [
+     "tbmm-2020-04-13sit02spe0090",
+     "tbmm-2020-04-11sit03spe0244",
+     "tbmm-2020-04-12sit11spe0622",
+     "tbmm-2020-04-07sit01spe0007",
+     "tbmm-2020-04-12sit04spe0292",
+     "tbmm-2020-04-13sit03spe0156",
+     "tbmm-2020-04-09sit05spe0423",
+     "tbmm-2020-04-12sit11spe0663",
+     "tbmm-2020-04-08sit04spe0229",
+     "tbmm-2020-04-12sit08spe0403"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.4,
+    "both_sides": 1.0,
+    "ms": 3.2,
+    "speeches": [
+     "tbmm-2020-04-08sit04spe0229",
+     "tbmm-2020-04-09sit03spe0190",
+     "tbmm-2020-04-09sit03spe0196",
+     "tbmm-2013-05-15sit01spe0025",
+     "tbmm-2013-12-13sit05spe0280",
+     "tbmm-2020-04-13sit02spe0090",
+     "tbmm-2020-04-11sit03spe0244",
+     "tbmm-2020-04-12sit11spe0622",
+     "tbmm-2020-04-07sit01spe0007",
+     "tbmm-2020-04-12sit04spe0292"
+    ]
+   }
+  },
+  {
+   "id": "q13",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 1.0,
+    "speeches": [
+     "tbmm-2018-01-31sit06spe0169",
+     "tbmm-2016-10-18sit02spe0138",
+     "tbmm-2017-05-17sit02spe0077",
+     "tbmm-2017-02-08sit03spe0155",
+     "tbmm-2018-02-07sit03spe0222",
+     "tbmm-2016-11-01sit02spe0080",
+     "tbmm-2018-10-30sit03spe0189",
+     "tbmm-2021-07-17sit09spe0357",
+     "tbmm-2021-11-11sit03spe0223",
+     "tbmm-2018-04-24sit04spe0675"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 3.4,
+    "speeches": [
+     "tbmm-2017-05-17sit02spe0077",
+     "tbmm-2017-07-19sit02spe0100",
+     "tbmm-2018-05-10sit01spe0102",
+     "tbmm-2018-10-31sit03spe0350",
+     "tbmm-2017-10-17sit02spe0050",
+     "tbmm-2018-01-31sit06spe0169",
+     "tbmm-2016-10-18sit02spe0138",
+     "tbmm-2017-02-08sit03spe0155",
+     "tbmm-2018-02-07sit03spe0222",
+     "tbmm-2016-11-01sit02spe0080"
+    ]
+   }
+  },
+  {
+   "id": "q14",
+   "search": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 1.0,
+    "ms": 1.1,
+    "speeches": [
+     "tbmm-2018-04-24sit03spe0509",
+     "tbmm-2021-11-11sit03spe0223",
+     "tbmm-2018-01-31sit06spe0169",
+     "tbmm-2018-10-30sit03spe0194",
+     "tbmm-2016-10-12sit03spe0147",
+     "tbmm-2018-01-18sit04spe0156",
+     "tbmm-2017-03-09sit02spe0062",
+     "tbmm-2016-08-03sit01spe0046",
+     "tbmm-2017-02-15sit01spe0094",
+     "tbmm-2017-05-03sit02spe0081"
+    ]
+   },
+   "by_side": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 1.0,
+    "ms": 8.5,
+    "speeches": [
+     "tbmm-2018-01-18sit04spe0156",
+     "tbmm-2017-05-03sit02spe0081",
+     "tbmm-2019-12-17sit05spe0419",
+     "tbmm-2017-06-16sit02spe0103",
+     "tbmm-2016-10-11sit03spe0133",
+     "tbmm-2018-04-24sit03spe0509",
+     "tbmm-2021-11-11sit03spe0223",
+     "tbmm-2018-01-31sit06spe0169",
+     "tbmm-2018-10-30sit03spe0194",
+     "tbmm-2016-10-12sit03spe0147"
+    ]
+   }
+  },
+  {
+   "id": "q15",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.6,
+    "both_sides": 0.0,
+    "ms": 1.0,
+    "speeches": [
+     "tbmm-2014-06-11sit04spe0195",
+     "tbmm-2017-10-03sit05spe0162",
+     "tbmm-2016-11-17sit06spe0252",
+     "tbmm-2016-11-24sit03spe0225",
+     "tbmm-2016-11-17sit07spe0286",
+     "tbmm-2016-11-24sit03spe0225",
+     "tbmm-2016-11-22sit02spe0083",
+     "tbmm-2022-05-10sit02spe0100",
+     "tbmm-2014-06-11sit04spe0199",
+     "tbmm-2014-06-12sit06spe0202"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.6,
+    "both_sides": 1.0,
+    "ms": 3.4,
+    "speeches": [
+     "tbmm-2016-11-17sit04spe0165",
+     "tbmm-2019-07-11sit01spe0104",
+     "tbmm-2014-06-11sit03spe0114",
+     "tbmm-2020-04-07sit04spe0182",
+     "tbmm-2020-04-08sit04spe0208",
+     "tbmm-2014-06-11sit04spe0195",
+     "tbmm-2017-10-03sit05spe0162",
+     "tbmm-2016-11-17sit06spe0252",
+     "tbmm-2016-11-24sit03spe0225",
+     "tbmm-2016-11-17sit07spe0286"
+    ]
+   }
+  },
+  {
+   "id": "q16",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 1.2,
+    "speeches": [
+     "tbmm-2019-01-16sit05spe0250",
+     "tbmm-2014-05-28sit02spe0123",
+     "tbmm-2022-05-12sit03spe0157",
+     "tbmm-2022-05-11sit03spe0347",
+     "tbmm-2022-05-11sit04spe0442",
+     "tbmm-2018-11-07sit01spe0134",
+     "tbmm-2018-07-25sit01spe0006",
+     "tbmm-2022-03-30sit01spe0009",
+     "tbmm-2018-11-07sit01spe0131",
+     "tbmm-2018-10-31sit01spe0131"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 8.9,
+    "speeches": [
+     "tbmm-2019-01-16sit05spe0250",
+     "tbmm-2022-05-11sit03spe0347",
+     "tbmm-2018-11-07sit01spe0134",
+     "tbmm-2018-07-25sit01spe0006",
+     "tbmm-2022-03-30sit01spe0009",
+     "tbmm-2014-05-28sit02spe0123",
+     "tbmm-2022-05-12sit03spe0157",
+     "tbmm-2022-05-11sit04spe0442",
+     "tbmm-2018-11-07sit01spe0131",
+     "tbmm-2014-05-28sit02spe0138"
+    ]
+   }
+  },
+  {
+   "id": "q17",
+   "search": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 0.0,
+    "ms": 1.0,
+    "speeches": [
+     "tbmm-2021-03-23sit01spe0028",
+     "tbmm-2022-03-08sit03spe0153",
+     "tbmm-2021-05-20sit02spe0252",
+     "tbmm-2021-03-30sit03spe0156",
+     "tbmm-2021-07-07sit01spe0023",
+     "tbmm-2021-11-18sit01spe0057",
+     "tbmm-2022-03-04sit01spe0078",
+     "tbmm-2022-05-11sit03spe0411",
+     "tbmm-2022-03-08sit03spe0112",
+     "tbmm-2021-03-30sit03spe0156"
+    ]
+   },
+   "by_side": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 1.0,
+    "ms": 3.6,
+    "speeches": [
+     "tbmm-2022-05-11sit03spe0403",
+     "tbmm-2013-12-18sit03spe0388",
+     "tbmm-2018-03-12sit05spe0235",
+     "tbmm-2019-12-03sit02spe0226",
+     "tbmm-2012-05-29sit01spe0002",
+     "tbmm-2021-03-23sit01spe0028",
+     "tbmm-2022-03-08sit03spe0153",
+     "tbmm-2021-05-20sit02spe0252",
+     "tbmm-2021-03-30sit03spe0156",
+     "tbmm-2021-07-07sit01spe0023"
+    ]
+   }
+  },
+  {
+   "id": "q18",
+   "search": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 1.0,
+    "ms": 1.8,
+    "speeches": [
+     "tbmm-2016-11-08sit02spe0077",
+     "tbmm-2016-04-20sit10spe0377",
+     "tbmm-2016-03-23sit03spe0473",
+     "tbmm-2016-05-17sit05spe0207",
+     "tbmm-2016-05-17sit05spe0207",
+     "tbmm-2016-12-10sit05spe0359",
+     "tbmm-2016-05-17sit05spe0207",
+     "tbmm-2016-08-03sit07spe0264",
+     "tbmm-2017-07-24sit02spe0083",
+     "tbmm-2016-05-17sit06spe0256"
+    ]
+   },
+   "by_side": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 1.0,
+    "ms": 3.2,
+    "speeches": [
+     "tbmm-2016-11-08sit02spe0077",
+     "tbmm-2016-04-20sit10spe0377",
+     "tbmm-2016-12-10sit05spe0359",
+     "tbmm-2018-12-13sit05spe0452",
+     "tbmm-2020-06-10sit03spe0268",
+     "tbmm-2016-03-23sit03spe0473",
+     "tbmm-2016-08-03sit07spe0264",
+     "tbmm-2017-07-24sit02spe0083",
+     "tbmm-2016-05-17sit06spe0256",
+     "tbmm-2016-04-14sit02spe0090"
+    ]
+   }
+  },
+  {
+   "id": "q19",
+   "search": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 0.0,
+    "ms": 0.9,
+    "speeches": [
+     "tbmm-2013-07-11sit07spe0318",
+     "tbmm-2021-06-16sit01spe0034",
+     "tbmm-2014-03-01sit04spe0260",
+     "tbmm-2013-06-20sit01spe0120",
+     "tbmm-2020-02-18sit01spe0073",
+     "tbmm-2013-12-14sit01spe0065",
+     "tbmm-2020-02-13sit06spe0399",
+     "tbmm-2013-06-20sit01spe0120",
+     "tbmm-2013-07-13sit01spe0004",
+     "tbmm-2013-07-05sit04spe0081"
+    ]
+   },
+   "by_side": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 1.0,
+    "ms": 7.3,
+    "speeches": [
+     "tbmm-2020-06-16sit02spe0339",
+     "tbmm-2020-02-13sit04spe0245",
+     "tbmm-2013-06-27sit02spe0072",
+     "tbmm-2013-07-05sit04spe0096",
+     "tbmm-2013-06-13sit01spe0059",
+     "tbmm-2013-07-11sit07spe0318",
+     "tbmm-2021-06-16sit01spe0034",
+     "tbmm-2014-03-01sit04spe0260",
+     "tbmm-2013-06-20sit01spe0120",
+     "tbmm-2020-02-18sit01spe0073"
+    ]
+   }
+  },
+  {
+   "id": "q20",
+   "search": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 1.0,
+    "ms": 1.1,
+    "speeches": [
+     "tbmm-2020-07-28sit02spe0216",
+     "tbmm-2020-07-22sit03spe0185",
+     "tbmm-2020-07-28sit03spe0435",
+     "tbmm-2020-07-28sit02spe0165",
+     "tbmm-2020-07-28sit03spe0361",
+     "tbmm-2020-07-28sit03spe0266",
+     "tbmm-2020-07-28sit02spe0199",
+     "tbmm-2020-07-10sit01spe0020",
+     "tbmm-2020-07-28sit03spe0399",
+     "tbmm-2020-07-28sit03spe0361"
+    ]
+   },
+   "by_side": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 1.0,
+    "ms": 8.6,
+    "speeches": [
+     "tbmm-2020-07-28sit03spe0266",
+     "tbmm-2020-07-28sit02spe0199",
+     "tbmm-2020-07-10sit01spe0020",
+     "tbmm-2020-07-28sit03spe0399",
+     "tbmm-2020-07-01sit01spe0059",
+     "tbmm-2020-07-28sit02spe0216",
+     "tbmm-2020-07-22sit03spe0185",
+     "tbmm-2020-07-28sit03spe0435",
+     "tbmm-2020-07-28sit02spe0165",
+     "tbmm-2020-07-28sit03spe0361"
+    ]
+   }
+  },
+  {
+   "id": "q21",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.4,
+    "both_sides": 1.0,
+    "ms": 1.4,
+    "speeches": [
+     "tbmm-2022-10-06sit03spe0254",
+     "tbmm-2022-10-06sit03spe0246",
+     "tbmm-2022-04-13sit01spe0172",
+     "tbmm-2022-05-31sit01spe0050",
+     "tbmm-2022-10-12sit06spe0206",
+     "tbmm-2022-10-11sit04spe0161",
+     "tbmm-2022-10-04sit03spe0257",
+     "tbmm-2022-10-12sit07spe0214",
+     "tbmm-2022-10-06sit04spe0327",
+     "tbmm-2022-10-13sit05spe0225"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.4,
+    "both_sides": 1.0,
+    "ms": 3.1,
+    "speeches": [
+     "tbmm-2022-10-12sit07spe0214",
+     "tbmm-2022-10-13sit04spe0189",
+     "tbmm-2012-10-03sit02spe0093",
+     "tbmm-2022-04-13sit01spe0162",
+     "tbmm-2022-05-31sit01spe0055",
+     "tbmm-2022-10-06sit03spe0254",
+     "tbmm-2022-10-06sit03spe0246",
+     "tbmm-2022-04-13sit01spe0172",
+     "tbmm-2022-05-31sit01spe0050",
+     "tbmm-2022-10-12sit06spe0206"
+    ]
+   }
+  },
+  {
+   "id": "q22",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 0.8,
+    "speeches": [
+     "tbmm-2013-11-13sit03spe0087",
+     "tbmm-2013-11-13sit04spe0101",
+     "tbmm-2013-11-13sit03spe0099",
+     "tbmm-2016-03-05sit06spe0344",
+     "tbmm-2017-12-06sit01spe0002",
+     "tbmm-2020-07-10sit04spe0420",
+     "tbmm-2017-03-08sit03spe0169",
+     "tbmm-2013-11-13sit05spe0124",
+     "tbmm-2017-03-08sit03spe0169",
+     "tbmm-2021-06-09sit01spe0037"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 6.2,
+    "speeches": [
+     "tbmm-2013-11-13sit03spe0087",
+     "tbmm-2013-11-13sit04spe0101",
+     "tbmm-2013-11-13sit03spe0099",
+     "tbmm-2016-03-05sit06spe0344",
+     "tbmm-2017-12-06sit01spe0002",
+     "tbmm-2020-07-10sit04spe0420",
+     "tbmm-2012-12-11sit02spe0079",
+     "tbmm-2020-07-09sit02spe0206",
+     "tbmm-2013-10-08sit02spe0050",
+     "tbmm-2020-04-11sit03spe0252"
+    ]
+   }
+  },
+  {
+   "id": "q24",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 1.0,
+    "speeches": [
+     "tbmm-2022-10-05sit01spe0066",
+     "tbmm-2021-10-05sit02spe0080",
+     "tbmm-2022-05-11sit02spe0242",
+     "tbmm-2018-12-16sit03spe0324",
+     "tbmm-2021-10-05sit02spe0080",
+     "tbmm-2019-12-09sit03spe0019",
+     "tbmm-2021-10-26sit02spe0088",
+     "tbmm-2016-03-10sit02spe0056",
+     "tbmm-2019-12-15sit01spe0249",
+     "tbmm-2022-03-29sit01spe0011"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 3.6,
+    "speeches": [
+     "tbmm-2018-12-16sit03spe0324",
+     "tbmm-2019-12-09sit03spe0019",
+     "tbmm-2019-12-15sit01spe0249",
+     "tbmm-2022-05-11sit01spe0063",
+     "tbmm-2016-02-17sit03spe0218",
+     "tbmm-2022-10-05sit01spe0066",
+     "tbmm-2021-10-05sit02spe0080",
+     "tbmm-2022-05-11sit02spe0242",
+     "tbmm-2021-10-26sit02spe0088",
+     "tbmm-2016-03-10sit02spe0056"
+    ]
+   }
+  },
+  {
+   "id": "q26",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 1.4,
+    "speeches": [
+     "tbmm-2019-11-26sit04spe0255",
+     "tbmm-2018-12-25sit02spe0125",
+     "tbmm-2021-12-08sit03spe0226",
+     "tbmm-2014-06-03sit05spe0127",
+     "tbmm-2016-06-21sit01spe0052",
+     "tbmm-2018-12-16sit03spe0324",
+     "tbmm-2022-06-15sit06spe0469",
+     "tbmm-2022-05-11sit02spe0174",
+     "tbmm-2015-03-12sit10spe0230",
+     "tbmm-2018-12-25sit02spe0067"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 3.8,
+    "speeches": [
+     "tbmm-2019-11-26sit04spe0255",
+     "tbmm-2018-12-25sit02spe0125",
+     "tbmm-2018-12-16sit03spe0324",
+     "tbmm-2022-05-11sit02spe0174",
+     "tbmm-2018-12-25sit02spe0067",
+     "tbmm-2021-12-08sit03spe0226",
+     "tbmm-2014-06-03sit05spe0127",
+     "tbmm-2016-06-21sit01spe0052",
+     "tbmm-2022-06-15sit06spe0469",
+     "tbmm-2015-03-12sit10spe0230"
+    ]
+   }
+  },
+  {
+   "id": "q27",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 1.1,
+    "speeches": [
+     "tbmm-2019-12-15sit01spe0249",
+     "tbmm-2019-10-15sit02spe0234",
+     "tbmm-2019-10-22sit01spe0030",
+     "tbmm-2019-10-15sit01spe0044",
+     "tbmm-2019-12-11sit03spe0217",
+     "tbmm-2019-10-09sit03spe0113",
+     "tbmm-2019-10-23sit01spe0013",
+     "tbmm-2019-10-10sit01spe0021",
+     "tbmm-2019-11-13sit01spe0049",
+     "tbmm-2019-10-15sit02spe0258"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 7.8,
+    "speeches": [
+     "tbmm-2019-12-15sit01spe0249",
+     "tbmm-2019-10-22sit01spe0030",
+     "tbmm-2019-10-15sit01spe0044",
+     "tbmm-2019-10-09sit03spe0113",
+     "tbmm-2019-10-23sit01spe0013",
+     "tbmm-2019-10-15sit02spe0234",
+     "tbmm-2019-12-11sit03spe0217",
+     "tbmm-2019-10-15sit01spe0026",
+     "tbmm-2019-11-27sit01spe0078",
+     "tbmm-2020-02-04sit02spe0086"
+    ]
+   }
+  },
+  {
+   "id": "q28",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.4,
+    "both_sides": 1.0,
+    "ms": 1.0,
+    "speeches": [
+     "tbmm-2020-01-02sit01spe0015",
+     "tbmm-2022-06-21sit01spe0097",
+     "tbmm-2020-12-22sit03spe0066",
+     "tbmm-2020-01-28sit02spe0141",
+     "tbmm-2022-06-21sit01spe0054",
+     "tbmm-2020-01-02sit01spe0031",
+     "tbmm-2020-01-02sit01spe0031",
+     "tbmm-2020-10-06sit04spe0213",
+     "tbmm-2020-01-02sit01spe0062",
+     "tbmm-2020-01-02sit01spe0031"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.6,
+    "both_sides": 1.0,
+    "ms": 3.4,
+    "speeches": [
+     "tbmm-2022-06-21sit01spe0097",
+     "tbmm-2020-10-06sit04spe0213",
+     "tbmm-2020-01-02sit01spe0027",
+     "tbmm-2015-09-03sit07spe0308",
+     "tbmm-2020-12-22sit03spe0076",
+     "tbmm-2020-01-02sit01spe0015",
+     "tbmm-2020-12-22sit03spe0066",
+     "tbmm-2020-01-28sit02spe0141",
+     "tbmm-2022-06-21sit01spe0054",
+     "tbmm-2020-01-02sit01spe0031"
+    ]
+   }
+  },
+  {
+   "id": "q30",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.4,
+    "both_sides": 1.0,
+    "ms": 1.1,
+    "speeches": [
+     "tbmm-2016-06-28sit02spe0046",
+     "tbmm-2013-03-29sit01spe0025",
+     "tbmm-2016-06-27sit01spe0095",
+     "tbmm-2016-08-19sit10spe0299",
+     "tbmm-2016-08-19sit09spe0257",
+     "tbmm-2017-02-16sit03spe0094",
+     "tbmm-2016-08-19sit09spe0282",
+     "tbmm-2014-10-15sit02spe0037",
+     "tbmm-2016-08-19sit09spe0257",
+     "tbmm-2020-02-12sit05spe0193"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.4,
+    "both_sides": 1.0,
+    "ms": 3.9,
+    "speeches": [
+     "tbmm-2016-06-28sit02spe0046",
+     "tbmm-2016-06-27sit01spe0095",
+     "tbmm-2016-08-19sit09spe0282",
+     "tbmm-2017-05-31sit01spe0011",
+     "tbmm-2017-12-12sit06spe0485",
+     "tbmm-2013-03-29sit01spe0025",
+     "tbmm-2016-08-19sit10spe0299",
+     "tbmm-2016-08-19sit09spe0257",
+     "tbmm-2017-02-16sit03spe0094",
+     "tbmm-2014-10-15sit02spe0037"
+    ]
+   }
+  },
+  {
+   "id": "q32",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 1.0,
+    "speeches": [
+     "tbmm-2019-06-12sit02spe0256",
+     "tbmm-2022-06-21sit01spe0026",
+     "tbmm-2019-06-20sit02spe0107",
+     "tbmm-2019-06-12sit02spe0189",
+     "tbmm-2022-03-16sit01spe0058",
+     "tbmm-2019-06-12sit02spe0256",
+     "tbmm-2019-06-11sit02spe0157",
+     "tbmm-2019-06-18sit05spe0212",
+     "tbmm-2019-06-11sit02spe0157",
+     "tbmm-2019-06-12sit02spe0264"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 2.8,
+    "speeches": [
+     "tbmm-2019-06-12sit02spe0256",
+     "tbmm-2022-06-21sit01spe0026",
+     "tbmm-2019-06-18sit05spe0212",
+     "tbmm-2019-06-12sit02spe0264",
+     "tbmm-2019-06-12sit02spe0178",
+     "tbmm-2019-06-20sit02spe0107",
+     "tbmm-2019-06-12sit02spe0189",
+     "tbmm-2019-06-11sit02spe0157",
+     "tbmm-2019-06-20sit02spe0113",
+     "tbmm-2011-11-29sit02spe0201"
+    ]
+   }
+  },
+  {
+   "id": "q33",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 1.1,
+    "speeches": [
+     "tbmm-2017-07-17sit03spe0153",
+     "tbmm-2020-01-28sit02spe0141",
+     "tbmm-2020-01-15sit02spe0244",
+     "tbmm-2017-12-14sit06spe0584",
+     "tbmm-2017-07-17sit03spe0153",
+     "tbmm-2017-10-12sit06spe0320",
+     "tbmm-2018-12-20sit03spe0436",
+     "tbmm-2020-12-22sit03spe0084",
+     "tbmm-2018-12-17sit01spe0021",
+     "tbmm-2022-10-05sit01spe0068"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.4,
+    "both_sides": 1.0,
+    "ms": 3.6,
+    "speeches": [
+     "tbmm-2017-12-14sit06spe0584",
+     "tbmm-2022-10-05sit01spe0068",
+     "tbmm-2020-12-09sit06spe0463",
+     "tbmm-2017-07-17sit03spe0161",
+     "tbmm-2018-12-17sit07spe0641",
+     "tbmm-2017-07-17sit03spe0153",
+     "tbmm-2020-01-28sit02spe0141",
+     "tbmm-2020-01-15sit02spe0244",
+     "tbmm-2017-10-12sit06spe0320",
+     "tbmm-2018-12-20sit03spe0436"
+    ]
+   }
+  },
+  {
+   "id": "q35",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 1.2,
+    "speeches": [
+     "tbmm-2017-10-11sit01spe0013",
+     "tbmm-2019-06-25sit03spe0135",
+     "tbmm-2014-02-28sit06spe0179",
+     "tbmm-2012-11-14sit02spe0257",
+     "tbmm-2012-12-16sit01spe0068",
+     "tbmm-2014-01-14sit01spe0007",
+     "tbmm-2012-03-29sit03spe0308",
+     "tbmm-2012-11-14sit02spe0255",
+     "tbmm-2019-05-16sit02spe0285",
+     "tbmm-2012-03-29sit03spe0315"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 9.4,
+    "speeches": [
+     "tbmm-2019-06-25sit03spe0135",
+     "tbmm-2012-11-14sit02spe0257",
+     "tbmm-2015-02-12sit01spe0047",
+     "tbmm-2013-11-13sit02spe0072",
+     "tbmm-2013-06-27sit02spe0026",
+     "tbmm-2017-10-11sit01spe0013",
+     "tbmm-2014-02-28sit06spe0179",
+     "tbmm-2012-12-16sit01spe0068",
+     "tbmm-2014-01-14sit01spe0007",
+     "tbmm-2012-03-29sit03spe0308"
+    ]
+   }
+  },
+  {
+   "id": "q36",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.4,
+    "both_sides": 0.0,
+    "ms": 0.8,
+    "speeches": [
+     "tbmm-2014-02-27sit07spe0430",
+     "tbmm-2014-02-27sit03spe0286",
+     "tbmm-2014-02-28sit06spe0182",
+     "tbmm-2013-11-13sit02spe0065",
+     "tbmm-2013-11-13sit02spe0069",
+     "tbmm-2014-02-27sit03spe0283",
+     "tbmm-2014-02-27sit02spe0241",
+     "tbmm-2014-02-28sit05spe0162",
+     "tbmm-2014-02-27sit06spe0404",
+     "tbmm-2014-02-26sit09spe0480"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.4,
+    "both_sides": 1.0,
+    "ms": 6.3,
+    "speeches": [
+     "tbmm-2014-02-26sit08spe0372",
+     "tbmm-2018-12-12sit03spe0208",
+     "tbmm-2017-05-03sit03spe0265",
+     "tbmm-2018-03-20sit03spe0107",
+     "tbmm-2014-02-26sit09spe0482",
+     "tbmm-2014-02-27sit07spe0430",
+     "tbmm-2014-02-27sit03spe0286",
+     "tbmm-2014-02-28sit06spe0182",
+     "tbmm-2013-11-13sit02spe0065",
+     "tbmm-2013-11-13sit02spe0069"
+    ]
+   }
+  },
+  {
+   "id": "q38",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 1.0,
+    "speeches": [
+     "tbmm-2022-02-02sit03spe0389",
+     "tbmm-2015-01-08sit01spe0014",
+     "tbmm-2017-12-18sit06spe0316",
+     "tbmm-2019-06-25sit03spe0127",
+     "tbmm-2015-03-31sit07spe0279",
+     "tbmm-2016-11-24sit05spe0383",
+     "tbmm-2017-02-22sit01spe0038",
+     "tbmm-2017-02-14sit01spe0034",
+     "tbmm-2016-11-24sit01spe0161",
+     "tbmm-2016-11-10sit04spe0198"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.4,
+    "both_sides": 1.0,
+    "ms": 6.9,
+    "speeches": [
+     "tbmm-2015-03-31sit07spe0279",
+     "tbmm-2021-12-16sit02spe0061",
+     "tbmm-2019-02-13sit05spe0316",
+     "tbmm-2016-10-06sit02spe0068",
+     "tbmm-2016-10-05sit01spe0126",
+     "tbmm-2022-02-02sit03spe0389",
+     "tbmm-2015-01-08sit01spe0014",
+     "tbmm-2017-12-18sit06spe0316",
+     "tbmm-2019-06-25sit03spe0127",
+     "tbmm-2016-11-24sit05spe0383"
+    ]
+   }
+  },
+  {
+   "id": "q39",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 1.2,
+    "speeches": [
+     "tbmm-2021-11-11sit01spe0014",
+     "tbmm-2022-06-16sit03spe0278",
+     "tbmm-2020-12-12sit05spe0436",
+     "tbmm-2020-12-12sit05spe0436",
+     "tbmm-2013-02-20sit02spe0094",
+     "tbmm-2019-07-17sit02spe0152",
+     "tbmm-2013-01-02sit04spe0108",
+     "tbmm-2013-02-20sit02spe0094",
+     "tbmm-2019-11-27sit01spe0096",
+     "tbmm-2022-06-09sit06spe0214"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 7.2,
+    "speeches": [
+     "tbmm-2013-01-02sit04spe0108",
+     "tbmm-2013-02-19sit05spe0198",
+     "tbmm-2019-05-30sit01spe0017",
+     "tbmm-2018-02-07sit01spe0062",
+     "tbmm-2017-12-21sit06spe0536",
+     "tbmm-2021-11-11sit01spe0014",
+     "tbmm-2022-06-16sit03spe0278",
+     "tbmm-2020-12-12sit05spe0436",
+     "tbmm-2013-02-20sit02spe0094",
+     "tbmm-2019-07-17sit02spe0152"
+    ]
+   }
+  },
+  {
+   "id": "q40",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 1.1,
+    "speeches": [
+     "tbmm-2020-12-07sit02spe0055",
+     "tbmm-2021-06-02sit01spe0002",
+     "tbmm-2020-04-14sit06spe0444",
+     "tbmm-2020-04-09sit02spe0142",
+     "tbmm-2021-12-06sit01spe0004",
+     "tbmm-2020-03-19sit01spe0002",
+     "tbmm-2020-12-16sit01spe0005",
+     "tbmm-2020-11-04sit03spe0167",
+     "tbmm-2021-03-10sit02spe0142",
+     "tbmm-2020-07-14sit02spe0355"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 3.4,
+    "speeches": [
+     "tbmm-2020-12-07sit02spe0055",
+     "tbmm-2021-06-02sit01spe0002",
+     "tbmm-2020-04-09sit02spe0142",
+     "tbmm-2021-12-06sit01spe0004",
+     "tbmm-2020-03-19sit01spe0002",
+     "tbmm-2020-04-14sit06spe0444",
+     "tbmm-2021-03-10sit02spe0142",
+     "tbmm-2020-07-14sit02spe0355",
+     "tbmm-2020-03-31sit01spe0047",
+     "tbmm-2020-10-15sit01spe0030"
+    ]
+   }
+  },
+  {
+   "id": "q42",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 0.0,
+    "ms": 0.9,
+    "speeches": [
+     "tbmm-2022-03-05sit05spe0167",
+     "tbmm-2022-03-03sit05spe0254",
+     "tbmm-2017-03-07sit01spe0024",
+     "tbmm-2022-03-03sit05spe0254",
+     "tbmm-2013-01-17sit01spe0172",
+     "tbmm-2015-12-15sit01spe0034",
+     "tbmm-2022-03-02sit08spe0139",
+     "tbmm-2022-03-05sit04spe0152",
+     "tbmm-2022-03-05sit04spe0140",
+     "tbmm-2016-03-03sit05spe0378"
+    ]
+   },
+   "by_side": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 1.0,
+    "ms": 8.6,
+    "speeches": [
+     "tbmm-2019-12-12sit04spe0321",
+     "tbmm-2013-01-17sit01spe0177",
+     "tbmm-2022-03-03sit04spe0191",
+     "tbmm-2018-04-04sit02spe0031",
+     "tbmm-2018-12-12sit01spe0037",
+     "tbmm-2022-03-05sit05spe0167",
+     "tbmm-2022-03-03sit05spe0254",
+     "tbmm-2017-03-07sit01spe0024",
+     "tbmm-2013-01-17sit01spe0172",
+     "tbmm-2015-12-15sit01spe0034"
+    ]
+   }
+  },
+  {
+   "id": "q43",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 0.0,
+    "ms": 1.1,
+    "speeches": [
+     "tbmm-2012-04-03sit01spe0100",
+     "tbmm-2014-10-16sit03spe0228",
+     "tbmm-2022-01-20sit03spe0197",
+     "tbmm-2022-02-16sit01spe0037",
+     "tbmm-2014-10-16sit03spe0226",
+     "tbmm-2012-04-02sit01spe0004",
+     "tbmm-2022-02-16sit01spe0008",
+     "tbmm-2022-01-19sit04spe0229",
+     "tbmm-2022-10-12sit01spe0025",
+     "tbmm-2022-02-03sit01spe0059"
+    ]
+   },
+   "by_side": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 1.0,
+    "ms": 3.6,
+    "speeches": [
+     "tbmm-2022-02-03sit02spe0179",
+     "tbmm-2018-10-31sit01spe0134",
+     "tbmm-2014-10-16sit03spe0232",
+     "tbmm-2013-03-06sit04spe0139",
+     "tbmm-2012-01-17sit02spe0035",
+     "tbmm-2012-04-03sit01spe0100",
+     "tbmm-2014-10-16sit03spe0228",
+     "tbmm-2022-01-20sit03spe0197",
+     "tbmm-2022-02-16sit01spe0037",
+     "tbmm-2014-10-16sit03spe0226"
+    ]
+   }
+  },
+  {
+   "id": "q45",
+   "search": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 0.0,
+    "ms": 1.1,
+    "speeches": [
+     "tbmm-2019-02-12sit04spe0303",
+     "tbmm-2022-10-18sit02spe0237",
+     "tbmm-2017-12-19sit06spe0354",
+     "tbmm-2019-12-12sit03spe0274",
+     "tbmm-2021-02-10sit01spe0055",
+     "tbmm-2018-04-17sit05spe0193",
+     "tbmm-2020-12-23sit03spe0143",
+     "tbmm-2020-10-13sit03spe0051",
+     "tbmm-2013-12-14sit02spe0207",
+     "tbmm-2022-06-09sit06spe0239"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 9.4,
+    "speeches": [
+     "tbmm-2019-07-17sit01spe0113",
+     "tbmm-2013-12-14sit02spe0223",
+     "tbmm-2020-11-17sit03spe0174",
+     "tbmm-2018-01-11sit02spe0018",
+     "tbmm-2019-12-18sit03spe0176",
+     "tbmm-2019-02-12sit04spe0303",
+     "tbmm-2022-10-18sit02spe0237",
+     "tbmm-2017-12-19sit06spe0354",
+     "tbmm-2019-12-12sit03spe0274",
+     "tbmm-2021-02-10sit01spe0055"
+    ]
+   }
+  },
+  {
+   "id": "q47",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 0.9,
+    "speeches": [
+     "tbmm-2021-11-16sit03spe0182",
+     "tbmm-2022-06-28sit01spe0008",
+     "tbmm-2021-11-16sit03spe0182",
+     "tbmm-2014-07-16sit01spe0005",
+     "tbmm-2020-10-15sit02spe0255",
+     "tbmm-2022-04-05sit01spe0037",
+     "tbmm-2016-03-10sit02spe0077",
+     "tbmm-2022-04-19sit01spe0160",
+     "tbmm-2014-07-16sit01spe0005",
+     "tbmm-2021-11-16sit03spe0193"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.4,
+    "both_sides": 1.0,
+    "ms": 8.7,
+    "speeches": [
+     "tbmm-2021-11-16sit03spe0193",
+     "tbmm-2022-06-23sit02spe0146",
+     "tbmm-2021-12-10sit04spe0263",
+     "tbmm-2021-12-10sit05spe0361",
+     "tbmm-2018-04-11sit05spe0274",
+     "tbmm-2021-11-16sit03spe0182",
+     "tbmm-2022-06-28sit01spe0008",
+     "tbmm-2014-07-16sit01spe0005",
+     "tbmm-2020-10-15sit02spe0255",
+     "tbmm-2022-04-05sit01spe0037"
+    ]
+   }
+  },
+  {
+   "id": "q48",
+   "search": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 1.0,
+    "ms": 1.0,
+    "speeches": [
+     "tbmm-2018-02-21sit01spe0034",
+     "tbmm-2018-03-08sit10spe0263",
+     "tbmm-2013-04-03sit04spe0185",
+     "tbmm-2022-04-05sit01spe0008",
+     "tbmm-2020-10-21sit02spe0218",
+     "tbmm-2018-03-20sit04spe0124",
+     "tbmm-2018-03-08sit10spe0263",
+     "tbmm-2018-11-27sit01spe0144",
+     "tbmm-2018-12-20sit01spe0017",
+     "tbmm-2018-03-15sit06spe0237"
+    ]
+   },
+   "by_side": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 1.0,
+    "ms": 3.4,
+    "speeches": [
+     "tbmm-2018-03-08sit10spe0263",
+     "tbmm-2018-03-28sit01spe0076",
+     "tbmm-2018-03-28sit01spe0069",
+     "tbmm-2012-01-12sit01spe0014",
+     "tbmm-2018-04-19sit06spe0264",
+     "tbmm-2018-02-21sit01spe0034",
+     "tbmm-2013-04-03sit04spe0185",
+     "tbmm-2022-04-05sit01spe0008",
+     "tbmm-2020-10-21sit02spe0218",
+     "tbmm-2018-03-20sit04spe0124"
+    ]
+   }
+  },
+  {
+   "id": "q51",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 1.0,
+    "speeches": [
+     "tbmm-2016-04-12sit03spe0238",
+     "tbmm-2021-04-14sit01spe0002",
+     "tbmm-2020-11-17sit01spe0014",
+     "tbmm-2013-05-02sit03spe0147",
+     "tbmm-2020-02-18sit02spe0201",
+     "tbmm-2021-04-15sit01spe0002",
+     "tbmm-2019-11-19sit01spe0035",
+     "tbmm-2021-12-06sit05spe0501",
+     "tbmm-2020-01-14sit01spe0090",
+     "tbmm-2020-12-13sit02spe0078"
+    ]
+   },
+   "by_side": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 1.0,
+    "ms": 8.1,
+    "speeches": [
+     "tbmm-2021-12-06sit05spe0501",
+     "tbmm-2019-12-04sit03spe0218",
+     "tbmm-2019-12-18sit01spe0009",
+     "tbmm-2021-12-12sit06spe0370",
+     "tbmm-2011-07-08sit01spe0002",
+     "tbmm-2016-04-12sit03spe0238",
+     "tbmm-2021-04-14sit01spe0002",
+     "tbmm-2020-11-17sit01spe0014",
+     "tbmm-2013-05-02sit03spe0147",
+     "tbmm-2020-02-18sit02spe0201"
+    ]
+   }
+  },
+  {
+   "id": "q52",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 1.1,
+    "speeches": [
+     "tbmm-2022-03-23sit01spe0044",
+     "tbmm-2018-12-15sit02spe0266",
+     "tbmm-2018-12-26sit04spe0424",
+     "tbmm-2018-12-15sit02spe0266",
+     "tbmm-2020-07-14sit01spe0130",
+     "tbmm-2020-07-14sit01spe0130",
+     "tbmm-2020-12-26sit01spe0059",
+     "tbmm-2022-04-20sit01spe0042",
+     "tbmm-2018-12-10sit03spe0062",
+     "tbmm-2018-12-15sit02spe0272"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.4,
+    "both_sides": 1.0,
+    "ms": 3.8,
+    "speeches": [
+     "tbmm-2018-12-26sit04spe0424",
+     "tbmm-2018-12-15sit02spe0272",
+     "tbmm-2020-12-07sit03spe0310",
+     "tbmm-2019-12-16sit06spe0517",
+     "tbmm-2020-12-13sit05spe0247",
+     "tbmm-2022-03-23sit01spe0044",
+     "tbmm-2018-12-15sit02spe0266",
+     "tbmm-2020-07-14sit01spe0130",
+     "tbmm-2020-12-26sit01spe0059",
+     "tbmm-2022-04-20sit01spe0042"
+    ]
+   }
+  },
+  {
+   "id": "q53",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 1.1,
+    "speeches": [
+     "tbmm-2018-05-10sit07spe0403",
+     "tbmm-2018-12-13sit05spe0392",
+     "tbmm-2018-12-26sit04spe0397",
+     "tbmm-2019-10-02sit03spe0064",
+     "tbmm-2018-12-26sit03spe0300",
+     "tbmm-2019-07-03sit02spe0233",
+     "tbmm-2020-01-29sit01spe0110",
+     "tbmm-2021-10-05sit04spe0267",
+     "tbmm-2019-12-10sit01spe0118",
+     "tbmm-2022-06-30sit01spe0147"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 8.6,
+    "speeches": [
+     "tbmm-2021-10-05sit04spe0267",
+     "tbmm-2019-12-10sit01spe0118",
+     "tbmm-2018-12-26sit03spe0328",
+     "tbmm-2018-12-26sit02spe0111",
+     "tbmm-2015-03-26sit02spe0070",
+     "tbmm-2018-05-10sit07spe0403",
+     "tbmm-2018-12-13sit05spe0392",
+     "tbmm-2018-12-26sit04spe0397",
+     "tbmm-2019-10-02sit03spe0064",
+     "tbmm-2018-12-26sit03spe0300"
+    ]
+   }
+  },
+  {
+   "id": "q54",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.4,
+    "both_sides": 0.0,
+    "ms": 1.0,
+    "speeches": [
+     "tbmm-2012-05-16sit05spe0168",
+     "tbmm-2012-05-15sit04spe0118",
+     "tbmm-2012-01-05sit01spe0026",
+     "tbmm-2012-12-19sit01spe0098",
+     "tbmm-2012-12-17sit01spe0012",
+     "tbmm-2012-05-15sit04spe0098",
+     "tbmm-2012-05-15sit04spe0118",
+     "tbmm-2012-05-15sit04spe0118",
+     "tbmm-2014-02-18sit04spe0159",
+     "tbmm-2013-07-01sit05spe0127"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.6,
+    "both_sides": 1.0,
+    "ms": 10.5,
+    "speeches": [
+     "tbmm-2012-05-02sit03spe0185",
+     "tbmm-2020-07-22sit01spe0013",
+     "tbmm-2021-10-05sit04spe0264",
+     "tbmm-2016-06-16sit01spe0061",
+     "tbmm-2012-03-15sit06spe0211",
+     "tbmm-2012-05-16sit05spe0168",
+     "tbmm-2012-05-15sit04spe0118",
+     "tbmm-2012-01-05sit01spe0026",
+     "tbmm-2012-12-19sit01spe0098",
+     "tbmm-2012-12-17sit01spe0012"
+    ]
+   }
+  },
+  {
+   "id": "q55",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 1.1,
+    "speeches": [
+     "tbmm-2021-02-24sit01spe0006",
+     "tbmm-2016-03-07sit05spe0532",
+     "tbmm-2012-04-12sit01spe0019",
+     "tbmm-2016-12-14sit07spe0416",
+     "tbmm-2013-02-28sit02spe0101",
+     "tbmm-2016-03-07sit05spe0532",
+     "tbmm-2013-03-27sit05spe0233",
+     "tbmm-2014-04-30sit02spe0055",
+     "tbmm-2012-04-12sit02spe0079",
+     "tbmm-2012-04-18sit04spe0154"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 9.8,
+    "speeches": [
+     "tbmm-2021-02-24sit01spe0006",
+     "tbmm-2016-03-07sit05spe0532",
+     "tbmm-2016-12-14sit07spe0416",
+     "tbmm-2022-04-07sit05spe0339",
+     "tbmm-2022-04-05sit01spe0128",
+     "tbmm-2012-04-12sit01spe0019",
+     "tbmm-2013-02-28sit02spe0101",
+     "tbmm-2013-03-27sit05spe0233",
+     "tbmm-2014-04-30sit02spe0055",
+     "tbmm-2012-04-12sit02spe0079"
+    ]
+   }
+  },
+  {
+   "id": "q56",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.4,
+    "both_sides": 1.0,
+    "ms": 1.1,
+    "speeches": [
+     "tbmm-2017-12-12sit01spe0018",
+     "tbmm-2017-04-18sit03spe0131",
+     "tbmm-2018-05-10sit03spe0214",
+     "tbmm-2017-01-09sit04spe0447",
+     "tbmm-2019-10-15sit02spe0250",
+     "tbmm-2018-05-16sit04spe0233",
+     "tbmm-2018-10-09sit02spe0125",
+     "tbmm-2018-10-09sit03spe0127",
+     "tbmm-2012-01-18sit03spe0207",
+     "tbmm-2017-01-09sit04spe0415"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.4,
+    "both_sides": 1.0,
+    "ms": 4.2,
+    "speeches": [
+     "tbmm-2017-12-12sit01spe0018",
+     "tbmm-2018-05-10sit03spe0214",
+     "tbmm-2018-05-16sit04spe0233",
+     "tbmm-2018-10-09sit02spe0125",
+     "tbmm-2017-01-09sit04spe0415",
+     "tbmm-2017-04-18sit03spe0131",
+     "tbmm-2017-01-09sit04spe0447",
+     "tbmm-2019-10-15sit02spe0250",
+     "tbmm-2018-10-09sit03spe0127",
+     "tbmm-2012-01-18sit03spe0207"
+    ]
+   }
+  },
+  {
+   "id": "q57",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.6,
+    "both_sides": 1.0,
+    "ms": 1.1,
+    "speeches": [
+     "tbmm-2022-03-29sit04spe0135",
+     "tbmm-2022-03-30sit03spe0139",
+     "tbmm-2022-03-29sit04spe0148",
+     "tbmm-2022-03-29sit05spe0355",
+     "tbmm-2022-03-29sit05spe0333",
+     "tbmm-2022-03-30sit03spe0144",
+     "tbmm-2022-03-29sit04spe0142",
+     "tbmm-2022-03-31sit03spe0300",
+     "tbmm-2013-06-27sit05spe0350",
+     "tbmm-2014-11-11sit02spe0050"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.8,
+    "both_sides": 1.0,
+    "ms": 7.4,
+    "speeches": [
+     "tbmm-2022-03-29sit05spe0355",
+     "tbmm-2022-03-29sit04spe0142",
+     "tbmm-2022-03-30sit03spe0280",
+     "tbmm-2022-03-29sit05spe0220",
+     "tbmm-2022-03-30sit03spe0290",
+     "tbmm-2022-03-29sit04spe0135",
+     "tbmm-2022-03-30sit03spe0139",
+     "tbmm-2022-03-29sit04spe0148",
+     "tbmm-2022-03-29sit05spe0333",
+     "tbmm-2022-03-30sit03spe0144"
+    ]
+   }
+  },
+  {
+   "id": "q58",
+   "search": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 1.0,
+    "ms": 1.1,
+    "speeches": [
+     "tbmm-2017-01-09sit01spe0002",
+     "tbmm-2017-01-10sit05spe0380",
+     "tbmm-2017-07-26sit02spe0320",
+     "tbmm-2017-07-24sit04spe0135",
+     "tbmm-2013-11-13sit03spe0083",
+     "tbmm-2017-07-26sit05spe0601",
+     "tbmm-2017-07-26sit02spe0154",
+     "tbmm-2017-11-13sit01spe0063",
+     "tbmm-2016-02-27sit01spe0015",
+     "tbmm-2018-10-09sit03spe0206"
+    ]
+   },
+   "by_side": {
+    "hit10": 0.0,
+    "recall10": 0.0,
+    "both_sides": 1.0,
+    "ms": 3.6,
+    "speeches": [
+     "tbmm-2017-07-24sit04spe0135",
+     "tbmm-2017-07-26sit02spe0154",
+     "tbmm-2017-11-13sit01spe0063",
+     "tbmm-2012-02-03sit02spe0113",
+     "tbmm-2017-02-08sit03spe0146",
+     "tbmm-2017-01-09sit01spe0002",
+     "tbmm-2017-01-10sit05spe0380",
+     "tbmm-2017-07-26sit02spe0320",
+     "tbmm-2013-11-13sit03spe0083",
+     "tbmm-2017-07-26sit05spe0601"
+    ]
+   }
+  },
+  {
+   "id": "q59",
+   "search": {
+    "hit10": 1.0,
+    "recall10": 0.4,
+    "both_sides": 1.0,
+    "ms": 1.2,
+    "speeches": [
+     "tbmm-2017-06-13sit02spe0119",
+     "tbmm-2022-10-12sit06spe0206",
+     "tbmm-2013-07-06sit02spe0035",
+     "tbmm-2014-02-05sit02spe0111",
+     "tbmm-2020-07-22sit01spe0015",
+     "tbmm-2014-04-22sit02spe0092",
+     "tbmm-2019-07-03sit01spe0054",
+     "tbmm-2014-02-06sit07spe0293",
+     "tbmm-2022-10-04sit03spe0259",
+     "tbmm-2014-02-05sit05spe0188"
+    ]
+   },
+   "by_side": {
+    "hit10": 1.0,
+    "recall10": 0.2,
+    "both_sides": 1.0,
+    "ms": 4.1,
+    "speeches": [
+     "tbmm-2020-07-22sit01spe0015",
+     "tbmm-2014-06-24sit06spe0165",
+     "tbmm-2020-07-28sit02spe0163",
+     "tbmm-2014-12-03sit03spe0132",
+     "tbmm-2020-12-03sit01spe0014",
+     "tbmm-2017-06-13sit02spe0119",
+     "tbmm-2022-10-12sit06spe0206",
+     "tbmm-2013-07-06sit02spe0035",
+     "tbmm-2014-02-05sit02spe0111",
+     "tbmm-2014-04-22sit02spe0092"
+    ]
+   }
+  }
+ ]
+}

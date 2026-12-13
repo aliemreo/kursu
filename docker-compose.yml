@@ -1,4 +1,4 @@
-# Builds and runs the backend and the frontend together (staging, WBS-6.2).
+# Builds and runs the backend, the study room's search service and the frontend together (staging, WBS-6.2).
 # The database is not part of it: the backend connects to Neon through DATABASE_URL in .env.
 services:
   backend:
@@ -6,6 +6,29 @@ services:
     env_file: .env
     ports:
       - "8000:8000"
+    # No depends_on on research: the game starts without the study room's archive. With RESEARCH_PROVIDER=http
+    # and RESEARCH_BASE_URL=http://kursu-research:8092 in .env the backend searches it; while it is down or still loading,
+    # the study room answers 503 and shows that the archive is closed.
+
+  # The study room's search (rag/, ADR 0012) in bm25 mode: no GPU, about 2 GB of RAM, a few seconds to load.
+  # Data: the serve bundle, built with rag/scripts/build_serve.sh (or 05_pack_serve.py), mounted read-only; set
+  # RESEARCH_BUNDLE in .env if it is not in rag/serve. Without it the service still runs and answers 503.
+  # No port is published: it has no authentication and only the backend reaches it, over the compose network.
+  # The name has a hyphen on purpose: a one-word name such as "research" is also a public top-level domain, and
+  # while the container is stopped Docker's DNS would resolve it on the internet and send searches there.
+  kursu-research:
+    build: ./rag
+    environment:
+      RAG_MODE: bm25
+    volumes:
+      - ${RESEARCH_BUNDLE:-./rag/serve}:/bundle:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8092/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
 
   frontend:
     build:

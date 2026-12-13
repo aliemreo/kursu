@@ -23,6 +23,7 @@ frontend/    React + TypeScript app (Vite)
 tests/       Backend, contract and migration tests (see tests/README.md)
 contracts/   OpenAPI contract shared by frontend and backend
 finetune/    Optional opponent fine-tuning experiment (see finetune/README.md)
+rag/         Optional ParlaMint-TR retrieval experiment (see rag/README.md)
 docs/        Charter, project plan, design decisions, AI-assistance log
 .github/     CI workflow, pull request and issue templates
 ```

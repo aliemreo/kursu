@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Kürsü API
-  version: 0.4.0
+  version: 0.6.0
   description: >
     Contract for WBS-1.2, aligned with the Requirements Specification v1.0. Any change is
     made here first, in the same pull request as the code. Game metrics are a configurable
@@ -21,6 +21,17 @@ info:
     **Implementation status.** `x-status: planned` marks operations that are not served yet;
     `x-status: changing` marks operations served with their v0.2 shape until the WBS activity
     named in `x-wbs` lands. Unmarked operations are implemented as written.
+
+
+    **Study room (Çalışma Salonu, ADR 0012).** The `/research` endpoints let a player read what
+    was said in the Turkish parliament on a topic before a debate: passages of ParlaMint-TR 5.0
+    (CC BY 4.0), June 2011 to November 2022, word for word, from both sides in equal number.
+    Nothing from them reaches the opponent or the judge. `RESEARCH_PROVIDER` selects the
+    source: `mock` searches the curated excerpts of the game topics, `http` a local retrieval
+    service. Search takes 1–5 s, so it is outside the provisional 1 s target of NFR-11; the
+    client shows progress. A question can also get a short written answer (ADR 0013): a
+    language model summarises only the retrieved passages, every sentence names its sources,
+    and quotes are checked against them before the answer is returned.
 servers:
   - url: http://localhost:8000/api/v1
 paths:
@@ -403,6 +414,136 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Leaderboard" }
+  /research/overview:
+    get:
+      summary: What the study room covers, for its cover page
+      description: >
+        Public. The source and its licence, the coverage window, the topics search can filter
+        by, and for every catalog topic its research topic, suggested searches and the curated
+        excerpts for each side of the motion (ADR 0006, speakers by role).
+      responses:
+        "200":
+          description: Study room overview
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResearchOverview" }
+  /research/search:
+    get:
+      summary: Search the parliamentary record, the same number of passages from each side
+      description: >
+        Returns up to `k` passages for each requested side, best first, at most one per
+        speech. Without `side` both government and opposition are searched; the record leans
+        to the opposition, so each side is selected on its own instead of taking the overall
+        best. `q` is trimmed before the length check. A date range with no record returns no
+        results.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, minLength: 3, maxLength: 300 }
+        - name: topic
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/ResearchTopic" }
+        - name: side
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/ParliamentSide" }
+        - name: date_from
+          in: query
+          required: false
+          schema: { type: string, format: date }
+        - name: date_to
+          in: query
+          required: false
+          description: Not before `date_from`
+          schema: { type: string, format: date }
+        - name: k
+          in: query
+          required: false
+          description: Passages per side
+          schema: { type: integer, minimum: 1, maximum: 10, default: 5 }
+      responses:
+        "200":
+          description: Passages, grouped by side in the order searched
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResearchResults" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "503":
+          description: "`RESEARCH_UNAVAILABLE`: the retrieval service is down or timed out"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /research/answer:
+    post:
+      summary: A short answer to a question, written only from retrieved passages
+      description: >
+        Retrieves passages as `/research/search` does (up to 8 per side), then a language model
+        writes at most six Turkish sentences from them. Each sentence lists the numbers of the
+        `sources` it relies on. Before the answer is returned, the server checks that every
+        number exists, that every sentence has one, and that every direct quote (in «», “” or
+        "") appears word for word in a passage it cites; a failed check is retried once, and
+        what still fails is listed in `problems` of the sentence and of the answer. When the
+        passages do not answer the question, `status` is `refused` and `sentences` is empty.
+        The same question with the same filters may be answered from a cache. Takes a few
+        seconds; the client shows progress and the search results meanwhile.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AnswerRequest" }
+      responses:
+        "200":
+          description: The answer, or a refusal
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResearchAnswer" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429":
+          description: "`ANSWER_RATE_LIMITED`: too many answers in the last minute; see Retry-After"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "503":
+          description: >
+            `RESEARCH_UNAVAILABLE`: the retrieval service is down. `ANSWER_UNAVAILABLE`: the
+            language model is down, timed out, gave no valid answer or is switched off; search
+            still works.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /research/speeches/{speech_id}:
+    get:
+      summary: A whole speech from the record, paragraph by paragraph
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: speech_id
+          in: path
+          required: true
+          schema: { type: string, pattern: "^tbmm-[0-9]{4}-[0-9]{2}-[0-9]{2}sit[0-9]+spe[0-9]+$" }
+      responses:
+        "200":
+          description: The speech
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResearchSpeech" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: "`SPEECH_NOT_FOUND`"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "503":
+          description: "`RESEARCH_UNAVAILABLE`"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer }
@@ -447,6 +588,10 @@ components:
             - OPPONENT_UNAVAILABLE
             - EVALUATION_FAILED
             - EVALUATION_NOT_READY
+            - RESEARCH_UNAVAILABLE
+            - SPEECH_NOT_FOUND
+            - ANSWER_UNAVAILABLE
+            - ANSWER_RATE_LIMITED
     Health:
       type: object
       required: [status, version]
@@ -455,6 +600,10 @@ components:
         version: { type: string }
         environment: { type: string }
         llm_provider: { type: string, description: "`mock` or the real provider" }
+        research_provider: { type: string, description: "Study room source: `mock` or `http`" }
+        answer_provider:
+          type: string
+          description: "Study room answers: `off`, `mock` or `openai-compatible`"
     Credentials:
       type: object
       required: [email, password]
@@ -829,6 +978,214 @@ components:
           type: array
           items: { $ref: "#/components/schemas/SessionResult" }
         finished_at: { type: string, format: date-time }
+    ResearchTopic:
+      type: string
+      description: >
+        Policy topic of the Comparative Agendas Project, as ParlaMint-TR tags it, without its
+        `Mix` and `Other` values. Turkish labels come from /research/overview.
+      enum:
+        - agriculture
+        - civil_rights
+        - culture
+        - defense
+        - domestic_commerce
+        - education
+        - energy
+        - environment
+        - foreign_trade
+        - government_operations
+        - health
+        - housing
+        - immigration
+        - international_affairs
+        - labor
+        - law_and_crime
+        - macroeconomics
+        - public_lands
+        - social_welfare
+        - technology
+        - transportation
+    ParliamentSide:
+      type: string
+      description: >
+        The speaker's side in parliament on that date, not a side of a game motion.
+        `government`: the governing party, its ally from 2018 and ministers. `opposition`: the
+        opposition parties. `other`: independents and small parties outside both.
+      enum: [government, opposition, other]
+    ResearchHit:
+      description: >
+        A passage of the record. `excerpt` and `passage` are verbatim; `excerpt` is the part
+        that matches the search best and lies within `passage`.
+      allOf:
+        - { $ref: "#/components/schemas/Citation" }
+        - type: object
+          required: [passage_id, date, speaker, side, topic, passage, para_ids, speaker_name, party]
+          properties:
+            passage_id: { type: string, description: Stable id of the passage }
+            date: { type: string, format: date }
+            speaker:
+              type: string
+              enum: [Milletvekili, Bakan]
+              description: The speaker's role
+            speaker_name:
+              type: [string, "null"]
+              description: >
+                As in the record; null when the server hides names
+                (`RESEARCH_SHOW_SPEAKER_NAMES`) or the record has none
+            party:
+              type: [string, "null"]
+              description: >
+                Party abbreviation as in the record, several joined by `;` (`BDP;DBP`); null
+                when hidden or none
+            side: { $ref: "#/components/schemas/ParliamentSide" }
+            topic:
+              description: Null when the record tags the speech `Mix` or `Other`
+              oneOf:
+                - { $ref: "#/components/schemas/ResearchTopic" }
+                - { type: "null" }
+            passage: { type: string }
+            para_ids:
+              type: array
+              description: Paragraph ids of the passage in the record
+              items: { type: string }
+    ResearchResults:
+      type: object
+      required: [query, results]
+      properties:
+        query: { type: string, description: The trimmed search text }
+        results:
+          type: array
+          items: { $ref: "#/components/schemas/ResearchHit" }
+    ResearchSpeech:
+      type: object
+      required: [speech_id, date, speaker, speaker_name, party, side, topic, paragraphs]
+      properties:
+        speech_id: { type: string }
+        date: { type: string, format: date }
+        speaker: { type: string, enum: [Milletvekili, Bakan] }
+        speaker_name: { type: [string, "null"] }
+        party: { type: [string, "null"] }
+        side: { $ref: "#/components/schemas/ParliamentSide" }
+        topic:
+          oneOf:
+            - { $ref: "#/components/schemas/ResearchTopic" }
+            - { type: "null" }
+        paragraphs:
+          type: array
+          description: In reading order; a passage's `para_ids` point into it
+          items:
+            type: object
+            required: [id, text]
+            properties:
+              id: { type: string }
+              text: { type: string }
+    AnswerRequest:
+      type: object
+      required: [q]
+      properties:
+        q:
+          type: string
+          minLength: 3
+          maxLength: 300
+          description: The question, trimmed before the length check
+        topic: { $ref: "#/components/schemas/ResearchTopic" }
+        side: { $ref: "#/components/schemas/ParliamentSide" }
+        date_from: { type: string, format: date }
+        date_to: { type: string, format: date, description: Not before `date_from` }
+    AnswerProblem:
+      type: string
+      description: >
+        `no_source`: a sentence cites nothing. `invalid_source`: a cited number does not exist
+        (it is removed). `unverified_quote`: a quote is not word for word in a cited passage.
+        `one_side`: both sides were retrieved but the answer cites only one.
+      enum: [no_source, invalid_source, unverified_quote, one_side]
+    AnswerSentence:
+      type: object
+      required: [text, sources, problems]
+      properties:
+        text: { type: string, description: The sentence, without source numbers }
+        sources:
+          type: array
+          description: 1-based numbers into the answer's `sources`
+          items: { type: integer, minimum: 1 }
+        problems:
+          type: array
+          items: { $ref: "#/components/schemas/AnswerProblem" }
+    ResearchAnswer:
+      type: object
+      required: [query, status, sentences, sources, problems, model]
+      properties:
+        query: { type: string, description: The trimmed question }
+        status:
+          type: string
+          enum: [answered, refused]
+          description: "`refused`: the passages do not answer the question"
+        sentences:
+          type: array
+          items: { $ref: "#/components/schemas/AnswerSentence" }
+        sources:
+          type: array
+          description: The passages given to the model, numbered from 1 in this order
+          items: { $ref: "#/components/schemas/ResearchHit" }
+        problems:
+          type: array
+          description: Every problem left after the retry; empty when all checks passed
+          items: { $ref: "#/components/schemas/AnswerProblem" }
+        model: { type: string, description: Model (and prompt version) that wrote the answer }
+    CuratedExcerpt:
+      description: A curated excerpt of a catalog topic (ADR 0006), with the position it supports
+      allOf:
+        - { $ref: "#/components/schemas/Citation" }
+        - type: object
+          required: [position]
+          properties:
+            position: { $ref: "#/components/schemas/Side" }
+    ResearchOverview:
+      type: object
+      required: [source, coverage, topics, game_topics, examples]
+      properties:
+        source:
+          type: object
+          required: [name, licence, url]
+          properties:
+            name: { type: string, example: ParlaMint-TR 5.0 }
+            licence: { type: string, example: CC BY 4.0 }
+            url: { type: string, format: uri }
+        coverage:
+          type: object
+          required: [date_from, date_to]
+          properties:
+            date_from: { type: string, format: date }
+            date_to: { type: string, format: date }
+        topics:
+          type: array
+          items:
+            type: object
+            required: [id, label]
+            properties:
+              id: { $ref: "#/components/schemas/ResearchTopic" }
+              label: { type: string }
+        game_topics:
+          type: array
+          description: One entry per catalog topic
+          items:
+            type: object
+            required: [topic_id, title, research_topic, queries, excerpts]
+            properties:
+              topic_id: { type: string }
+              title: { type: string }
+              research_topic: { $ref: "#/components/schemas/ResearchTopic" }
+              queries:
+                type: array
+                description: Suggested searches, the first is run when a player arrives from a game
+                items: { type: string }
+              excerpts:
+                type: array
+                items: { $ref: "#/components/schemas/CuratedExcerpt" }
+        examples:
+          type: array
+          description: Example searches for the cover page
+          items: { type: string }
     LeaderboardEntry:
       type: object
       required: [rank, username, best_score]

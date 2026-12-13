@@ -45,12 +45,26 @@ def test_excerpts_are_unique_and_short() -> None:
         assert "[[" not in speech.excerpt  # transcript notes such as applause
 
 
+@pytest.mark.parametrize(
+    ("row", "bloc"),
+    [
+        ({"Party_status": "Coalition", "Speaker_party": "AKP"}, "government"),
+        ({"Party_status": "-", "Speaker_party": "MHP"}, "government"),
+        ({"Party_status": "Opposition", "Speaker_party": "MHP"}, "opposition"),
+        ({"Party_status": "Opposition", "Speaker_minister": "Minister"}, "government"),
+        ({"Party_status": "-", "Speaker_party": "EMEP"}, "other"),
+    ],
+)
+def test_bloc_follows_the_retrieval_index(parlamint, row, bloc) -> None:
+    assert parlamint.bloc_of(row) == bloc
+
+
 def test_excerpts_name_no_party() -> None:
     party = re.compile(r"\b(AKP|AK PARTİ|CHP|MHP|HDP|BDP|İYİ Parti|Parti(si|miz)?)\b")
     assert [s.speech_id for s in SPEECHES if party.search(s.excerpt)] == []
 
 
-META = "ID\tDate\tSpeaker_role\tSpeaker_minister\n"
+META = "ID\tDate\tSpeaker_role\tSpeaker_minister\tSpeaker_party\tParty_status\n"
 
 
 def write_corpus(path: Path, *, meta_first: bool) -> Path:
@@ -61,8 +75,8 @@ def write_corpus(path: Path, *, meta_first: bool) -> Path:
         (
             f"{sitting}-meta-en.tsv",
             META
-            + "a1\t2020-01-02\tChairperson\tnotMinister\n"
-            + "a2\t2020-01-02\tRegular\tMinister\n",
+            + "a1\t2020-01-02\tChairperson\tnotMinister\t-\t-\n"
+            + "a2\t2020-01-02\tRegular\tMinister\tAKP\tCoalition\n",
         ),
     ]
     with tarfile.open(path, "w:gz") as tar:
@@ -98,6 +112,7 @@ def test_search_folds_turkish_letters_and_skips_the_chair(parlamint, tmp_path, c
         ({"excerpt": "Işık önemlidir."}, "not verbatim"),
         ({"speaker_role": "Milletvekili"}, "wrong speaker role"),
         ({"speech_id": "a9"}, "not in the corpus"),
+        ({"bloc": "opposition"}, "the bloc is government"),
     ],
 )
 def test_verify_reports_every_mismatch(
@@ -109,6 +124,7 @@ def test_verify_reports_every_mismatch(
         speech_id="a2",
         date=SPEECHES[0].date.replace(2020, 1, 2),
         speaker_role="Bakan",
+        bloc="government",
         excerpt="Işık ve İklim",
     )
     monkeypatch.setattr(speeches, "SPEECHES", (replace(valid, **changes),))

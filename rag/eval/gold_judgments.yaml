@@ -1,0 +1,67 @@
+# judged relevant speech IDs per question (gov / opp / other); question rewrites where the corpus shows a sharper fact
+q01: {rel: [tbmm-2015-12-23sit07spe0350, tbmm-2015-12-29sit05spe0388, tbmm-2016-10-12sit02spe0112, tbmm-2016-10-26sit02spe0180, tbmm-2016-01-12sit04spe0281]}
+q02: {rel: [tbmm-2014-07-16sit09spe0614, tbmm-2013-06-18sit05spe0299, tbmm-2019-02-21sit04spe0231, tbmm-2014-07-19sit07spe0258, tbmm-2020-11-04sit03spe0147]}
+q03: {rel: [tbmm-2018-03-07sit10spe0243, tbmm-2018-05-10sit05spe0311, tbmm-2018-01-10sit02spe0002, tbmm-2018-02-21sit01spe0015, tbmm-2017-12-20sit05spe0464]}
+q04: {rel: [tbmm-2022-10-13sit03spe0071, tbmm-2018-10-16sit02spe0109, tbmm-2022-10-13sit03spe0066, tbmm-2022-05-12sit01spe0071, tbmm-2019-02-12sit03spe0220]}
+q05: {rel: [tbmm-2014-05-21sit02spe0040, tbmm-2014-11-05sit02spe0054, tbmm-2014-05-21sit01spe0036, tbmm-2014-05-22sit02spe0020, tbmm-2015-01-28sit03spe0036]}
+q06: {rel: [tbmm-2022-07-01sit04spe0239, tbmm-2022-07-01sit03spe0078, tbmm-2022-07-01sit04spe0138, tbmm-2022-07-01sit04spe0140],
+      question: "Temmuz 2022'deki ara zamla asgari ücret net kaç liraya yükseltildi ve bu rakam nasıl karşılandı?"}
+q07: {rel: [tbmm-2016-08-19sit08spe0240, tbmm-2016-12-13sit06spe0267, tbmm-2016-08-19sit08spe0168, tbmm-2017-11-15sit09spe0340, tbmm-2017-12-20sit03spe0289]}
+q09: {rel: [tbmm-2020-12-16sit03spe0199, tbmm-2022-02-22sit03spe0269, tbmm-2021-12-22sit01spe0157, tbmm-2021-12-06sit01spe0068, tbmm-2022-01-05sit08spe0422]}
+q10: {rel: [tbmm-2021-04-13sit01spe0117, tbmm-2021-11-23sit02spe0074, tbmm-2021-04-13sit01spe0104, tbmm-2021-04-21sit03spe0200, tbmm-2021-12-06sit03spe0108], type: contested,
+      question: "'128 milyar dolar nerede?' sorusu neyi kastediyordu ve iktidar buna nasıl yanıt verdi?"}
+q11: {rel: [tbmm-2022-04-07sit04spe0281, tbmm-2022-04-12sit02spe0135, tbmm-2022-10-04sit01spe0087, tbmm-2022-03-17sit02spe0168, tbmm-2022-02-03sit02spe0179],
+      question: "2022'de TÜİK'in açıkladığı yıllık enflasyon hangi seviyelere çıktı?"}
+q12: {rel: [tbmm-2020-04-11sit07spe0574, tbmm-2020-04-09sit03spe0196, tbmm-2020-04-08sit04spe0206, tbmm-2020-04-07sit01spe0007, tbmm-2020-04-13sit03spe0142]}
+q13: {rel: [tbmm-2017-02-08sit03spe0127, tbmm-2017-07-17sit02spe0088, tbmm-2018-01-30sit05spe0224, tbmm-2018-01-31sit06spe0169, tbmm-2017-02-08sit03spe0152]}
+q14: {rel: [tbmm-2016-07-21sit01spe0003, tbmm-2016-07-21sit02spe0018, tbmm-2016-07-21sit01spe0008, tbmm-2016-07-21sit01spe0016, tbmm-2016-07-21sit01spe0006]}
+q15: {rel: [tbmm-2016-11-22sit02spe0118, tbmm-2016-11-17sit06spe0252, tbmm-2016-11-17sit07spe0286, tbmm-2016-11-24sit03spe0225, tbmm-2016-11-17sit06spe0248]}
+q16: {rel: [tbmm-2012-04-25sit01spe0026, tbmm-2012-04-25sit02spe0091, tbmm-2018-11-07sit01spe0134, tbmm-2012-04-25sit01spe0042, tbmm-2014-05-28sit02spe0141]}
+q17: {rel: [tbmm-2021-03-23sit03spe0171, tbmm-2021-03-23sit01spe0068, tbmm-2021-04-06sit06spe0300, tbmm-2021-04-07sit02spe0098, tbmm-2021-03-23sit03spe0252]}
+q18: {rel: [tbmm-2016-05-17sit04spe0138, tbmm-2016-05-17sit07spe0342, tbmm-2016-05-17sit04spe0108, tbmm-2016-05-17sit07spe0336, tbmm-2016-05-17sit06spe0267]}
+q19: {rel: [tbmm-2013-06-18sit04spe0255, tbmm-2013-11-27sit02spe0237, tbmm-2013-06-18sit04spe0216, tbmm-2013-06-27sit04spe0285, tbmm-2013-05-31sit01spe0022]}
+q20: {rel: [tbmm-2020-07-28sit03spe0247, tbmm-2020-07-28sit02spe0213, tbmm-2020-07-28sit02spe0155, tbmm-2020-07-28sit02spe0172, tbmm-2020-07-28sit01spe0115]}
+q21: {rel: [tbmm-2022-10-12sit07spe0214, tbmm-2022-10-04sit02spe0165, tbmm-2022-05-31sit01spe0050, tbmm-2022-10-04sit03spe0262, tbmm-2022-10-12sit06spe0203]}
+q22: {rel: [tbmm-2013-11-28sit02spe0004, tbmm-2013-11-13sit04spe0101, tbmm-2013-11-13sit04spe0114, tbmm-2013-10-30sit03spe0110, tbmm-2013-11-13sit04spe0112]}
+q23: {rel: [tbmm-2022-05-11sit03spe0343, tbmm-2022-05-12sit02spe0116, tbmm-2020-12-10sit02spe0017, tbmm-2018-11-20sit03spe0102, tbmm-2020-03-24sit01spe0084]}
+q24: {rel: [tbmm-2019-10-08sit02spe0139, tbmm-2019-12-14sit01spe0044, tbmm-2021-10-05sit02spe0080, tbmm-2021-10-05sit02spe0084, tbmm-2019-12-14sit01spe0015]}
+q25: {rel: [tbmm-2016-03-02sit05spe0529, tbmm-2016-04-25sit03spe0068, tbmm-2016-12-07sit04spe0406, tbmm-2016-04-25sit05spe0099, tbmm-2016-05-03sit02spe0105],
+      question: "Türkiye ile AB arasındaki geri kabul anlaşması vize serbestisiyle nasıl ilişkilendirildi?"}
+q26: {rel: [tbmm-2021-10-19sit02spe0078, tbmm-2021-12-13sit05spe0413, tbmm-2021-07-13sit01spe0043, tbmm-2021-12-08sit03spe0226, tbmm-2021-10-19sit02spe0076]}
+q27: {rel: [tbmm-2019-10-16sit01spe0002, tbmm-2019-10-16sit01spe0009, tbmm-2019-10-15sit02spe0234, tbmm-2019-10-24sit02spe0126, tbmm-2019-10-16sit06spe0294]}
+q28: {rel: [tbmm-2020-01-02sit01spe0034, tbmm-2020-01-02sit01spe0027, tbmm-2020-01-02sit01spe0031, tbmm-2020-01-02sit01spe0015, tbmm-2020-01-02sit01spe0029]}
+q29: {rel: [tbmm-2016-01-12sit02spe0087, tbmm-2016-01-12sit02spe0111, tbmm-2016-04-18sit02spe0106, tbmm-2016-01-12sit02spe0107, tbmm-2016-01-12sit02spe0085],
+      question: "24 Kasım 2015'te Rus uçağının düşürülmesinin ardından Rusya ile gerginliğin turizm ve ihracata etkileri hakkında neler söylendi?"}
+q30: {rel: [tbmm-2016-06-27sit01spe0095, tbmm-2016-08-19sit09spe0282, tbmm-2016-08-19sit09spe0267, tbmm-2016-06-27sit01spe0083, tbmm-2016-06-28sit05spe0188]}
+q31: {rel: [tbmm-2019-12-12sit04spe0311, tbmm-2019-07-16sit01spe0047, tbmm-2019-07-17sit01spe0056, tbmm-2019-07-17sit01spe0053, tbmm-2019-12-05sit02spe0171]}
+q32: {rel: [tbmm-2019-06-12sit02spe0256, tbmm-2019-06-19sit02spe0155, tbmm-2019-06-18sit04spe0203, tbmm-2019-06-18sit04spe0122, tbmm-2019-06-25sit01spe0070]}
+q33: {rel: [tbmm-2019-07-17sit01spe0047, tbmm-2020-12-09sit06spe0463, tbmm-2019-05-28sit03spe0210, tbmm-2019-04-30sit03spe0105, tbmm-2017-07-17sit03spe0153]}
+q34: {rel: [tbmm-2016-12-10sit06spe0454, tbmm-2016-12-22sit03spe0146, tbmm-2016-12-22sit01spe0044, tbmm-2016-10-01sit02spe0016, tbmm-2016-12-22sit02spe0102],
+      question: "Fırat Kalkanı Harekâtı ne zaman başladı ve hangi gerekçelerle yürütüldü?"}
+q35: {rel: [tbmm-2012-03-28sit02spe0113, tbmm-2012-03-21sit01spe0060, tbmm-2012-03-29sit03spe0308, tbmm-2012-03-29sit05spe0535, tbmm-2012-03-28sit03spe0190]}
+q36: {rel: [tbmm-2014-02-26sit08spe0372, tbmm-2014-02-28sit03spe0102, tbmm-2013-11-13sit02spe0069, tbmm-2014-02-26sit06spe0312, tbmm-2014-02-28sit05spe0162]}
+q37: {rel: [tbmm-2020-12-13sit02spe0092, tbmm-2020-12-13sit06spe0436, tbmm-2020-12-13sit02spe0066, tbmm-2021-01-27sit05spe0270, tbmm-2020-11-05sit01spe0026]}
+q38: {rel: [tbmm-2019-02-13sit01spe0118, tbmm-2016-10-05sit01spe0126, tbmm-2016-12-01sit07spe0170, tbmm-2017-12-18sit06spe0316, tbmm-2016-11-22sit04spe0307]}
+q39: {rel: [tbmm-2017-06-17sit01spe0069, tbmm-2019-07-18sit01spe0002, tbmm-2019-07-17sit02spe0234, tbmm-2020-12-12sit05spe0436, tbmm-2018-12-16sit04spe0376]}
+q40: {rel: [tbmm-2020-03-19sit01spe0002, tbmm-2020-04-07sit02spe0076, tbmm-2020-04-14sit01spe0059, tbmm-2020-03-19sit01spe0018, tbmm-2020-04-07sit02spe0067]}
+q41: {rel: [tbmm-2022-03-01sit01spe0253, tbmm-2022-02-22sit01spe0062, tbmm-2022-02-22sit01spe0060, tbmm-2022-06-15sit05spe0384, tbmm-2022-06-16sit02spe0255]}
+q42: {rel: [tbmm-2017-06-01sit02spe0126, tbmm-2022-03-02sit08spe0158, tbmm-2012-01-26sit01spe0006, tbmm-2022-03-02sit08spe0139, tbmm-2022-03-03sit07spe0409]}
+q43: {rel: [tbmm-2022-01-19sit02spe0104, tbmm-2022-01-05sit01spe0086, tbmm-2022-01-04sit01spe0058, tbmm-2022-01-19sit04spe0229, tbmm-2022-01-19sit04spe0214]}
+q44: {rel: [tbmm-2019-11-20sit03spe0150, tbmm-2019-11-14sit07spe0306, tbmm-2019-12-05sit02spe0105, tbmm-2019-11-20sit03spe0158, tbmm-2019-12-14sit05spe0449]}
+q45: {rel: [tbmm-2019-07-17sit01spe0113, tbmm-2019-10-10sit02spe0351, tbmm-2019-07-17sit01spe0096, tbmm-2019-12-12sit01spe0089, tbmm-2019-12-16sit03spe0274]}
+q46: {rel: [tbmm-2021-06-10sit02spe0119, tbmm-2021-06-09sit01spe0043, tbmm-2021-06-10sit01spe0117, tbmm-2021-06-10sit02spe0152, tbmm-2021-06-30sit01spe0071]}
+q47: {rel: [tbmm-2021-12-10sit05spe0361, tbmm-2021-12-16sit07spe0762, tbmm-2021-11-16sit03spe0182, tbmm-2021-11-16sit03spe0185, tbmm-2021-10-14sit02spe0143]}
+q48: {rel: [tbmm-2017-12-20sit05spe0465, tbmm-2018-02-15sit02spe0115, tbmm-2018-04-03sit08spe0315, tbmm-2018-03-07sit06spe0135, tbmm-2018-03-15sit07spe0337]}
+q49: {rel: [tbmm-2013-11-05sit01spe0025, tbmm-2016-11-17sit01spe0041, tbmm-2016-11-17sit01spe0047, tbmm-2016-11-17sit01spe0049, tbmm-2018-10-17sit04spe0170]}
+q50: {rel: [tbmm-2022-01-13sit02spe0191, tbmm-2022-06-28sit03spe0241, tbmm-2022-03-30sit01spe0037, tbmm-2021-10-12sit01spe0062, tbmm-2022-02-02sit01spe0041]}
+q51: {rel: [tbmm-2020-01-14sit01spe0093, tbmm-2019-12-19sit03spe0414, tbmm-2019-12-17sit02spe0343, tbmm-2020-01-14sit01spe0090, tbmm-2022-02-15sit05spe0302]}
+q52: {rel: [tbmm-2019-12-16sit06spe0517, tbmm-2018-12-15sit05spe0475, tbmm-2017-11-09sit05spe0269, tbmm-2020-07-14sit01spe0130, tbmm-2019-05-16sit01spe0228]}
+q53: {rel: [tbmm-2019-10-02sit03spe0068, tbmm-2019-07-02sit03spe0246, tbmm-2018-05-09sit06spe0249, tbmm-2018-12-13sit05spe0392, tbmm-2018-12-26sit04spe0401]}
+q54: {rel: [tbmm-2012-03-15sit06spe0211, tbmm-2012-05-02sit03spe0185, tbmm-2012-05-15sit04spe0118, tbmm-2013-07-01sit05spe0127, tbmm-2012-03-15sit04spe0127]}
+q55: {rel: [tbmm-2012-04-12sit02spe0063, tbmm-2012-04-12sit01spe0022, tbmm-2012-04-12sit01spe0019, tbmm-2012-04-11sit02spe0086, tbmm-2013-01-29sit03spe0101]}
+q56: {rel: [tbmm-2017-01-09sit04spe0415, tbmm-2017-01-12sit06spe0659, tbmm-2017-01-09sit03spe0341, tbmm-2017-01-11sit06spe0507, tbmm-2017-01-09sit04spe0447]}
+q57: {rel: [tbmm-2022-03-29sit04spe0142, tbmm-2022-03-30sit03spe0290, tbmm-2022-03-29sit05spe0333, tbmm-2022-03-29sit04spe0135, tbmm-2022-03-29sit05spe0335]}
+q58: {rel: [tbmm-2017-07-24sit06spe0340, tbmm-2017-07-24sit05spe0160, tbmm-2017-07-24sit04spe0137, tbmm-2017-07-26sit04spe0394, tbmm-2017-07-26sit05spe0544]}
+q59: {rel: [tbmm-2014-01-30sit08spe0394, tbmm-2014-02-19sit01spe0059, tbmm-2014-02-05sit04spe0176, tbmm-2014-02-05sit02spe0111, tbmm-2014-02-05sit05spe0188]}
+q60: {rel: [tbmm-2019-02-21sit03spe0082, tbmm-2013-04-25sit02spe0176, tbmm-2017-05-10sit02spe0048, tbmm-2012-12-04sit02spe0059, tbmm-2017-05-10sit02spe0055]}
+q08: {rel: [tbmm-2018-12-18sit01spe0002, tbmm-2018-12-18sit01spe0004, tbmm-2018-12-21sit02spe0145, tbmm-2018-10-10sit05spe0176, tbmm-2018-12-21sit05spe0458]}

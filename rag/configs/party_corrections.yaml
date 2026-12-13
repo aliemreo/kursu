@@ -1,0 +1,19 @@
+# Corrections of ParlaMint-TR speaker metadata, applied in step 1 (scripts/01_ingest.py, common.apply_party_corrections).
+# Only for labels that the speaker's own words contradict; the record's Party_status is kept unchanged next to them.
+# Each entry gives its evidence and stays "review: pending" until a team member has checked it (ADR 0012).
+# A change here needs steps 1-3 again (the party is part of every passage's header, which BM25 and the vectors index).
+corrections:
+  - speaker_name: Mehmet Metanet Çulhaoğlu
+    date_from: "2018-07-07"          # 27th term, the only one in the corpus (158 speeches)
+    date_to: "2022-11-17"
+    party: IYI                       # corpus: MHP, Party_status "-", hence side "government"
+    party_name_tr: İYİ Parti
+    party_name_en: Good Party
+    side: opposition
+    evidence: >-
+      Names İYİ Parti as his own in 44 speeches from 2021-04-06 to 2022-11-16, for example "İYİ Parti olarak biz
+      Anadolu'nun her köşesinde dert dinliyoruz" (tbmm-2022-02-03) and "İYİ Parti olarak kanun teklifinin 10'uncu
+      maddesine olan çekincelerimizi de belirtmek istiyorum"; addresses the government as "iktidarınız" from
+      2018-12-26; never speaks for MHP (one mention: a condolence to "Milliyetçi Hareket Partisi camiası").
+      Party before 2021-04 inferred from the opposition speeches; confirm with the TBMM member record.
+    review: pending

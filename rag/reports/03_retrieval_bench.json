@@ -1,0 +1,373 @@
+{
+ "component_vram_mib": {
+  "embedder": 1112,
+  "reranker": 1382
+ },
+ "A": {
+  "scenario": "A: GPU free",
+  "free_before_mib": 12030,
+  "placement": {
+   "embedder": "cpu",
+   "reranker": "cuda",
+   "vectors": "cpu",
+   "mode": "auto",
+   "free_mib": 12030,
+   "budget_mib": 2164,
+   "fallbacks": []
+  },
+  "latency_ms": {
+   "embed": {
+    "p50": 239.4,
+    "p95": 318.4
+   },
+   "dense": {
+    "p50": 41.0,
+    "p95": 43.6
+   },
+   "bm25": {
+    "p50": 2.9,
+    "p95": 23.4
+   },
+   "fuse": {
+    "p50": 0.1,
+    "p95": 0.1
+   },
+   "rerank": {
+    "p50": 623.1,
+    "p95": 642.0
+   },
+   "total": {
+    "p50": 927.3,
+    "p95": 961.2
+   }
+  },
+  "torch_peak_reserved_mib": 1388,
+  "gpu_free_after_mib": 10662,
+  "tops": [
+   [
+    "tbmm-2016-01-12sit04spe0281-c02",
+    "tbmm-2016-10-12sit02spe0112-c01",
+    "tbmm-2016-02-29sit02spe0087-c05",
+    "tbmm-2016-10-26sit02spe0172-c06",
+    "tbmm-2016-02-29sit01spe0028-c02",
+    "tbmm-2017-11-08sit09spe0339-c00",
+    "tbmm-2016-01-21sit01spe0052-c00",
+    "tbmm-2016-01-20sit05spe0378-c00",
+    "tbmm-2016-10-26sit03spe0286-c00",
+    "tbmm-2016-10-26sit02spe0172-c01"
+   ],
+   [
+    "tbmm-2012-12-13sit04spe0348-c05",
+    "tbmm-2016-03-31sit01spe0015-c00",
+    "tbmm-2015-03-02sit05spe0225-c03",
+    "tbmm-2017-01-09sit02spe0195-c01",
+    "tbmm-2014-12-15sit05spe0195-c06",
+    "tbmm-2017-01-03sit01spe0018-c02",
+    "tbmm-2012-11-13sit02spe0211-c01",
+    "tbmm-2013-01-15sit03spe0087-c00",
+    "tbmm-2016-05-17sit07spe0387-c00",
+    "tbmm-2012-12-12sit02spe0059-c02"
+   ],
+   [
+    "tbmm-2017-01-10sit04spe0316-c00",
+    "tbmm-2017-01-19sit02spe0223-c00",
+    "tbmm-2016-11-17sit01spe0020-c00",
+    "tbmm-2016-12-06sit05spe0200-c00",
+    "tbmm-2018-10-09sit02spe0125-c01",
+    "tbmm-2017-01-13sit03spe0174-c00",
+    "tbmm-2017-01-11sit01spe0086-c00",
+    "tbmm-2017-07-19sit06spe0249-c00",
+    "tbmm-2012-01-19sit06spe0264-c01",
+    "tbmm-2017-01-17sit06spe0475-c00"
+   ],
+   [
+    "tbmm-2012-03-07sit01spe0032-c04",
+    "tbmm-2017-03-08sit03spe0166-c04",
+    "tbmm-2014-11-25sit01spe0041-c02",
+    "tbmm-2014-11-25sit02spe0052-c02",
+    "tbmm-2015-12-15sit03spe0278-c11",
+    "tbmm-2020-04-12sit10spe0535-c02",
+    "tbmm-2020-11-25sit01spe0090-c00",
+    "tbmm-2022-03-16sit02spe0193-c00",
+    "tbmm-2011-11-23sit03spe0091-c02",
+    "tbmm-2021-03-09sit02spe0107-c00"
+   ],
+   [
+    "tbmm-2016-06-21sit01spe0052-c01",
+    "tbmm-2016-02-17sit03spe0206-c04",
+    "tbmm-2022-06-16sit01spe0152-c01",
+    "tbmm-2022-04-22sit03spe0175-c00",
+    "tbmm-2016-03-22sit01spe0045-c00",
+    "tbmm-2013-10-03sit02spe0020-c05",
+    "tbmm-2020-02-20sit01spe0076-c00",
+    "tbmm-2022-04-19sit01spe0059-c01",
+    "tbmm-2018-11-29sit01spe0055-c00",
+    "tbmm-2016-12-10sit04spe0269-c01"
+   ]
+  ]
+ },
+ "B": {
+  "scenario": "B: 9B simulated",
+  "free_before_mib": 3115,
+  "placement": {
+   "embedder": "cpu",
+   "reranker": "cuda",
+   "vectors": "cpu",
+   "mode": "auto",
+   "free_mib": 3115,
+   "budget_mib": 2164,
+   "fallbacks": []
+  },
+  "latency_ms": {
+   "embed": {
+    "p50": 274.8,
+    "p95": 310.7
+   },
+   "dense": {
+    "p50": 35.8,
+    "p95": 46.3
+   },
+   "bm25": {
+    "p50": 1.3,
+    "p95": 33.9
+   },
+   "fuse": {
+    "p50": 0.1,
+    "p95": 0.2
+   },
+   "rerank": {
+    "p50": 570.4,
+    "p95": 666.1
+   },
+   "total": {
+    "p50": 878.1,
+    "p95": 996.6
+   }
+  },
+  "torch_peak_reserved_mib": 1388,
+  "gpu_free_after_mib": 1747,
+  "holder_alive": true,
+  "tops": [
+   [
+    "tbmm-2016-01-12sit04spe0281-c02",
+    "tbmm-2016-10-12sit02spe0112-c01",
+    "tbmm-2016-02-29sit02spe0087-c05",
+    "tbmm-2016-10-26sit02spe0172-c06",
+    "tbmm-2016-02-29sit01spe0028-c02",
+    "tbmm-2017-11-08sit09spe0339-c00",
+    "tbmm-2016-01-21sit01spe0052-c00",
+    "tbmm-2016-01-20sit05spe0378-c00",
+    "tbmm-2016-10-26sit03spe0286-c00",
+    "tbmm-2016-10-26sit02spe0172-c01"
+   ],
+   [
+    "tbmm-2012-12-13sit04spe0348-c05",
+    "tbmm-2016-03-31sit01spe0015-c00",
+    "tbmm-2015-03-02sit05spe0225-c03",
+    "tbmm-2017-01-09sit02spe0195-c01",
+    "tbmm-2014-12-15sit05spe0195-c06",
+    "tbmm-2017-01-03sit01spe0018-c02",
+    "tbmm-2012-11-13sit02spe0211-c01",
+    "tbmm-2013-01-15sit03spe0087-c00",
+    "tbmm-2016-05-17sit07spe0387-c00",
+    "tbmm-2012-12-12sit02spe0059-c02"
+   ],
+   [
+    "tbmm-2017-01-10sit04spe0316-c00",
+    "tbmm-2017-01-19sit02spe0223-c00",
+    "tbmm-2016-11-17sit01spe0020-c00",
+    "tbmm-2016-12-06sit05spe0200-c00",
+    "tbmm-2018-10-09sit02spe0125-c01",
+    "tbmm-2017-01-13sit03spe0174-c00",
+    "tbmm-2017-01-11sit01spe0086-c00",
+    "tbmm-2017-07-19sit06spe0249-c00",
+    "tbmm-2012-01-19sit06spe0264-c01",
+    "tbmm-2017-01-17sit06spe0475-c00"
+   ],
+   [
+    "tbmm-2012-03-07sit01spe0032-c04",
+    "tbmm-2017-03-08sit03spe0166-c04",
+    "tbmm-2014-11-25sit01spe0041-c02",
+    "tbmm-2014-11-25sit02spe0052-c02",
+    "tbmm-2015-12-15sit03spe0278-c11",
+    "tbmm-2020-04-12sit10spe0535-c02",
+    "tbmm-2020-11-25sit01spe0090-c00",
+    "tbmm-2022-03-16sit02spe0193-c00",
+    "tbmm-2011-11-23sit03spe0091-c02",
+    "tbmm-2021-03-09sit02spe0107-c00"
+   ],
+   [
+    "tbmm-2016-06-21sit01spe0052-c01",
+    "tbmm-2016-02-17sit03spe0206-c04",
+    "tbmm-2022-06-16sit01spe0152-c01",
+    "tbmm-2022-04-22sit03spe0175-c00",
+    "tbmm-2016-03-22sit01spe0045-c00",
+    "tbmm-2013-10-03sit02spe0020-c05",
+    "tbmm-2020-02-20sit01spe0076-c00",
+    "tbmm-2022-04-19sit01spe0059-c01",
+    "tbmm-2018-11-29sit01spe0055-c00",
+    "tbmm-2016-12-10sit04spe0269-c01"
+   ]
+  ]
+ },
+ "C": {
+  "scenario": "C: CPU only",
+  "free_before_mib": 12030,
+  "placement": {
+   "embedder": "cpu",
+   "reranker": "cpu",
+   "vectors": "cpu",
+   "mode": "cpu",
+   "fallbacks": []
+  },
+  "latency_ms": {
+   "embed": {
+    "p50": 263.9,
+    "p95": 392.8
+   },
+   "dense": {
+    "p50": 40.4,
+    "p95": 103.3
+   },
+   "bm25": {
+    "p50": 5.6,
+    "p95": 61.1
+   },
+   "fuse": {
+    "p50": 0.1,
+    "p95": 0.1
+   },
+   "rerank": {
+    "p50": 10647.9,
+    "p95": 10931.3
+   },
+   "total": {
+    "p50": 10931.6,
+    "p95": 11256.2
+   }
+  },
+  "torch_peak_reserved_mib": 20,
+  "gpu_free_after_mib": 12030,
+  "variants": {
+   "top50_len512": {
+    "rerank": {
+     "p50": 50961.4,
+     "p95": 55275.1
+    },
+    "total": {
+     "p50": 51360.7,
+     "p95": 55611.9
+    }
+   },
+   "top50_len256": {
+    "rerank": {
+     "p50": 28364.3,
+     "p95": 29904.2
+    },
+    "total": {
+     "p50": 28788.1,
+     "p95": 30256.1
+    }
+   },
+   "top20_len512": {
+    "rerank": {
+     "p50": 19272.5,
+     "p95": 19776.2
+    },
+    "total": {
+     "p50": 19663.1,
+     "p95": 20331.4
+    }
+   },
+   "top20_len256": {
+    "rerank": {
+     "p50": 10624.8,
+     "p95": 11216.4
+    },
+    "total": {
+     "p50": 11072.3,
+     "p95": 11605.9
+    }
+   },
+   "top10_len256": {
+    "rerank": {
+     "p50": 4222.3,
+     "p95": 4495.9
+    },
+    "total": {
+     "p50": 4778.6,
+     "p95": 4911.4
+    }
+   }
+  },
+  "tops": [
+   [
+    "tbmm-2016-01-12sit04spe0281-c02",
+    "tbmm-2016-10-12sit02spe0112-c01",
+    "tbmm-2016-02-29sit01spe0028-c02",
+    "tbmm-2016-01-21sit01spe0052-c00",
+    "tbmm-2016-02-29sit02spe0087-c05",
+    "tbmm-2016-01-20sit05spe0378-c00",
+    "tbmm-2017-11-08sit09spe0339-c00",
+    "tbmm-2016-10-26sit02spe0209-c00",
+    "tbmm-2016-10-26sit03spe0286-c00",
+    "tbmm-2017-01-04sit05spe0235-c00"
+   ],
+   [
+    "tbmm-2012-12-13sit04spe0348-c05",
+    "tbmm-2012-12-12sit02spe0059-c02",
+    "tbmm-2017-01-09sit02spe0195-c01",
+    "tbmm-2016-05-17sit07spe0387-c00",
+    "tbmm-2015-07-29sit01spe0052-c05",
+    "tbmm-2016-04-04sit01spe0052-c04",
+    "tbmm-2016-06-30sit02spe0207-c00",
+    "tbmm-2016-05-27sit02spe0273-c03",
+    "tbmm-2021-02-17sit04spe0187-c01",
+    "tbmm-2012-07-03sit06spe0251-c00"
+   ],
+   [
+    "tbmm-2016-11-17sit01spe0020-c00",
+    "tbmm-2017-01-10sit04spe0316-c00",
+    "tbmm-2017-01-13sit03spe0174-c00",
+    "tbmm-2017-02-16sit01spe0023-c00",
+    "tbmm-2017-01-11sit04spe0401-c00",
+    "tbmm-2012-01-18sit01spe0020-c03",
+    "tbmm-2017-01-09sit04spe0447-c08",
+    "tbmm-2017-01-09sit04spe0415-c01",
+    "tbmm-2015-03-23sit10spe0280-c00",
+    "tbmm-2018-04-24sit03spe0512-c01"
+   ],
+   [
+    "tbmm-2017-03-08sit03spe0166-c04",
+    "tbmm-2012-03-07sit01spe0032-c04",
+    "tbmm-2014-11-25sit01spe0041-c02",
+    "tbmm-2014-11-25sit02spe0052-c02",
+    "tbmm-2022-03-16sit02spe0193-c00",
+    "tbmm-2020-04-12sit10spe0535-c02",
+    "tbmm-2015-12-15sit03spe0278-c11",
+    "tbmm-2021-03-09sit02spe0107-c00",
+    "tbmm-2021-05-20sit01spe0089-c00",
+    "tbmm-2018-01-16sit03spe0100-c00"
+   ],
+   [
+    "tbmm-2022-06-16sit01spe0152-c01",
+    "tbmm-2016-12-10sit04spe0269-c01",
+    "tbmm-2013-10-03sit02spe0020-c05",
+    "tbmm-2018-11-29sit01spe0055-c00",
+    "tbmm-2016-02-17sit03spe0206-c04",
+    "tbmm-2022-04-19sit01spe0059-c01",
+    "tbmm-2018-11-29sit01spe0051-c00",
+    "tbmm-2016-05-03sit05spe0246-c04",
+    "tbmm-2021-10-05sit02spe0080-c00",
+    "tbmm-2016-06-21sit01spe0052-c01"
+   ]
+  ]
+ },
+ "A_vs_C_same_settings_top10_overlap": [
+  10,
+  10,
+  10,
+  10,
+  10
+ ]
+}
