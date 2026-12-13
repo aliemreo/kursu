@@ -1,5 +1,5 @@
 /*
- * Frontend ile backend arasındaki veri sözleşmesi. contracts/openapi.yaml (v0.4.0) ile birebir
+ * Frontend ile backend arasındaki veri sözleşmesi. contracts/openapi.yaml (v0.6.0) ile birebir
  * aynı alan adlarını kullanır; sözleşme değişirse önce orası, sonra bu dosya güncellenir.
  * Mock ve gerçek API bu tipleri kullanır.
  */
@@ -32,7 +32,11 @@ export type ErrorCode =
   | 'GAME_NOT_FINISHED'
   | 'OPPONENT_UNAVAILABLE'
   | 'EVALUATION_FAILED'
-  | 'EVALUATION_NOT_READY';
+  | 'EVALUATION_NOT_READY'
+  | 'RESEARCH_UNAVAILABLE'
+  | 'SPEECH_NOT_FOUND'
+  | 'ANSWER_UNAVAILABLE'
+  | 'ANSWER_RATE_LIMITED';
 
 /** Hata gövdesi. 422 doğrulama hatalarında `detail` bir listedir ve `code` yoktur. */
 export interface ApiErrorBody {
@@ -45,6 +49,8 @@ export interface HealthResponse {
   version: string;
   environment?: string;
   llm_provider?: string;
+  research_provider?: string;
+  answer_provider?: string;
 }
 
 export interface Credentials {
@@ -244,4 +250,127 @@ export interface LeaderboardEntry {
 export interface Leaderboard {
   entries: LeaderboardEntry[];
   me: LeaderboardEntry | null;
+}
+
+/* ---------- Çalışma Salonu (ADR 0011) ---------- */
+
+/** CAP politika konusu; `Mix` ve `Other` hariç. Türkçe adları /research/overview verir. */
+export type ResearchTopic =
+  | 'agriculture'
+  | 'civil_rights'
+  | 'culture'
+  | 'defense'
+  | 'domestic_commerce'
+  | 'education'
+  | 'energy'
+  | 'environment'
+  | 'foreign_trade'
+  | 'government_operations'
+  | 'health'
+  | 'housing'
+  | 'immigration'
+  | 'international_affairs'
+  | 'labor'
+  | 'law_and_crime'
+  | 'macroeconomics'
+  | 'public_lands'
+  | 'social_welfare'
+  | 'technology'
+  | 'transportation';
+
+/** Konuşmacının o tarihte Meclis'teki tarafı; oyundaki lehinde/aleyhinde ile ilgisi yoktur. */
+export type ParliamentSide = 'government' | 'opposition' | 'other';
+export type SpeakerRole = 'Milletvekili' | 'Bakan';
+
+export interface ResearchHit extends Citation {
+  passage_id: string;
+  date: string;
+  speaker: SpeakerRole;
+  /** Sunucu isimleri gizlediğinde veya kayıtta yoksa null. */
+  speaker_name: string | null;
+  /** Kayıttaki kısaltma; birden çok parti `;` ile birleşir (`BDP;DBP`). */
+  party: string | null;
+  side: ParliamentSide;
+  topic: ResearchTopic | null;
+  passage: string;
+  para_ids: string[];
+}
+
+export interface ResearchResults {
+  query: string;
+  results: ResearchHit[];
+}
+
+export interface ResearchSearchParams {
+  q: string;
+  topic?: ResearchTopic;
+  side?: ParliamentSide;
+  date_from?: string;
+  date_to?: string;
+  /** Taraf başına sonuç sayısı (1-10). */
+  k?: number;
+}
+
+export interface ResearchSpeech {
+  speech_id: string;
+  date: string;
+  speaker: SpeakerRole;
+  speaker_name: string | null;
+  party: string | null;
+  side: ParliamentSide;
+  topic: ResearchTopic | null;
+  paragraphs: { id: string; text: string }[];
+}
+
+export interface CuratedExcerpt extends Citation {
+  position: Side;
+}
+
+export interface GameTopicResearch {
+  topic_id: string;
+  title: string;
+  research_topic: ResearchTopic;
+  queries: string[];
+  excerpts: CuratedExcerpt[];
+}
+
+export interface ResearchOverview {
+  source: { name: string; licence: string; url: string };
+  coverage: { date_from: string; date_to: string };
+  topics: { id: ResearchTopic; label: string }[];
+  game_topics: GameTopicResearch[];
+  examples: string[];
+}
+
+/* ---------- Yazılı cevaplar (ADR 0012) ---------- */
+
+export interface AnswerRequest {
+  q: string;
+  topic?: ResearchTopic;
+  side?: ParliamentSide;
+  date_from?: string;
+  date_to?: string;
+}
+
+/**
+ * Sunucunun kontrol sonucu: `no_source` kaynaksız cümle, `invalid_source` olmayan kaynak
+ * numarası (silinir), `unverified_quote` kayıtta birebir bulunamayan alıntı, `one_side` iki
+ * taraf bulunduğu hâlde yalnızca birine dayanan cevap.
+ */
+export type AnswerProblem = 'no_source' | 'invalid_source' | 'unverified_quote' | 'one_side';
+
+export interface AnswerSentence {
+  text: string;
+  /** `sources` içindeki 1'den başlayan numaralar. */
+  sources: number[];
+  problems: AnswerProblem[];
+}
+
+export interface ResearchAnswer {
+  query: string;
+  status: 'answered' | 'refused';
+  sentences: AnswerSentence[];
+  sources: ResearchHit[];
+  problems: AnswerProblem[];
+  model: string;
 }

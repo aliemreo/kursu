@@ -1,5 +1,9 @@
 import type {
+  AnswerSentence,
   AuthResult,
+  ParliamentSide,
+  ResearchHit,
+  ResearchSearchParams,
   CategoryChoice,
   Game,
   GameSummary,
@@ -27,6 +31,8 @@ import {
   MOCK_TOPICS,
   OPPONENT_ARGUMENTS,
 } from './mockData';
+import { MOCK_RESEARCH_OVERVIEW } from './researchOverview';
+import { PARLIAMENT_SIDE_LABELS, queryStems, speakerName } from '../lib/research';
 
 /*
  * MOCK API: Gerçek backend yokken arayüzün çalışmasını sağlar. contracts/openapi.yaml (v0.3)
@@ -39,6 +45,8 @@ import {
 const LATENCY_MS = 300;
 /** Mock rakip akışında iki kelime arası bekleme; testlerde beklenmez. */
 const STREAM_PIECE_MS = import.meta.env.MODE === 'test' ? 0 : 40;
+/** Gerçek arama 1-5 sn sürer; mock da iskeletin görünmesine yetecek kadar bekler. */
+const RESEARCH_MS = import.meta.env.MODE === 'test' ? 0 : 900;
 const STORAGE_KEY = 'kursu.mockState.v2';
 const BASE_DELTA = [4, 3, 2];
 const VICTORY_FACTOR: Record<VictoryStrength, number> = {
@@ -277,6 +285,59 @@ function shuffled<T>(items: readonly T[]): T[] {
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
+}
+
+/** Tutanak bölümleri ayrı dosyada; yalnızca ilk aramada yüklenir. */
+async function researchPassages(): Promise<ResearchHit[]> {
+  const { RESEARCH_PASSAGES } = await import('./researchPassages');
+  return RESEARCH_PASSAGES;
+}
+
+/** Arşivin kaba bir taklidi: içerik kelimesi örtüşmesi, filtreler, taraf başına k, konuşma başına bir bölüm. */
+function searchPassages(passages: ResearchHit[], params: ResearchSearchParams): ResearchHit[] {
+  const stems = queryStems(params.q);
+  const fold = (text: string) => text.replace(/İ/g, 'i').replace(/I/g, 'ı').toLocaleLowerCase('tr');
+  const score = (hit: ResearchHit) => {
+    const words = new Set((fold(hit.passage).match(/[\p{L}\p{N}]+/gu) ?? []).map((w) => w.slice(0, 5)));
+    return [...stems].filter((s) => words.has(s)).length;
+  };
+  const sides: ParliamentSide[] = params.side ? [params.side] : ['government', 'opposition'];
+  const k = params.k ?? 5;
+  const ranked = passages
+    .filter((h) => !params.topic || h.topic === params.topic)
+    .filter((h) => (!params.date_from || h.date >= params.date_from) && (!params.date_to || h.date <= params.date_to))
+    .map((hit, index) => ({ hit, index, score: score(hit) }))
+    .filter((r) => r.score > 0)
+    .sort((a, b) => b.score - a.score || a.index - b.index);
+  return sides.flatMap((side) => {
+    const seen = new Set<string>();
+    return ranked
+      .filter((r) => r.hit.side === side && !seen.has(r.hit.speech_id) && seen.add(r.hit.speech_id))
+      .slice(0, k)
+      .map((r) => clone(r.hit));
+  });
+}
+
+/**
+ * backend/app/research/answer.py MockWriter'ın aynısı: her tarafın en iyi bölümü için, ilk
+ * kelimelerini birebir alıntılayan bir cümle. Gerçek modelin yerini tutmaz; akışı gösterir.
+ */
+function mockAnswerSentences(sources: ResearchHit[]): AnswerSentence[] {
+  const sentences: AnswerSentence[] = [];
+  for (const side of ['government', 'opposition', 'other'] as ParliamentSide[]) {
+    const index = sources.findIndex((h) => h.side === side);
+    if (index < 0) continue;
+    const hit = sources[index];
+    const quote = hit.excerpt.trim().split(/(?<=[.!?…])\s/)[0].split(/\s+/).slice(0, 18).join(' ');
+    const who = hit.speaker_name ? `${speakerName(hit)}, ${hit.speaker}` : hit.speaker;
+    const prefix = sentences.length === 0 ? 'Bulunan konuşmalara göre ' : '';
+    sentences.push({
+      text: `${prefix}${who} (${PARLIAMENT_SIDE_LABELS[side]}) şunu söyledi: «${quote}»`,
+      sources: [index + 1],
+      problems: [],
+    });
+  }
+  return sentences;
 }
 
 export const mockApi: KursuApi = {
@@ -595,6 +656,54 @@ export const mockApi: KursuApi = {
     return {
       entries: ranked.slice(0, limit).map((r) => r.entry),
       me: ranked.find((r) => r.userId === meId)?.entry ?? null,
+    };
+  },
+  async getResearchOverview() {
+    await wait();
+    return clone(MOCK_RESEARCH_OVERVIEW);
+  },
+
+  async searchResearch(params) {
+    currentUser();
+    const q = params.q.trim();
+    if (q.length < 3 || q.length > 300) invalid(messageFor(422, undefined, [{ loc: ['query', 'q'] }]));
+    if (params.date_from && params.date_to && params.date_to < params.date_from) {
+      invalid(messageFor(422, undefined, [{ loc: ['query', 'date_to'] }]));
+    }
+    await new Promise((resolve) => setTimeout(resolve, RESEARCH_MS));
+    return { query: q, results: searchPassages(await researchPassages(), { ...params, q }) };
+  },
+
+  async getResearchSpeech(speechId) {
+    currentUser();
+    await wait();
+    const hit = (await researchPassages()).find((h) => h.speech_id === speechId);
+    if (!hit) fail(404, 'SPEECH_NOT_FOUND');
+    return {
+      speech_id: hit.speech_id,
+      date: hit.date,
+      speaker: hit.speaker,
+      speaker_name: hit.speaker_name,
+      party: hit.party,
+      side: hit.side,
+      topic: hit.topic,
+      paragraphs: [{ id: hit.para_ids.join(','), text: hit.passage }],
+    };
+  },
+  async answerResearch(payload) {
+    currentUser();
+    const q = payload.q.trim();
+    if (q.length < 3 || q.length > 300) invalid(messageFor(422, undefined, [{ loc: ['body', 'q'] }]));
+    await new Promise((resolve) => setTimeout(resolve, RESEARCH_MS * 2));
+    const sources = searchPassages(await researchPassages(), { ...payload, q, k: 8 });
+    const sentences = mockAnswerSentences(sources);
+    return {
+      query: q,
+      status: sentences.length > 0 ? 'answered' : 'refused',
+      sentences,
+      sources,
+      problems: [],
+      model: 'mock / answer prompt 1',
     };
   },
 };

@@ -6,7 +6,7 @@ import { Ornament } from '../ui/Ornament';
 import { VavMark } from '../ui/VavMark';
 
 export function AppLayout() {
-  const { user, logout } = useAuth();
+  const { user, isLoading, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [loggingOut, setLoggingOut] = useState(false);
@@ -31,28 +31,46 @@ export function AppLayout() {
           </Link>
 
           <nav className="site-nav" aria-label="Ana gezinme">
-            <NavLink to="/" end>
-              Panel
-            </NavLink>
-            <NavLink to="/games/new">Yeni oyun</NavLink>
-            <NavLink to="/leaderboard">Sıralama</NavLink>
+            {user && (
+              <>
+                <NavLink to="/" end>
+                  Panel
+                </NavLink>
+                <NavLink to="/games/new">Yeni oyun</NavLink>
+              </>
+            )}
+            <NavLink to="/calisma">Çalışma Salonu</NavLink>
+            {user && <NavLink to="/leaderboard">Sıralama</NavLink>}
           </nav>
 
-          <div className="site-header__user">
-            <span className="avatar avatar--gold" aria-hidden="true">
-              {user?.username.slice(0, 1).toUpperCase()}
-            </span>
-            <span className="site-header__name">{user?.username}</span>
-            <Button
-              variant="ghost"
-              className="btn--on-dark btn--sm"
-              onClick={handleLogout}
-              loading={loggingOut}
-              title="Tüm cihazlardaki oturumlarınız kapatılır"
-            >
-              Çıkış
-            </Button>
-          </div>
+          {!user && !isLoading && (
+            <div className="site-header__user">
+              <Link to="/login" state={{ from: location.pathname }} className="btn btn--gold btn--sm">
+                Giriş yap
+              </Link>
+              <Link to="/register" className="btn btn--ghost btn--on-dark btn--sm">
+                Kayıt ol
+              </Link>
+            </div>
+          )}
+
+          {user && (
+            <div className="site-header__user">
+              <span className="avatar avatar--gold" aria-hidden="true">
+                {user?.username.slice(0, 1).toUpperCase()}
+              </span>
+              <span className="site-header__name">{user?.username}</span>
+              <Button
+                variant="ghost"
+                className="btn--on-dark btn--sm"
+                onClick={handleLogout}
+                loading={loggingOut}
+                title="Tüm cihazlardaki oturumlarınız kapatılır"
+              >
+                Çıkış
+              </Button>
+            </div>
+          )}
         </div>
       </header>
 

@@ -28,6 +28,11 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   OPPONENT_UNAVAILABLE: 'Rakip şu anda yanıt veremiyor. Argümanınız kaydedildi; tekrar deneyin.',
   EVALUATION_FAILED: 'Hakem değerlendirmesi tamamlanamadı. Metrikler değişmedi; tekrar deneyin.',
   EVALUATION_NOT_READY: 'Bu oturumun hakem kararı henüz hazır değil.',
+  RESEARCH_UNAVAILABLE:
+    'Meclis arşivi şu anda yanıt vermiyor. Biraz sonra tekrar deneyin; kayıtlı kartlarınız yerinde.',
+  SPEECH_NOT_FOUND: 'Bu konuşma arşivde bulunamadı.',
+  ANSWER_UNAVAILABLE: 'Özet şu anda yazılamadı. Bulunan konuşmalar aşağıda; biraz sonra tekrar deneyin.',
+  ANSWER_RATE_LIMITED: 'Kısa sürede çok soru sordunuz. Bir dakika sonra tekrar deneyin.',
 };
 
 /** `code` taşımayan backend yanıtları (ör. kayıt çakışmaları) için `detail` eşlemesi. */
@@ -57,6 +62,9 @@ const FIELD_MESSAGES: Record<string, string> = {
   username: 'Kullanıcı adı 3-30 karakter olmalı; yalnızca harf, rakam, "_" ve "." içerebilir.',
   password: 'Şifre en az 8 karakter olmalıdır.',
   text: 'Argümanınız boş olamaz ve izin verilen uzunluğu aşamaz.',
+  q: 'Arama metni 3 ile 300 karakter arasında olmalıdır.',
+  date_from: 'Tarih geçersiz.',
+  date_to: 'Bitiş tarihi başlangıçtan önce olamaz.',
 };
 
 function validationMessage(detail: unknown[]): string | null {

@@ -8,6 +8,9 @@ import { RegisterPage } from './features/auth/RegisterPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { DebatePage } from './features/debate/DebatePage';
 import { LeaderboardPage } from './features/leaderboard/LeaderboardPage';
+import { StudyCardsPage } from './features/research/StudyCardsPage';
+import { StudyCoverPage } from './features/research/StudyCoverPage';
+import { StudyResultsPage } from './features/research/StudyResultsPage';
 import { ResultsPage } from './features/results/ResultsPage';
 import { TopicSelectPage } from './features/topics/TopicSelectPage';
 
@@ -19,6 +22,11 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 
+        {/* Çalışma Salonu kapağı herkese açık; arama ve kartlar giriş ister. */}
+        <Route element={<AppLayout />}>
+          <Route path="calisma" element={<StudyCoverPage />} />
+        </Route>
+
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
             <Route index element={<DashboardPage />} />
@@ -26,6 +34,8 @@ export default function App() {
             <Route path="games/:gameId" element={<DebatePage />} />
             <Route path="games/:gameId/results" element={<ResultsPage />} />
             <Route path="leaderboard" element={<LeaderboardPage />} />
+            <Route path="calisma/ara" element={<StudyResultsPage />} />
+            <Route path="calisma/kartlar" element={<StudyCardsPage />} />
           </Route>
         </Route>
 
