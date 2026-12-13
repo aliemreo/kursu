@@ -14,6 +14,7 @@ tests/
     research/       Study room API: mock provider, the http provider against a fake service, excerpts
     mail/           Verification emails and the console and SMTP senders (no mail server)
     db/             Migrations match the models, have a single head and can be rolled back
+    config/         Where the backend reads its settings from (backend/.env)
 ```
 
 Add new backend tests to the folder that matches what they check, for example game rule

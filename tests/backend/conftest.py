@@ -1,3 +1,9 @@
+import os
+
+# The tests run as in CI, which has no settings file: a developer's backend/.env could point them
+# at real models, a database or a mail server. Set before anything imports app.config.
+os.environ["KURSU_SETTINGS_FILE"] = ""
+
 import re
 import secrets
 from collections.abc import Callable, Iterator

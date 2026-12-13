@@ -1,3 +1,5 @@
+import os
+import warnings
 from pathlib import Path
 from typing import Literal
 
@@ -9,16 +11,26 @@ DEV_JWT_SECRET = "dev-only-insecure-secret-change-me-0000"
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
 
-class Settings(BaseSettings):
-    """Application settings, read from environment variables or a local .env file.
+def settings_file() -> Path | None:
+    """The file the settings are read from: backend/.env, another file named by
+    KURSU_SETTINGS_FILE, or none when it is set to an empty value. The tests set it empty, so a
+    developer's backend/.env (real models, a database, a mail server) never reaches them."""
+    value = os.environ.get("KURSU_SETTINGS_FILE")
+    if value is None:
+        return BACKEND_DIR / ".env"
+    return Path(value) if value else None
 
-    The repository root .env is shared with docker compose; backend/.env, if present,
-    overrides it. Both are found regardless of the working directory.
+
+class Settings(BaseSettings):
+    """Application settings, read from environment variables or backend/.env.
+
+    backend/.env (git-ignored, copied from backend/.env.example) is found wherever the backend
+    is started from; docker compose passes the same file to the backend container. Environment
+    variables take precedence over it. The repository root .env is not read: it holds only
+    docker compose's own settings.
     """
 
-    model_config = SettingsConfigDict(
-        env_file=(BACKEND_DIR.parent / ".env", BACKEND_DIR / ".env"), extra="ignore"
-    )
+    model_config = SettingsConfigDict(env_file=settings_file(), extra="ignore")
 
     app_env: str = "development"
     database_url: str = "postgresql://kursu:change-me@localhost:5432/kursu"
@@ -171,4 +183,18 @@ class Settings(BaseSettings):
         return self
 
 
+def warn_about_a_root_env(backend_dir: Path = BACKEND_DIR) -> None:
+    """Settings used to be read from the repository root .env. A root .env with no backend/.env
+    is almost certainly one that was not moved yet, and the backend would quietly run on the
+    defaults instead."""
+    if (backend_dir.parent / ".env").exists() and not (backend_dir / ".env").exists():
+        warnings.warn(
+            "The backend reads only backend/.env now; move the repository root .env there "
+            "(see backend/.env.example).",
+            stacklevel=2,
+        )
+
+
+if settings_file() is not None:
+    warn_about_a_root_env()
 settings = Settings()
