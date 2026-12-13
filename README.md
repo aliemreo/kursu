@@ -32,13 +32,15 @@ docs/        Charter, project plan, design decisions, AI-assistance log
 
 Requirements: Python 3.12, Node.js 22 and a PostgreSQL database on [Neon](https://neon.tech).
 
-1. Copy the settings file: `cp .env.example .env`. Never commit `.env`.
-2. In `.env`, set:
+1. Copy the settings files: `cp backend/.env.example backend/.env` and `cp frontend/.env.example frontend/.env`. Never commit them. The backend reads only `backend/.env` and Vite only `frontend/.env`; the root `.env.example` holds docker compose's own settings.
+2. In `backend/.env`, set:
    - `DATABASE_URL`: the Neon connection string from *Dashboard > Connect*, with connection pooling turned off (no `-pooler` in the host) and `?sslmode=require` kept.
    - `JWT_SECRET`: a random value, e.g. from `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
    - Nothing for email in development: a new account must open the link in its verification email
      before it can log in, and with `MAIL_BACKEND=console` (the default) that link is written to
      the backend's log instead of being sent. Real sending needs the `SMTP_*` settings (ADR 0014).
+
+   In `frontend/.env`, `VITE_USE_MOCKS=false` uses the backend started below; `true` runs the frontend alone on mock data.
 3. Start the backend and the frontend in two terminals:
 
 ```bash

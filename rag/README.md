@@ -249,8 +249,9 @@ holds ParlaMint-TR text (CC BY 4.0) and is never committed (`serve/` is ignored)
 numpy 70 MB; the code is under 0.2 MB). The bundle is mounted
 read-only at `/bundle`. In `docker-compose.yml` it is the `kursu-research` service: no published port,
 `restart: unless-stopped`, a health check on `/health`; the backend reaches it at
-`http://kursu-research:8092` with `RESEARCH_PROVIDER=http` in `.env` (see `.env.example`), and
-`RESEARCH_BUNDLE` in `.env` points at the bundle if it is not in `rag/serve`.
+`http://kursu-research:8092` with `RESEARCH_PROVIDER=http` in `backend/.env` (see
+`backend/.env.example`), and `RESEARCH_BUNDLE` in the root `.env` points at the bundle if it is not
+in `rag/serve`.
 The service name has a hyphen on purpose: `research` alone is a public top-level domain, and while
 the container was stopped Docker's DNS resolved it on the internet (a Cloudflare address), so the
 backend tried to send searches there. `kursu-research` cannot be a top-level domain.
@@ -268,7 +269,7 @@ The backend writes a short answer from the passages the service returns (`POST /
 ADR 0013): 8 passages per side, at most six Turkish sentences, each with the numbers of its
 sources; the code checks the numbers and every direct quote against the cited passages, retries
 once, and returns what still fails marked. The model runs behind an OpenAI-compatible endpoint
-(`RESEARCH_ANSWER_*` in `.env.example`); `gemini-3.5-flash` with `RESEARCH_ANSWER_REASONING_EFFORT=low`
+(`RESEARCH_ANSWER_*` in `backend/.env.example`); `gemini-3.5-flash` with `RESEARCH_ANSWER_REASONING_EFFORT=low`
 took 4-10 s an answer (13-20 s at the default effort; `gemini-3.8-flash` and `3.7-flash` were too
 slow on the free tier on 2026-12-13, and `gemini-2.5-flash` is closed to new keys).
 

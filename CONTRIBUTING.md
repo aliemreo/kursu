@@ -11,7 +11,7 @@
 - Keep pull requests small enough to review in one sitting.
 - At least **one approval** from another member and a **green CI** are required before merging.
 - API changes update `contracts/openapi.yaml` in the same pull request, and the API/change review coordinator (Furkan) reviews them.
-- Do not commit secrets, `.env` files, datasets or model weights. Put new settings in `.env.example` with a placeholder value.
+- Do not commit secrets, `.env` files, datasets or model weights. Put new settings in `backend/.env.example` or `frontend/.env.example` with a placeholder value.
 
 ## Commits
 
