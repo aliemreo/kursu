@@ -10,7 +10,7 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app import content, models
-from app.content import CATALOG_VERSION, METRICS, ROUNDS_PER_SESSION, game_config
+from app.content import CATALOG_VERSION, GAME_METRICS, ROUNDS_PER_SESSION, game_config
 from app.db import get_db
 from app.main import app
 from app.schemas import MAX_TURN_LENGTH
@@ -50,7 +50,7 @@ def test_new_game_has_distinct_topics_baseline_metrics_and_catalog_version(
     topic_ids = [s["topic"]["id"] for s in game["sessions"]]
     assert len(topic_ids) == len(set(topic_ids)) == count
     assert set(topic_ids) <= set(content.TOPICS)
-    assert {m["id"]: m["value"] for m in game["metrics"]} == {m.id: m.initial for m in METRICS}
+    assert {m["id"]: m["value"] for m in game["metrics"]} == {m.id: m.initial for m in GAME_METRICS}
     assert game["catalog_version"] == CATALOG_VERSION
     assert game["status"] == "active"
     assert game["session_count"] == count

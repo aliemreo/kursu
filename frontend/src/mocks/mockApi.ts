@@ -23,6 +23,7 @@ import type { KursuApi } from '../services/contracts';
 import { ApiError, ERROR_MESSAGES, messageFor } from '../lib/errors';
 import { tokenStorage } from '../lib/tokenStorage';
 import { newUuid } from '../lib/uuid';
+import { DEBATE_PERFORMANCE, finalScore, isCountryMetric } from '../lib/score';
 import {
   DEMO_USER,
   MAX_DELTA,
@@ -49,6 +50,11 @@ const STREAM_PIECE_MS = import.meta.env.MODE === 'test' ? 0 : 40;
 const RESEARCH_MS = import.meta.env.MODE === 'test' ? 0 : 900;
 const STORAGE_KEY = 'kursu.mockState.v2';
 const BASE_DELTA = [4, 3, 2];
+/** Backend'deki PERFORMANCE_CHANGE'in aynısı: kayıp, galibiyetin kazandırdığından fazlasını götürür. */
+const PERFORMANCE_CHANGE: Record<Winner, Record<VictoryStrength, number>> = {
+  player: { narrow: 4, clear: 7, decisive: 10 },
+  opponent: { narrow: -5, clear: -10, decisive: -15 },
+};
 const VICTORY_FACTOR: Record<VictoryStrength, number> = {
   narrow: 0.5,
   clear: 1,
@@ -246,13 +252,13 @@ function judge(session: Session, metrics: Metric[]): Verdict {
 
   const winningTurn = session.turns.find((t) => t.speaker === (winner === 'opponent' ? 'opponent' : 'player'));
   const categories: CategoryChoice[] = [
-    { category_id: 'main_benefit', choice_id: adoptedSide === 'for' ? 'social' : 'economic' },
-    { category_id: 'main_cost', choice_id: adoptedSide === 'for' ? 'economic' : 'institutional' },
+    { category_id: 'main_benefit', choice_id: adoptedSide === 'for' ? 'public_services' : 'budget' },
+    { category_id: 'main_cost', choice_id: adoptedSide === 'for' ? 'budget' : 'public_services' },
   ];
 
   const sign = winner === 'player' ? 1 : -1;
   const factor = VICTORY_FACTOR[victoryStrength];
-  const deltas = metrics.map((metric, index) => ({
+  const deltas = metrics.filter(isCountryMetric).map((metric, index) => ({
     metric_id: metric.id,
     delta: clamp(Math.round(BASE_DELTA[index % BASE_DELTA.length] * sign * factor), -MAX_DELTA, MAX_DELTA),
     reason: 'Mock hakem: argüman uzunluğu ve tutarlılık.',
@@ -260,7 +266,9 @@ function judge(session: Session, metrics: Metric[]): Verdict {
 
   const metricChanges: MetricChange[] = metrics.map((metric) => {
     const proposed = deltas.find((d) => d.metric_id === metric.id)?.delta ?? null;
-    const after = clamp(metric.value + (proposed ?? 0), metric.min, metric.max);
+    const change =
+      metric.id === DEBATE_PERFORMANCE ? PERFORMANCE_CHANGE[winner][victoryStrength] : (proposed ?? 0);
+    const after = clamp(metric.value + change, metric.min, metric.max);
     return {
       metric_id: metric.id,
       name: metric.name,
@@ -268,7 +276,7 @@ function judge(session: Session, metrics: Metric[]): Verdict {
       proposed_delta: proposed,
       applied_delta: round1(after - metric.value),
       after,
-      capped: proposed !== null && after - metric.value !== proposed,
+      capped: after - metric.value !== change,
     };
   });
 
@@ -634,7 +642,7 @@ export const mockApi: KursuApi = {
     } else {
       game.status = 'finished';
       game.finished_at = nowIso();
-      game.final_score = round1(game.metrics.reduce((t, m) => t + m.value, 0) / game.metrics.length);
+      game.final_score = finalScore(game.metrics);
     }
     game.completed_sessions = toSummary(game).completed_sessions;
 

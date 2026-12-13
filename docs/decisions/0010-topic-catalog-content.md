@@ -1,6 +1,7 @@
 # 0010: Topic catalog content
 
-- **Status:** proposed
+- **Status:** proposed; the categories `main_benefit` and `main_cost` and the limits are
+  replaced by ADR 0015
 - **Date:** 2026-12-12
 
 ## Context

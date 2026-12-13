@@ -1,6 +1,6 @@
 # 0007: Judge service on a real model
 
-- **Status:** proposed
+- **Status:** proposed; the final score also weighs debate performance (ADR 0015)
 - **Date:** 2026-12-07
 
 ## Context

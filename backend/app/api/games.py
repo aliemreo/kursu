@@ -12,7 +12,7 @@ from app import ai, models
 from app import game as rules
 from app.ai.warmup import wake_opponent
 from app.api.deps import CurrentUser, DbSession
-from app.content import METRICS
+from app.content import GAME_METRICS
 from app.errors import ApiError
 from app.schemas import (
     ChooseSideRequest,
@@ -60,12 +60,12 @@ def owned_game(
     return game
 
 
-METRIC_NAMES = {metric.id: metric.name for metric in METRICS}
+METRIC_NAMES = {metric.id: metric.name for metric in GAME_METRICS}
 
 
 def to_metrics(values: dict[str, float]) -> list[Metric]:
     return [
-        Metric(id=m.id, name=m.name, value=values[m.id], min=m.min, max=m.max) for m in METRICS
+        Metric(id=m.id, name=m.name, value=values[m.id], min=m.min, max=m.max) for m in GAME_METRICS
     ]
 
 

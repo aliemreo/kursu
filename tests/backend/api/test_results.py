@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import models
-from app.content import METRICS
+from app.content import GAME_METRICS
 
 Headers = dict[str, str]
 
@@ -47,7 +47,7 @@ def finished_game(db_session: Session) -> Callable[[str, float], None]:
                 status=status,
                 current_session=1,
                 catalog_version="test",
-                metrics={m.id: m.initial for m in METRICS},
+                metrics={m.id: m.initial for m in GAME_METRICS},
                 final_score=score,
             )
         )

@@ -200,7 +200,7 @@ def test_game_setup_migration_prepares_existing_games(alembic_config: Config) ->
                     max_rounds=3,
                 )
 
-        command.upgrade(alembic_config, "head")
+        command.upgrade(alembic_config, "0008")
 
         with engine.connect() as connection:
             assert connection.execute(text("SELECT catalog_version FROM games")).all() == [
@@ -439,7 +439,7 @@ def test_verdict_migration_gives_v02_verdicts_their_v03_fields(alembic_config: C
                 judge_model="mock-judge",
             )
 
-        command.upgrade(alembic_config, "head")
+        command.upgrade(alembic_config, "0008")
 
         select_v03 = text(
             "SELECT session_id, result_kind, adopted_side, metric_changes, qualitative, "
@@ -564,3 +564,87 @@ def test_verdict_downgrade_fills_a_missing_stage_2_report(alembic_config: Config
         assert json.loads(row.metrics_after) == {"a": 51}
     finally:
         engine.dispose()
+
+
+def test_metric_set_migration_deletes_the_games_of_the_old_metrics(alembic_config: Config) -> None:
+    """0009: games of the three old metrics, and of the country metrics without debate
+    performance, go with their sessions, turns and verdicts; users and games of the current
+    metrics stay."""
+    command.upgrade(alembic_config, "0008")
+    engine = create_engine(alembic_config.get_main_option("sqlalchemy.url"))
+    user_id, new_game = uuid.uuid4(), uuid.uuid4()
+    old_metrics = {"social_cohesion": 50, "economic_stability": 50, "institutional_trust": 50}
+    try:
+        with engine.begin() as connection:
+            insert(
+                connection,
+                "users",
+                id=user_id,
+                email="a@example.com",
+                username="a",
+                password_hash="hash",
+            )
+            for game_id, metrics in (
+                (uuid.uuid4(), old_metrics),
+                (uuid.uuid4(), {"budget": 50}),
+                (new_game, {"budget": 50, "debate_performance": 50}),
+            ):
+                insert(
+                    connection,
+                    "games",
+                    id=game_id,
+                    owner_id=user_id,
+                    status="finished",
+                    current_session=1,
+                    catalog_version="x",
+                    metrics=json.dumps(metrics),
+                    final_score=60,
+                )
+                session_id = uuid.uuid4()
+                insert(
+                    connection,
+                    "debate_sessions",
+                    id=session_id,
+                    game_id=game_id,
+                    session_no=1,
+                    topic_id="public-transport",
+                    topic="{}",
+                    player_side="for",
+                    status="finished",
+                    max_rounds=3,
+                )
+                insert(
+                    connection,
+                    "turns",
+                    id=uuid.uuid4(),
+                    session_id=session_id,
+                    seq=0,
+                    speaker="player",
+                    text="Metin",
+                    citations="[]",
+                )
+                insert(
+                    connection,
+                    "verdicts",
+                    session_id=session_id,
+                    result_kind="full",
+                    qualitative="{}",
+                    adopted_side="for",
+                    metric_changes="[]",
+                    judge_model="mock-judge",
+                )
+
+        command.upgrade(alembic_config, "head")
+
+        with engine.connect() as connection:
+            count = {
+                table: connection.execute(text(f"SELECT COUNT(*) FROM {table}")).scalar_one()
+                for table in ("users", "games", "debate_sessions", "turns", "verdicts")
+            }
+            select_ids = text("SELECT id FROM games").columns(id=Uuid())
+            games = connection.execute(select_ids).scalars().all()
+    finally:
+        engine.dispose()
+
+    assert games == [new_game]
+    assert count == {"users": 1, "games": 1, "debate_sessions": 1, "turns": 1, "verdicts": 1}

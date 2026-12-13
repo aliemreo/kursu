@@ -63,9 +63,17 @@ export const CATEGORY_LABELS: Record<string, string> = {
 };
 
 export const CHOICE_LABELS: Record<string, string> = {
-  social: 'Toplumsal',
-  economic: 'Ekonomik',
-  institutional: 'Kurumsal',
+  // Temel kazanım ve temel maliyet: konunun etkilediği metrikler.
+  budget: 'Bütçe',
+  urban_satisfaction: 'Kentte memnuniyet',
+  rural_satisfaction: 'Kırsalda memnuniyet',
+  social_peace: 'Toplumsal huzur',
+  freedoms: 'Özgürlükler',
+  public_security: 'Kamu güvenliği',
+  income_equality: 'Gelir eşitliği',
+  economic_prosperity: 'Ekonomik refah',
+  public_services: 'Kamu hizmetleri',
+  // En çok etkilenen kesim.
   businesses: 'İşletmeler',
   children: 'Çocuklar',
   city_residents: 'Kent sakinleri',

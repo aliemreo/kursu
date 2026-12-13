@@ -12,13 +12,23 @@ from pydantic import ValidationError
 from app import ai
 from app import game as rules
 from app.config import settings
-from app.content import CATALOG, METRICS, OTHER_CHOICE
+from app.content import (
+    CATALOG,
+    DEBATE_PERFORMANCE,
+    GAME_METRICS,
+    METRIC_BY_ID,
+    METRICS,
+    OTHER_CHOICE,
+    final_score,
+)
 from app.schemas import CategoryChoice, Evidence, JudgeQualitative, JudgeQuantitative, MetricDelta
 
 CONFIG = CATALOG[0]
 TURN_ID = "11111111-1111-1111-1111-111111111111"
 OTHER_TURN_ID = "22222222-2222-2222-2222-222222222222"
-METRIC = METRICS[0]
+# A metric of the topic; the topic does not change the other metrics.
+METRIC = METRIC_BY_ID[next(iter(CONFIG.max_delta))]
+OUTSIDE = next(m for m in METRICS if m.id not in CONFIG.max_delta)
 LIMIT = CONFIG.max_delta[METRIC.id]
 
 REQUEST = ai.JudgeRequest(
@@ -51,7 +61,8 @@ def deltas(*items: tuple[str, float]) -> JudgeQuantitative:
 
 
 def every_metric(delta: float = 1, **overrides: float) -> JudgeQuantitative:
-    return deltas(*((m.id, overrides.get(m.id, delta)) for m in METRICS))
+    """A change for every metric of the topic."""
+    return deltas(*((m, overrides.get(m, delta)) for m in CONFIG.max_delta))
 
 
 def check_stage_1(report: JudgeQualitative) -> str | None:
@@ -128,9 +139,16 @@ def test_a_valid_stage_2_report_passes() -> None:
         pytest.param(every_metric(1, **{METRIC.id: -LIMIT - 1}), "limit", id="below-limit"),
         pytest.param(deltas((METRIC.id, 1)), "No change proposed", id="missing-metrics"),
         pytest.param(
-            deltas(*((m.id, 1) for m in METRICS), ("nope", 1)), "Unknown metric", id="unknown"
+            deltas(*((m, 1) for m in CONFIG.max_delta), ("nope", 1)), "Unknown metric", id="unknown"
         ),
-        pytest.param(deltas(*((m.id, 1) for m in METRICS), (METRIC.id, 1)), "twice", id="repeated"),
+        pytest.param(
+            deltas(*((m, 1) for m in CONFIG.max_delta), (OUTSIDE.id, 1)),
+            "Unknown metric",
+            id="metric-outside-the-topic",
+        ),
+        pytest.param(
+            deltas(*((m, 1) for m in CONFIG.max_delta), (METRIC.id, 1)), "twice", id="repeated"
+        ),
     ],
 )
 def test_invalid_stage_2_reports_are_rejected(report: JudgeQuantitative, problem: str) -> None:
@@ -155,13 +173,13 @@ def test_non_finite_changes_are_rejected(value: str) -> None:
 
 
 def test_changes_cover_every_metric_and_stop_at_its_bounds() -> None:
-    other = METRICS[1]
-    values = {m.id: m.initial for m in METRICS} | {METRIC.id: METRIC.max - 1}
+    other = next(m for m in METRICS if m.id != METRIC.id)
+    values = {m.id: m.initial for m in GAME_METRICS} | {METRIC.id: METRIC.max - 1}
 
     changes = rules.metric_changes(values, {METRIC.id: 5, other.id: -3}, {METRIC.id: 5})
 
     by_id = {change["metric_id"]: change for change in changes}
-    assert list(by_id) == [m.id for m in METRICS]
+    assert list(by_id) == [m.id for m in GAME_METRICS]
     assert by_id[METRIC.id] == {
         "metric_id": METRIC.id,
         "before": METRIC.max - 1,
@@ -172,16 +190,50 @@ def test_changes_cover_every_metric_and_stop_at_its_bounds() -> None:
     }
     assert (by_id[other.id]["applied_delta"], by_id[other.id]["capped"]) == (-3, False)
     assert by_id[other.id]["proposed_delta"] is None
-    unchanged = by_id[METRICS[2].id]
+    unchanged = by_id[next(m.id for m in METRICS if m.id not in (METRIC.id, other.id))]
     assert (unchanged["applied_delta"], unchanged["after"]) == (0, unchanged["before"])
 
 
 def test_fractional_changes_are_applied_exactly() -> None:
-    values = {m.id: 50.0 for m in METRICS}
+    values = {m.id: 50.0 for m in GAME_METRICS}
 
-    change = rules.metric_changes(values, {METRIC.id: 0.1}, {})[0]
+    by_id = {c["metric_id"]: c for c in rules.metric_changes(values, {METRIC.id: 0.1}, {})}
+    change = by_id[METRIC.id]
 
     assert (change["applied_delta"], change["capped"]) == (0.1, False)
+
+
+# Debate performance and the final score (ADR 0015)
+
+
+@pytest.mark.parametrize(
+    ("winner", "strength", "change"),
+    [
+        ("player", "narrow", 4),
+        ("player", "clear", 7),
+        ("player", "decisive", 10),
+        ("opponent", "narrow", -5),
+        ("opponent", "clear", -10),
+        ("opponent", "decisive", -15),
+    ],
+)
+def test_debate_performance_follows_the_verdict_and_a_loss_costs_more_than_a_win(
+    winner: str, strength: str, change: float
+) -> None:
+    report = qualitative(winner=winner, victory_strength=strength)
+
+    assert rules.performance_delta(report) == change
+
+
+def test_debate_performance_weighs_a_third_less_than_the_country_in_the_final_score() -> None:
+    country = {m.id: 60.0 for m in METRICS}
+
+    assert final_score(country | {DEBATE_PERFORMANCE.id: 60}) == 60
+    # 0.7 * 60 + 0.3 * 20
+    assert final_score(country | {DEBATE_PERFORMANCE.id: 20}) == 48
+    # Only the mean of the country metrics counts, whichever metric moved.
+    uneven = country | {METRICS[0].id: 15, METRICS[1].id: 105, DEBATE_PERFORMANCE.id: 60}
+    assert final_score(uneven) == 60
 
 
 # The two-stage judge run (FR-11, UC-05)
@@ -230,7 +282,7 @@ def test_a_valid_report_gives_a_full_result(use_judge) -> None:
     judgement = rules.run_judge(REQUEST, CONFIG)
 
     assert judgement.result_kind == "full"
-    assert judgement.deltas == {m.id: 3 for m in METRICS}
+    assert judgement.deltas == dict.fromkeys(CONFIG.max_delta, 3)
     assert (judgement.rejection_reason, judgement.needs_review) == (None, False)
     assert judgement.judge_model == "scripted-judge"
 
@@ -306,7 +358,7 @@ def test_an_unavailable_stage_2_gives_a_narrative_only_result(use_judge) -> None
 def test_an_uncovered_outcome_skips_stage_2_and_follows_the_topic_rule(
     use_judge, rule: str, kind: str, applied: dict
 ) -> None:
-    neutral = {m.id: 0 for m in METRICS} | {METRIC.id: 2}
+    neutral = {METRIC.id: 2}
     config = replace(CONFIG, unknown_claim_rule=rule, neutral_deltas=neutral)
     report = qualitative(
         categories=[

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ERROR_MESSAGES, messageFor } from './errors';
+import { DEBATE_PERFORMANCE, finalScore } from './score';
 import { newUuid } from './uuid';
 import { isValidUsername, validateRegister } from './validation';
 
@@ -39,5 +40,15 @@ describe('messageFor', () => {
 describe('newUuid', () => {
   it('returns a v4 uuid', () => {
     expect(newUuid()).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  });
+});
+
+describe('finalScore', () => {
+  const metric = (id: string, value: number) => ({ id, name: id, value, min: 0, max: 100 });
+
+  it('weighs debate performance 30% and the mean of the country metrics 70%', () => {
+    const country = [metric('budget', 70), metric('freedoms', 50)];
+    expect(finalScore([...country, metric(DEBATE_PERFORMANCE, 60)])).toBe(60);
+    expect(finalScore([...country, metric(DEBATE_PERFORMANCE, 20)])).toBe(48);
   });
 });
