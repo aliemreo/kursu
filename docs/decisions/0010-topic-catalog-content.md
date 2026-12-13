@@ -35,10 +35,15 @@ frontend shows category and choice ids through its own Turkish label table.
   `most_affected` category: the group the adopted policy affects most, from a shared vocabulary
   (students, employers, public budget …). `general_public` is always one of its choices, so the
   judge rarely needs `other`, which would cost the session its metric changes.
-- **Limits.** Every topic's `max_delta` adds up to the same total, `TOPIC_STAKE` (30). The best
-  possible score therefore does not depend on which topics a game drew; a topic only spreads the
-  total over the metrics by relevance (for example school meals: social cohesion 14, economic
-  stability 10, institutional trust 6).
+- **Limits.** Every topic's `max_delta` adds up to the same total, `TOPIC_STAKE` (30), so every
+  topic puts the same total at stake in a session; a topic only spreads it over the metrics by
+  relevance (for example school meals: social cohesion 14, economic stability 10, institutional
+  trust 6). Every metric starts at 50 and stays within 0–100, so it can move by at most 50 in a
+  game. In games of up to three sessions no limit can reach a bound, and the best possible score
+  is the same for every draw. In games of four or five sessions the bounds can cut part of the
+  stake: with every change at its limit, the best score is 89.3–90 for four sessions and
+  93.3–100 for five, depending on the draw. Limits of at most 10 per metric would remove this
+  but flatten every topic to about 10/10/10; the relevance weighting is kept instead.
 - **Uncovered outcomes.** Every topic uses `unknown_claim_rule: narrative_only` with zero
   `neutral_deltas`: when the judge chooses `other`, the session gets its narrative and no metric
   changes, and the verdict is marked for review (ADR 0005). The `neutral` rule is not used: its

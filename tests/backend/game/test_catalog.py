@@ -33,6 +33,16 @@ def test_every_topic_puts_the_same_total_at_stake() -> None:
     assert {sum(config.max_delta.values()) for config in CATALOG} == {TOPIC_STAKE}
 
 
+def test_no_metric_can_reach_its_bounds_in_three_sessions() -> None:
+    """Up to three sessions the best possible score is the same for every draw (ADR 0010).
+    Longer games can reach a bound, and the 0-100 range then cuts part of the stake."""
+    for metric in METRICS:
+        largest = sorted((config.max_delta[metric.id] for config in CATALOG), reverse=True)
+        reach = sum(largest[:3])
+        assert metric.min <= metric.initial - reach, metric.id
+        assert metric.initial + reach <= metric.max, metric.id
+
+
 def test_every_topic_offers_the_global_categories_and_its_own() -> None:
     for config in CATALOG:
         own = [c for c in config.categories if c not in GLOBAL_CATEGORIES]

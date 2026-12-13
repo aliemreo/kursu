@@ -15,8 +15,9 @@ from app.schemas import MAX_TURN_LENGTH, GameConfig, Positions, Topic
 # Stored with every game, so it is known which catalog its topics came from (FR-17).
 CATALOG_VERSION = "1.0"
 MIN_TOPICS = 5
-# The sum of a topic's max_delta. Every topic puts the same total at stake, so the best possible
-# score does not depend on which topics a game drew; a topic only spreads it by relevance.
+# The sum of a topic's max_delta. Every topic puts the same total at stake in a session; a topic
+# only spreads it over the metrics by relevance. In games of four or five sessions the 0-100
+# bounds can cut part of it, so the best possible score there depends a little on the draw.
 TOPIC_STAKE = 30
 
 MIN_SESSIONS = 1
