@@ -11,7 +11,10 @@ import {
   type RegisterField,
   type RegisterValues,
 } from '../../lib/validation';
+import { mockVerificationLink } from '../../mocks/mockApi';
+import { isMockMode } from '../../services';
 import { useAuth } from './AuthContext';
+import { ResendVerification } from './ResendVerification';
 
 const EMPTY_VALUES: RegisterValues = {
   username: '',
@@ -26,9 +29,38 @@ export function RegisterPage() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors<RegisterField>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // Kayıt başarılıysa doğrulama e-postasının gittiği adres.
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   if (user) {
     return <Navigate to="/" replace />;
+  }
+
+  if (sentTo) {
+    const mockLink = isMockMode ? mockVerificationLink(sentTo) : undefined;
+    return (
+      <AuthLayout
+        title="E-postanızı kontrol edin"
+        subtitle="Hesabınızı etkinleştirmek için bir adım kaldı."
+        footer={
+          <>
+            Bağlantıyı açtınız mı? <Link to="/login">Giriş yapın</Link>
+          </>
+        }
+      >
+        <Alert tone="success">
+          <strong>{sentTo}</strong> adresine bir doğrulama bağlantısı gönderdik. Bağlantıyı
+          açtıktan sonra giriş yapabilirsiniz. E-posta birkaç dakika içinde gelmezse spam
+          klasörüne bakın.
+        </Alert>
+        {mockLink && (
+          <Alert tone="info">
+            Mock modda e-posta gönderilmez: <Link to={mockLink}>doğrulama bağlantısını açın</Link>.
+          </Alert>
+        )}
+        <ResendVerification email={sentTo} />
+      </AuthLayout>
+    );
   }
 
   function updateField(field: keyof RegisterValues) {
@@ -52,8 +84,10 @@ export function RegisterPage() {
         email: values.email.trim(),
         password: values.password,
       });
+      setSentTo(values.email.trim());
     } catch (error) {
       setFormError(toUserMessage(error));
+    } finally {
       setSubmitting(false);
     }
   }

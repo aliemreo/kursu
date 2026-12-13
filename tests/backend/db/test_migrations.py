@@ -116,6 +116,38 @@ def test_token_version_migration_starts_existing_users_at_zero(alembic_config: C
         engine.dispose()
 
 
+def test_email_verification_migration_keeps_existing_users_able_to_log_in(
+    alembic_config: Config,
+) -> None:
+    """0008: accounts created before email verification count as verified since then."""
+    command.upgrade(alembic_config, "0007")
+    engine = create_engine(alembic_config.get_main_option("sqlalchemy.url"))
+    insert = text(
+        "INSERT INTO users (id, email, username, password_hash, created_at) "
+        "VALUES (:id, 'a@example.com', 'a', 'hash', '2026-10-01 10:00:00')"
+    ).bindparams(bindparam("id", type_=Uuid()))
+    try:
+        with engine.begin() as connection:
+            connection.execute(insert, {"id": uuid.uuid4()})
+
+        command.upgrade(alembic_config, "head")
+
+        with engine.connect() as connection:
+            row = connection.execute(
+                text("SELECT email_verified_at, verification_sent_at FROM users")
+            ).one()
+            assert str(row[0]).startswith("2026-10-01 10:00:00")
+            assert row[1] is None
+
+        command.downgrade(alembic_config, "0007")
+
+        assert "email_verified_at" not in {
+            column["name"] for column in inspect(engine).get_columns("users")
+        }
+    finally:
+        engine.dispose()
+
+
 UUID_COLUMNS = {"id", "owner_id", "game_id", "session_id", "client_turn_id"}
 
 

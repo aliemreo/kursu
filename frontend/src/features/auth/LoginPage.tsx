@@ -4,10 +4,11 @@ import { AuthLayout } from '../../components/layout/AuthLayout';
 import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
-import { toUserMessage } from '../../lib/errors';
+import { isApiError, toUserMessage } from '../../lib/errors';
 import { validateLogin, type FieldErrors, type LoginField } from '../../lib/validation';
 import { isMockMode } from '../../services';
 import { useAuth } from './AuthContext';
+import { ResendVerification } from './ResendVerification';
 
 export function LoginPage() {
   const { user, login } = useAuth();
@@ -19,6 +20,8 @@ export function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors<LoginField>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // Şifre doğru ama e-posta doğrulanmamış: tekrar gönderme düğmesi gösterilir.
+  const [unverified, setUnverified] = useState(false);
 
   if (user) {
     return <Navigate to={from} replace />;
@@ -29,6 +32,7 @@ export function LoginPage() {
     const errors = validateLogin(email, password);
     setFieldErrors(errors);
     setFormError(null);
+    setUnverified(false);
     if (Object.keys(errors).length > 0) return;
 
     setSubmitting(true);
@@ -36,6 +40,7 @@ export function LoginPage() {
       await login({ email: email.trim(), password });
     } catch (error) {
       setFormError(toUserMessage(error));
+      setUnverified(isApiError(error, 'EMAIL_NOT_VERIFIED'));
       setSubmitting(false);
     }
   }
@@ -56,7 +61,8 @@ export function LoginPage() {
         </Alert>
       )}
 
-      {formError && <Alert tone="error">{formError}</Alert>}
+      {formError && <Alert tone={unverified ? 'warning' : 'error'}>{formError}</Alert>}
+      {unverified && <ResendVerification email={email} />}
 
       <form className="stack" onSubmit={handleSubmit} noValidate>
         <Input

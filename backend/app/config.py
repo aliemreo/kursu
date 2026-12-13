@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Literal
 
-from pydantic import model_validator
+from pydantic import PositiveInt, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEV_JWT_SECRET = "dev-only-insecure-secret-change-me-0000"
@@ -47,6 +47,21 @@ class Settings(BaseSettings):
     judge_output: Literal["json_schema", "json_object"] = "json_schema"
     jwt_secret: str = DEV_JWT_SECRET
     jwt_expire_minutes: int = 1440
+    # Email (the verification link after registration). "console" writes every email to the
+    # log and sends nothing, for development; "smtp" sends it through the server below, for
+    # example Gmail with an app password or Brevo. smtp_security is "starttls" (usually port
+    # 587), "ssl" (port 465) or "none".
+    mail_backend: Literal["console", "smtp"] = "console"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_security: Literal["starttls", "ssl", "none"] = "starttls"
+    smtp_username: str = ""
+    smtp_password: str = ""
+    # The sender, e.g. "Kürsü <kursu.oyun@gmail.com>"; most servers accept only their own address.
+    mail_from: str = ""
+    # Where the web client runs; the verification link opens it at /verify-email.
+    frontend_base_url: str = "http://localhost:5173"
+    email_verification_expire_hours: PositiveInt = 24
     # AI calls: an adapter gives up on one try after ai_timeout_seconds, and a failed opponent
     # reply is tried opponent_retries more times. Together they stay below the frontend's
     # 120 s request timeout (45 s x 2 tries = 90 s).
@@ -131,6 +146,20 @@ class Settings(BaseSettings):
                 "The openai-compatible answer model needs RESEARCH_ANSWER_BASE_URL (or "
                 "LLM_BASE_URL) and RESEARCH_ANSWER_MODEL"
             )
+        return self
+
+    @model_validator(mode="after")
+    def require_a_safe_mail_setup(self) -> "Settings":
+        if self.mail_backend == "smtp" and not (self.smtp_host and self.mail_from):
+            raise ValueError("MAIL_BACKEND=smtp needs SMTP_HOST and MAIL_FROM")
+        if self.mail_backend == "smtp" and self.smtp_security == "none" and self.smtp_username:
+            raise ValueError(
+                "SMTP_SECURITY=none would send SMTP_PASSWORD unencrypted; use starttls or ssl"
+            )
+        # With the console backend nobody outside development could verify an account, and the
+        # verification links would end up in the server's log.
+        if self.app_env != "development" and self.mail_backend == "console":
+            raise ValueError("Outside development MAIL_BACKEND must be smtp")
         return self
 
     @model_validator(mode="after")

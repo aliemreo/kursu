@@ -8,12 +8,15 @@ from pwdlib import PasswordHash
 from app.config import settings
 
 ALGORITHM = "HS256"
+# The audience of email verification tokens. Access tokens have none, so PyJWT rejects a
+# verification token where an access token is expected, and the other way round.
+VERIFY_EMAIL_AUDIENCE = "verify-email"
 
 _password_hash = PasswordHash.recommended()
 
 
 class InvalidTokenError(Exception):
-    """The access token is missing a claim, malformed, tampered with or expired."""
+    """The token is missing a claim, malformed, tampered with, expired or of the wrong kind."""
 
 
 def hash_password(password: str) -> str:
@@ -54,5 +57,28 @@ def decode_access_token(token: str) -> TokenClaims:
         if not isinstance(version, int) or isinstance(version, bool):
             raise InvalidTokenError
         return TokenClaims(user_id=uuid.UUID(claims["sub"]), token_version=version)
+    except (jwt.PyJWTError, ValueError) as exc:
+        raise InvalidTokenError from exc
+
+
+def create_verification_token(user_id: uuid.UUID, expires_delta: timedelta | None = None) -> str:
+    """The token in the link of the verification email."""
+    now = datetime.now(UTC)
+    expires = now + (expires_delta or timedelta(hours=settings.email_verification_expire_hours))
+    claims = {"sub": str(user_id), "aud": VERIFY_EMAIL_AUDIENCE, "iat": now, "exp": expires}
+    return jwt.encode(claims, settings.jwt_secret, algorithm=ALGORITHM)
+
+
+def decode_verification_token(token: str) -> uuid.UUID:
+    """The user id of a valid verification token, or raise InvalidTokenError."""
+    try:
+        claims = jwt.decode(
+            token,
+            settings.jwt_secret,
+            algorithms=[ALGORITHM],
+            audience=VERIFY_EMAIL_AUDIENCE,
+            options={"require": ["sub", "aud", "exp"]},
+        )
+        return uuid.UUID(claims["sub"])
     except (jwt.PyJWTError, ValueError) as exc:
         raise InvalidTokenError from exc

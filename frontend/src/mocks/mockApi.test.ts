@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { ApiError } from '../lib/errors';
 import { tokenStorage } from '../lib/tokenStorage';
 import { newUuid } from '../lib/uuid';
-import { mockApi } from './mockApi';
+import { mockApi, mockVerificationLink } from './mockApi';
 import { DEMO_USER } from './mockData';
 
 async function loginDemo() {
@@ -117,5 +117,41 @@ describe('mockApi (contract v0.3 game flow)', () => {
       tokenStorage.set(token);
       await expect(mockApi.me()).rejects.toBeInstanceOf(ApiError);
     }
+  });
+});
+
+describe('mockApi email verification (contract 0.7.0)', () => {
+  beforeEach(() => tokenStorage.clear());
+
+  it('lets a new account log in only after its verification link', async () => {
+    const id = newUuid().slice(0, 8);
+    const account = { email: `yeni-${id}@kursu.test`, password: newUuid() };
+    const user = await mockApi.register({ ...account, username: `yeni_${id}` });
+    expect(user).not.toHaveProperty('access_token');
+    await expect(mockApi.login(account)).rejects.toMatchObject({
+      status: 403,
+      code: 'EMAIL_NOT_VERIFIED',
+    });
+
+    const link = mockVerificationLink(account.email);
+    const token = new URLSearchParams(link?.split('?')[1]).get('token') ?? '';
+    await mockApi.verifyEmail(token);
+    await mockApi.verifyEmail(token); // verifying again succeeds, as in the backend
+
+    const result = await mockApi.login(account);
+    expect(result.user.email).toBe(account.email);
+  });
+
+  it('rejects an unknown verification token', async () => {
+    await expect(mockApi.verifyEmail('mock-verify-yok')).rejects.toMatchObject({
+      status: 400,
+      code: 'INVALID_VERIFICATION_TOKEN',
+    });
+  });
+
+  it('answers a resend request the same way for unknown and verified accounts', async () => {
+    await expect(mockApi.resendVerification('kimse@kursu.test')).resolves.toBeUndefined();
+    await expect(mockApi.resendVerification(DEMO_USER.email)).resolves.toBeUndefined();
+    expect(mockVerificationLink(DEMO_USER.email)).toBeUndefined();
   });
 });

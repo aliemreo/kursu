@@ -1,15 +1,18 @@
 import secrets
 import uuid
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 import jwt
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.mail import Email
 from app.models import User
-from app.security import ALGORITHM, create_access_token
+from app.security import ALGORITHM, create_access_token, create_verification_token
 
 EMAIL = "oyuncu@example.com"
 USERNAME = "oyuncu"
@@ -30,6 +33,14 @@ def login(client: TestClient, email: str = EMAIL, password: str = PASSWORD):
     return client.post("/api/v1/auth/login", json={"email": email, "password": password})
 
 
+def verify_with(client: TestClient, token: str):
+    return client.post("/api/v1/auth/verify-email", json={"token": token})
+
+
+def resend(client: TestClient, email: str = EMAIL):
+    return client.post("/api/v1/auth/resend-verification", json={"email": email})
+
+
 def me(client: TestClient, token: str | None):
     headers = {"Authorization": f"Bearer {token}"} if token else {}
     return client.get("/api/v1/auth/me", headers=headers)
@@ -40,26 +51,45 @@ def logout(client: TestClient, token: str | None):
     return client.post("/api/v1/auth/logout", headers=headers)
 
 
-def test_register_returns_user_without_password(client: TestClient) -> None:
+def tamper(token: str) -> str:
+    return token[:-2] + ("aa" if not token.endswith("aa") else "bb")
+
+
+@pytest.fixture
+def signup(client: TestClient, verify: Callable[[str], None]) -> Callable[..., str]:
+    """Registers an account, verifies its email and logs it in; returns the access token."""
+
+    def signup(email: str = EMAIL, username: str = USERNAME) -> str:
+        assert register(client, email=email, username=username).status_code == 201
+        verify(email)
+        return login(client, email=email).json()["access_token"]
+
+    return signup
+
+
+def test_register_returns_the_user_without_password_or_token(client: TestClient) -> None:
     response = register(client)
 
     assert response.status_code == 201
     body = response.json()
-    assert body["token_type"] == "bearer"
-    assert body["user"]["email"] == EMAIL
-    assert body["user"]["username"] == USERNAME
-    assert set(body["user"]) == {"id", "email", "username", "created_at"}
+    assert body["email"] == EMAIL
+    assert body["username"] == USERNAME
+    assert set(body) == {"id", "email", "username", "created_at"}
 
 
-def test_register_logs_the_user_in(client: TestClient) -> None:
-    token = register(client).json()["access_token"]
+def test_register_sends_a_verification_link(client: TestClient, outbox: list[Email]) -> None:
+    register(client)
 
-    assert me(client, token).json()["username"] == USERNAME
+    assert [email.to for email in outbox] == [EMAIL]
+    assert USERNAME in outbox[0].text
+    assert f"{settings.frontend_base_url.rstrip('/')}/verify-email?token=" in outbox[0].text
+    assert "/verify-email?token=" in outbox[0].html
 
 
-def test_register_stores_username_in_lowercase(client: TestClient) -> None:
-    register(client, username="Oyuncu_1.TR")
-    token = login(client).json()["access_token"]
+def test_register_stores_username_in_lowercase(
+    client: TestClient, signup: Callable[..., str]
+) -> None:
+    token = signup(username="Oyuncu_1.TR")
 
     assert me(client, token).json()["username"] == "oyuncu_1.tr"
 
@@ -82,6 +112,31 @@ def test_register_rejects_duplicate_username_case_insensitively(client: TestClie
     assert response.json()["detail"] == "Username already taken"
 
 
+def test_a_rejected_registration_sends_no_email(client: TestClient, outbox: list[Email]) -> None:
+    register(client)
+
+    assert register(client, username="baska").status_code == 409
+    assert register(client, password=PASSWORD[:7]).status_code == 422
+    assert len(outbox) == 1
+
+
+def test_a_registration_that_loses_a_race_sends_no_email(
+    client: TestClient,
+    db_session: Session,
+    outbox: list[Email],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A concurrent registration can pass the checks and fail only at the commit."""
+    register(client)
+    # Both checks see no account, as when two requests run at the same time.
+    monkeypatch.setattr(db_session, "scalar", lambda *args, **kwargs: None)
+
+    response = register(client, username="baska")
+
+    assert response.status_code == 409
+    assert len(outbox) == 1
+
+
 def test_register_validates_input(client: TestClient) -> None:
     assert register(client, password=PASSWORD[:7]).status_code == 422
     assert register(client, email="not-an-email").status_code == 422
@@ -94,20 +149,18 @@ def test_register_rejects_invalid_username(client: TestClient, username: str) ->
     assert register(client, username=username).status_code == 422
 
 
-def test_login_token_gives_access_to_me(client: TestClient) -> None:
+def test_an_unverified_account_cannot_log_in(client: TestClient) -> None:
     register(client)
 
-    response = login(client, email=EMAIL.upper())
+    response = login(client)
 
-    assert response.status_code == 200
-    assert response.json()["token_type"] == "bearer"
-    assert response.json()["user"]["username"] == USERNAME
-    me_response = me(client, response.json()["access_token"])
-    assert me_response.status_code == 200
-    assert me_response.json()["email"] == EMAIL
+    assert response.status_code == 403
+    assert response.json()["code"] == "EMAIL_NOT_VERIFIED"
 
 
-def test_login_gives_same_error_for_wrong_password_and_unknown_email(client: TestClient) -> None:
+def test_a_wrong_password_does_not_tell_whether_the_account_is_verified(
+    client: TestClient,
+) -> None:
     register(client)
 
     wrong_password = login(client, password=OTHER_PASSWORD)
@@ -117,6 +170,103 @@ def test_login_gives_same_error_for_wrong_password_and_unknown_email(client: Tes
     assert wrong_password.json() == unknown_email.json()
 
 
+def test_the_verification_link_lets_the_account_log_in(
+    client: TestClient, verify: Callable[[str], None]
+) -> None:
+    register(client)
+
+    verify(EMAIL)
+
+    response = login(client, email=EMAIL.upper())
+    assert response.status_code == 200
+    assert response.json()["token_type"] == "bearer"
+    assert response.json()["user"]["username"] == USERNAME
+    me_response = me(client, response.json()["access_token"])
+    assert me_response.status_code == 200
+    assert me_response.json()["email"] == EMAIL
+
+
+def test_verifying_again_succeeds(
+    client: TestClient, verification_token: Callable[[str], str]
+) -> None:
+    register(client)
+    token = verification_token(EMAIL)
+
+    assert verify_with(client, token).status_code == 204
+    assert verify_with(client, token).status_code == 204
+    assert login(client).status_code == 200
+
+
+@pytest.mark.parametrize(
+    "kind", ["malformed", "tampered", "expired", "access token", "deleted account"]
+)
+def test_invalid_verification_tokens_are_rejected(
+    client: TestClient,
+    db_session: Session,
+    verification_token: Callable[[str], str],
+    kind: str,
+) -> None:
+    user_id = uuid.UUID(register(client).json()["id"])
+    token = {
+        "malformed": "not.a.jwt",
+        "tampered": tamper(verification_token(EMAIL)),
+        "expired": create_verification_token(user_id, expires_delta=timedelta(minutes=-1)),
+        "access token": create_access_token(user_id, 0),
+        "deleted account": verification_token(EMAIL),
+    }[kind]
+    if kind == "deleted account":
+        db_session.query(User).delete()
+        db_session.commit()
+
+    response = verify_with(client, token)
+
+    assert response.status_code == 400
+    assert response.json()["code"] == "INVALID_VERIFICATION_TOKEN"
+    if kind != "deleted account":
+        assert login(client).status_code == 403
+
+
+def test_a_verification_token_is_not_an_access_token(
+    client: TestClient, verification_token: Callable[[str], str]
+) -> None:
+    register(client)
+
+    assert me(client, verification_token(EMAIL)).status_code == 401
+
+
+def test_resend_sends_a_new_link_at_most_once_a_minute(
+    client: TestClient,
+    db_session: Session,
+    outbox: list[Email],
+    verify: Callable[[str], None],
+) -> None:
+    register(client)
+
+    assert resend(client).status_code == 202
+    assert len(outbox) == 1
+
+    user = db_session.scalar(select(User))
+    user.verification_sent_at = datetime.now(UTC) - timedelta(minutes=2)
+    db_session.commit()
+
+    assert resend(client, EMAIL.upper()).status_code == 202
+    assert len(outbox) == 2
+    verify(EMAIL)
+    assert login(client).status_code == 200
+
+
+def test_resend_answers_the_same_for_unknown_and_verified_accounts(
+    client: TestClient, outbox: list[Email], signup: Callable[..., str]
+) -> None:
+    signup()
+    sent = len(outbox)
+
+    assert resend(client).status_code == 202
+    assert resend(client, "kimse@example.com").status_code == 202
+    assert len(outbox) == sent
+    assert resend(client, "not-an-email").status_code == 422
+
+
 def test_me_requires_a_token(client: TestClient) -> None:
     response = me(client, None)
 
@@ -124,17 +274,15 @@ def test_me_requires_a_token(client: TestClient) -> None:
     assert response.headers["WWW-Authenticate"] == "Bearer"
 
 
-def test_me_rejects_tampered_token(client: TestClient) -> None:
-    register(client)
-    token = login(client).json()["access_token"]
-    tampered = token[:-2] + ("aa" if not token.endswith("aa") else "bb")
+def test_me_rejects_tampered_token(client: TestClient, signup: Callable[..., str]) -> None:
+    token = signup()
 
-    assert me(client, tampered).status_code == 401
+    assert me(client, tamper(token)).status_code == 401
     assert me(client, "not.a.jwt").status_code == 401
 
 
 def test_me_rejects_expired_token(client: TestClient) -> None:
-    user_id = uuid.UUID(register(client).json()["user"]["id"])
+    user_id = uuid.UUID(register(client).json()["id"])
     expired = create_access_token(user_id, 0, expires_delta=timedelta(minutes=-1))
 
     assert me(client, expired).status_code == 401
@@ -142,23 +290,25 @@ def test_me_rejects_expired_token(client: TestClient) -> None:
 
 def test_me_rejects_token_without_version(client: TestClient) -> None:
     """Tokens issued before logout existed carry no version and must not stay valid."""
-    user_id = register(client).json()["user"]["id"]
+    user_id = register(client).json()["id"]
     claims = {"sub": user_id, "iat": datetime.now(UTC), "exp": datetime.now(UTC) + timedelta(1)}
     unversioned = jwt.encode(claims, settings.jwt_secret, algorithm=ALGORITHM)
 
     assert me(client, unversioned).status_code == 401
 
 
-def test_logout_invalidates_the_token(client: TestClient) -> None:
-    token = register(client).json()["access_token"]
+def test_logout_invalidates_the_token(client: TestClient, signup: Callable[..., str]) -> None:
+    token = signup()
 
     assert logout(client, token).status_code == 204
     assert me(client, token).status_code == 401
     assert logout(client, token).status_code == 401
 
 
-def test_logout_invalidates_tokens_on_all_devices(client: TestClient) -> None:
-    laptop = register(client).json()["access_token"]
+def test_logout_invalidates_tokens_on_all_devices(
+    client: TestClient, signup: Callable[..., str]
+) -> None:
+    laptop = signup()
     user_id = uuid.UUID(me(client, laptop).json()["id"])
     # A different expiry guarantees a distinct token even within the same second.
     phone = create_access_token(user_id, 0, expires_delta=timedelta(hours=2))
@@ -170,8 +320,10 @@ def test_logout_invalidates_tokens_on_all_devices(client: TestClient) -> None:
     assert me(client, phone).status_code == 401
 
 
-def test_login_after_logout_gives_a_working_token(client: TestClient) -> None:
-    logout(client, register(client).json()["access_token"])
+def test_login_after_logout_gives_a_working_token(
+    client: TestClient, signup: Callable[..., str]
+) -> None:
+    logout(client, signup())
 
     token = login(client).json()["access_token"]
 
@@ -182,9 +334,10 @@ def test_logout_requires_a_token(client: TestClient) -> None:
     assert logout(client, None).status_code == 401
 
 
-def test_me_rejects_token_of_deleted_user(client: TestClient, db_session: Session) -> None:
-    register(client)
-    token = login(client).json()["access_token"]
+def test_me_rejects_token_of_deleted_user(
+    client: TestClient, db_session: Session, signup: Callable[..., str]
+) -> None:
+    token = signup()
     db_session.query(User).delete()
     db_session.commit()
 

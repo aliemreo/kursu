@@ -1,11 +1,16 @@
 openapi: 3.1.0
 info:
   title: Kürsü API
-  version: 0.6.0
+  version: 0.7.0
   description: >
     Contract for WBS-1.2, aligned with the Requirements Specification v1.0. Any change is
     made here first, in the same pull request as the code. Game metrics are a configurable
     list, so their number and names are not fixed here.
+
+
+    **Accounts.** Registering sends an email with a verification link; the account can log in
+    only after the link is opened. Since 0.7.0 (breaking) registration returns the user and no
+    access token.
 
 
     **Game flow.** A game has one or more sessions, each debating one catalog topic. When a
@@ -46,7 +51,11 @@ paths:
               schema: { $ref: "#/components/schemas/Health" }
   /auth/register:
     post:
-      summary: Create an account and log it in
+      summary: Create an account and send a verification email
+      description: >
+        The account cannot log in until the link in the email is opened (`/auth/verify-email`).
+        The email is sent after the response; if it does not arrive, the client asks for
+        another one with `/auth/resend-verification`.
       requestBody:
         required: true
         content:
@@ -54,12 +63,46 @@ paths:
             schema: { $ref: "#/components/schemas/Registration" }
       responses:
         "201":
-          description: Account created and logged in
+          description: Account created, verification email on its way
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/AuthResult" }
+              schema: { $ref: "#/components/schemas/User" }
         "409": { description: "Email already registered, or username already taken" }
         "422": { description: "Invalid email, username or password shorter than 8 characters" }
+  /auth/verify-email:
+    post:
+      summary: Verify an email address with the token from the verification link
+      description: >
+        The link in the email opens the client at `/verify-email?token=...`, and the client sends
+        the token here. Verifying an account that is already verified succeeds again.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmailVerification" }
+      responses:
+        "204": { description: Email verified; the account can log in }
+        "400":
+          description: "`INVALID_VERIFICATION_TOKEN`: malformed, tampered with, expired or not a verification token"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+  /auth/resend-verification:
+    post:
+      summary: Send the verification email again
+      description: >
+        Sends a new link if the email belongs to an account that is not verified yet and no
+        email was sent to it in the last minute. The answer is the same in every case, so it
+        does not tell whether an account exists.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VerificationResend" }
+      responses:
+        "202": { description: Accepted }
+        "422": { $ref: "#/components/responses/ValidationError" }
   /auth/login:
     post:
       summary: Log in and receive an access token
@@ -75,6 +118,13 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/AuthResult" }
         "401": { description: Wrong email or password }
+        "403":
+          description: >
+            `EMAIL_NOT_VERIFIED`: the password is right but the email is not verified yet. Only
+            sent after a correct password, so it tells nothing to someone without it.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
   /auth/logout:
     post:
       summary: Log out on all devices
@@ -592,6 +642,8 @@ components:
             - SPEECH_NOT_FOUND
             - ANSWER_UNAVAILABLE
             - ANSWER_RATE_LIMITED
+            - EMAIL_NOT_VERIFIED
+            - INVALID_VERIFICATION_TOKEN
     Health:
       type: object
       required: [status, version]
@@ -625,9 +677,19 @@ components:
         email: { type: string, format: email }
         password: { type: string, minLength: 8 }
         username: { $ref: "#/components/schemas/Username" }
+    EmailVerification:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string, description: The token from the verification link }
+    VerificationResend:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email }
     AuthResult:
       type: object
-      description: Returned by register and login
+      description: Returned by login
       required: [access_token, token_type, user]
       properties:
         access_token: { type: string }

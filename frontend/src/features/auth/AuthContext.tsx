@@ -15,6 +15,7 @@ interface AuthContextValue {
   user: User | null;
   isLoading: boolean;
   login: (payload: Credentials) => Promise<void>;
+  /** Hesabı açar ve doğrulama e-postası gönderir; oturum açmaz. */
   register: (payload: Registration) => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -67,9 +68,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(result.user);
       },
       async register(payload) {
-        const result = await api.register(payload);
-        tokenStorage.set(result.access_token);
-        setUser(result.user);
+        // Kayıt oturum açmaz: hesap, e-postadaki bağlantı açılınca giriş yapabilir.
+        await api.register(payload);
       },
       async logout() {
         try {
