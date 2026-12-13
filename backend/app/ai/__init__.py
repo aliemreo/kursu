@@ -42,10 +42,9 @@ def get_judge() -> Judge:
         return MockJudge()
     if provider == "openai-compatible":
         # Imported here, so the mocks start without loading LangChain.
-        from app.ai.llm import chat_model
         from app.ai.llm_judge import LLMJudge
 
-        return LLMJudge(chat_model(settings.judge_model), settings.judge_model)
+        return LLMJudge.from_settings()
     raise ValueError(f"Unknown provider for the judge: {provider!r}")
 
 
