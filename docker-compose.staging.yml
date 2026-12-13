@@ -1,0 +1,20 @@
+# Staging overrides (WBS-6.2, NFR-08): the same services and images as docker-compose.yml, with
+# only what differs on the staging server. Used by deploy/deploy.sh:
+#   docker compose -f docker-compose.yml -f docker-compose.staging.yml up -d
+# Needs Docker Compose 2.24.4 or newer for !reset and !override.
+services:
+  backend:
+    # Not reachable from outside: the app reaches it through the frontend's Nginx (/api), and the
+    # team reaches its API docs (/docs) through an SSH tunnel to the server's own 127.0.0.1:8000.
+    ports: !override
+      - "127.0.0.1:8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      args:
+        # The real backend, not the mock API.
+        VITE_USE_MOCKS: "false"
+    # Served on port 80 of the server: http://<server>/ and http://<server>/api/...
+    ports: !override
+      - "80:80"
