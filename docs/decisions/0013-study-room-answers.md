@@ -1,17 +1,17 @@
-# 0012: Written answers in the study room
+# 0013: Written answers in the study room
 
 - **Status:** proposed
 - **Date:** 2026-12-13
 
 ## Context
 
-The study room (ADR 0011) returns passages: a player who asks "Kim asgari ücretin artırılmasını
+The study room (ADR 0012) returns passages: a player who asks "Kim asgari ücretin artırılmasını
 destekledi?" gets ten speeches and has to read them to find the answer. The product owner wants
 natural-language questions answered with a short summary next to the passages. This is step 5
 of `rag/README.md` (answer generation with checked citations), planned there with a local
 model; step 6 sets the bar the answers must meet. Risk R-04 warns that citations may not support
 the claims attached to them, and a summary about real politicians, with names, raises R-01.
-Staging has no GPU (ADR 0011: the index runs in BM25 mode), so a local model there would need a
+Staging has no GPU (ADR 0012: the index runs in BM25 mode), so a local model there would need a
 GPU host.
 
 ## Decision
@@ -45,7 +45,7 @@ GPU host.
   When the model is down, rate-limited or switched off, the answer endpoint answers 503
   `ANSWER_UNAVAILABLE` and the page still shows the passages.
 - **Speakers.** The model sees speakers exactly as the page shows them: name and party with
-  `RESEARCH_SHOW_SPEAKER_NAMES=true`, the role otherwise. ADR 0011's boundary holds: nothing of
+  `RESEARCH_SHOW_SPEAKER_NAMES=true`, the role otherwise. ADR 0012's boundary holds: nothing of
   this reaches the opponent or the judge.
 
 ## Alternatives
@@ -54,11 +54,11 @@ GPU host.
   it stays possible by configuration (Ollama's OpenAI-compatible endpoint).
 - **The fine-tuned opponent** (not taken). It was trained for rebuttal style, and `rag/README.md`
   rules it out for factual answers.
-- **Search only** (ADR 0011, not enough). Kept underneath the answer.
+- **Search only** (ADR 0012, not enough). Kept underneath the answer.
 
 ## Consequences
 
-- ADR 0011 says the study room never shows model-written text attributed to a real person. The
+- ADR 0012 says the study room never shows model-written text attributed to a real person. The
   answer is model-written text *about* real people. It never speaks in their voice, its quotes
   are checked against the record, and the page says that a language model wrote it from the
   passages shown, that it may contain errors and that the passages are not the whole record.

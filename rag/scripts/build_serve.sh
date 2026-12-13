@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the serve bundle for bm25 mode from the raw corpus, on any Linux machine with a CPU (ADR 0011), so a deploy
+# Build the serve bundle for bm25 mode from the raw corpus, on any Linux machine with a CPU (ADR 0012), so a deploy
 # never depends on a copy of data/ and index/ made elsewhere.
 #
 #   scripts/build_serve.sh WORKDIR [OUT]          # from rag/ or anywhere; OUT defaults to rag/serve

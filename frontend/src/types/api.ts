@@ -252,7 +252,7 @@ export interface Leaderboard {
   me: LeaderboardEntry | null;
 }
 
-/* ---------- Çalışma Salonu (ADR 0011) ---------- */
+/* ---------- Çalışma Salonu (ADR 0012) ---------- */
 
 /** CAP politika konusu; `Mix` ve `Other` hariç. Türkçe adları /research/overview verir. */
 export type ResearchTopic =
@@ -342,7 +342,7 @@ export interface ResearchOverview {
   examples: string[];
 }
 
-/* ---------- Yazılı cevaplar (ADR 0012) ---------- */
+/* ---------- Yazılı cevaplar (ADR 0013) ---------- */
 
 export interface AnswerRequest {
   q: string;

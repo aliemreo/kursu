@@ -1,12 +1,12 @@
-"""Study room search (Çalışma Salonu, ADR 0011). RESEARCH_PROVIDER selects the source:
+"""Study room search (Çalışma Salonu, ADR 0012). RESEARCH_PROVIDER selects the source:
 
 - `mock`: the curated excerpts of app/speeches.py, so CI, staging and the frontend work
   without the index;
 - `http`: the local retrieval service of rag/app/api.py at RESEARCH_BASE_URL. Its stack
-  (torch, sentence-transformers) stays in rag/ (ADR 0010); the backend only speaks HTTP.
+  (torch, sentence-transformers) stays in rag/ (ADR 0011); the backend only speaks HTTP.
 
 Nothing here is passed to the opponent or the judge: names and parties from the record appear
-only in the study room (ADR 0011).
+only in the study room (ADR 0012).
 """
 
 import datetime as dt

@@ -23,13 +23,13 @@ info:
     named in `x-wbs` lands. Unmarked operations are implemented as written.
 
 
-    **Study room (Çalışma Salonu, ADR 0011).** The `/research` endpoints let a player read what
+    **Study room (Çalışma Salonu, ADR 0012).** The `/research` endpoints let a player read what
     was said in the Turkish parliament on a topic before a debate: passages of ParlaMint-TR 5.0
     (CC BY 4.0), June 2011 to November 2022, word for word, from both sides in equal number.
     Nothing from them reaches the opponent or the judge. `RESEARCH_PROVIDER` selects the
     source: `mock` searches the curated excerpts of the game topics, `http` a local retrieval
     service. Search takes 1–5 s, so it is outside the provisional 1 s target of NFR-11; the
-    client shows progress. A question can also get a short written answer (ADR 0012): a
+    client shows progress. A question can also get a short written answer (ADR 0013): a
     language model summarises only the retrieved passages, every sentence names its sources,
     and quotes are checked against them before the answer is returned.
 servers:

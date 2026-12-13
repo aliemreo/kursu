@@ -1,11 +1,11 @@
-# 0011: Study room (Çalışma Salonu) and speakers by name
+# 0012: Study room (Çalışma Salonu) and speakers by name
 
 - **Status:** proposed
 - **Date:** 2026-12-13
 
 ## Context
 
-ADR 0010 built a hybrid retrieval index over all of ParlaMint-TR and named a possible use: a
+ADR 0011 built a hybrid retrieval index over all of ParlaMint-TR and named a possible use: a
 page where players read what was said in parliament on a topic before a debate. That page would
 need a contract change, a decision on which configuration runs where, and a decision on how
 speakers are shown. ADR 0006 shows the game's curated excerpts by role only (Milletvekili,
@@ -24,7 +24,7 @@ turns, which this change does not touch.
 - **Retrieval stays in `rag/`.** `rag/app/api.py` wraps the Retriever as an HTTP service on
   port 8092; the backend calls it through an adapter (`RESEARCH_PROVIDER=http`,
   `RESEARCH_BASE_URL`, `RESEARCH_TIMEOUT_SECONDS`) and answers 503 `RESEARCH_UNAVAILABLE`
-  when it is down, slow or has no data. The torch stack never enters `backend/` (ADR 0010).
+  when it is down, slow or has no data. The torch stack never enters `backend/` (ADR 0011).
 - **Staging searches the real record in bm25 mode.** The service runs as the `kursu-research`
   compose service with `RAG_MODE=bm25`: BM25 alone, no torch, no models, no GPU, reading a 418 MB serve
   bundle mounted read-only (`rag/scripts/build_serve.sh` builds it from the corpus on any CPU).
@@ -50,7 +50,7 @@ turns, which this change does not touch.
   index reaches the opponent's or the judge's prompts, and the game's curated excerpts keep
   their role labels (ADR 0006 unchanged). NFR-10 forbids the opponent speaking for a party;
   showing the record verbatim is not that. The study room never shows model-written text
-  attributed to a real person: it shows retrieved passages, and (ADR 0012) a short summary
+  attributed to a real person: it shows retrieved passages, and (ADR 0013) a short summary
   written from them, which reports what speakers said in the third person, never in their
   voice, with every quote checked against the record.
 - **Evidence cards in the browser for now.** Cards are kept in `localStorage` per user behind

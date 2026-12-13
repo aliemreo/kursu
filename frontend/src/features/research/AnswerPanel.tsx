@@ -30,7 +30,7 @@ interface AnswerPanelProps {
 }
 
 /**
- * Soruya kısa, kaynaklı cevap (ADR 0012): yalnızca bulunan konuşmalardan yazılır; her cümlenin
+ * Soruya kısa, kaynaklı cevap (ADR 0013): yalnızca bulunan konuşmalardan yazılır; her cümlenin
  * kaynak numaraları konuşmayı açar. Sunucunun denetiminden geçmeyen ifadeler işaretli gelir.
  */
 export function AnswerPanel({ query, queryKey, onOpenSource }: AnswerPanelProps) {

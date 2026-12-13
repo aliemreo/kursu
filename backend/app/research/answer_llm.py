@@ -1,4 +1,4 @@
-"""The study room's answer writer on a model behind an OpenAI-compatible API (ADR 0012), such as
+"""The study room's answer writer on a model behind an OpenAI-compatible API (ADR 0013), such as
 Gemini's OpenAI-compatible endpoint. The checks in app.research.answer decide what is shown;
 this module only asks and parses. The question and the passages are sent as JSON data (NFR-03).
 """

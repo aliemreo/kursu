@@ -1,4 +1,4 @@
-"""Written answers in the study room (ADR 0012): a question, the passages retrieved for it, and
+"""Written answers in the study room (ADR 0013): a question, the passages retrieved for it, and
 a short answer that a writer (a language model, or the mock) composes from those passages only.
 
 The writer never has the last word. Before an answer is returned this module checks it:

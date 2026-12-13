@@ -1,4 +1,4 @@
-"""Written answers in the study room (ADR 0012): the checks, the retry, the endpoint with the
+"""Written answers in the study room (ADR 0013): the checks, the retry, the endpoint with the
 mock writer, and the model adapter against a fake OpenAI-compatible server. No model is used."""
 
 import datetime as dt

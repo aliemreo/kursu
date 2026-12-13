@@ -1,6 +1,6 @@
 # Corrections of ParlaMint-TR speaker metadata, applied in step 1 (scripts/01_ingest.py, common.apply_party_corrections).
 # Only for labels that the speaker's own words contradict; the record's Party_status is kept unchanged next to them.
-# Each entry gives its evidence and stays "review: pending" until a team member has checked it (ADR 0011).
+# Each entry gives its evidence and stays "review: pending" until a team member has checked it (ADR 0012).
 # A change here needs steps 1-3 again (the party is part of every passage's header, which BM25 and the vectors index).
 corrections:
   - speaker_name: Mehmet Metanet Çulhaoğlu

@@ -1,4 +1,4 @@
-"""Study room request and response models (contracts/openapi.yaml, `/research`, ADR 0011)."""
+"""Study room request and response models (contracts/openapi.yaml, `/research`, ADR 0012)."""
 
 import datetime as dt
 from typing import Literal
@@ -103,7 +103,7 @@ class ResearchOverview(BaseModel):
     examples: list[str]
 
 
-# ---------------------------------------------------------------- answers (ADR 0012)
+# ---------------------------------------------------------------- answers (ADR 0013)
 AnswerProblem = Literal["no_source", "invalid_source", "unverified_quote", "one_side"]
 
 

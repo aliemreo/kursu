@@ -85,11 +85,57 @@ GAME_PRESETS: dict[str, GamePreset] = {
         "environment",
         ("kentlerde kişi başına yeşil alan", "konut arzı ve imar planları"),
     ),
+    "single-use-plastics": GamePreset(
+        "environment",
+        ("tek kullanımlık plastik poşet yasağı", "plastik atık ve geri dönüşüm"),
+    ),
+    "workplace-childcare": GamePreset(
+        "labor",
+        ("işyerlerinde kreş açma zorunluluğu", "çalışan annelere kreş desteği"),
+    ),
+    "street-cameras": GamePreset(
+        "law_and_crime",
+        (
+            "şehirlerde güvenlik kameraları ve MOBESE",
+            "kamera kayıtları ve kişisel verilerin korunması",
+        ),
+    ),
+    "exam-support": GamePreset(
+        "education",
+        ("LGS ve YKS'ye hazırlanan öğrencilere destek kursları", "ücretsiz test kitabı dağıtımı"),
+    ),
+    "food-donation": GamePreset(
+        "social_welfare",
+        ("gıda bankacılığı ve gıda israfı", "marketlerde satılmayan gıdaların bağışlanması"),
+    ),
+    "intern-pay": GamePreset(
+        "labor",
+        ("zorunlu staj yapan öğrencilere ücret", "stajyerlerin sigortası ve hakları"),
+    ),
+    "school-canteens": GamePreset(
+        "education",
+        ("okul kantinlerinde sağlıklı beslenme", "okul kantini fiyatları ve denetimi"),
+    ),
+    "daylight-saving": GamePreset(
+        "energy",
+        ("kalıcı yaz saati uygulaması", "yaz saati ve kış saati uygulamasına dönüş"),
+    ),
+    "earthquake-insurance": GamePreset(
+        "housing",
+        ("zorunlu deprem sigortası DASK", "deprem sigortası olmayan konutlar"),
+    ),
+    "city-restaurants": GamePreset(
+        "social_welfare",
+        (
+            "belediyelerin uygun fiyatlı kent lokantaları",
+            "belediyelerin ucuz yemek ve halk ekmek hizmeti",
+        ),
+    ),
 }
 
 SOURCE = Source(name="ParlaMint-TR 5.0", licence="CC BY 4.0", url="http://hdl.handle.net/11356/2004")
 COVERAGE = Coverage(date_from=dt.date(2011, 6, 28), date_to=dt.date(2022, 11, 17))
-# Questions, since the study room answers them (ADR 0012); the first three are on the cover.
+# Questions, since the study room answers them (ADR 0013); the first three are on the cover.
 EXAMPLES = (
     "Asgari ücretin artırılmasını kimler destekledi?",
     "İstanbul Sözleşmesi'nden çekilme nasıl tartışıldı?",

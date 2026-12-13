@@ -3625,7 +3625,7 @@ a:hover {
 }
 
 /* ==========================================================================
- * Çalışma Salonu (ADR 0011): Meclis kaydını iki taraftan okuma ve kanıt kartları.
+ * Çalışma Salonu (ADR 0012): Meclis kaydını iki taraftan okuma ve kanıt kartları.
  * Taraf renkleri parti renklerini çağrıştırmaz: iktidar arduvaz, muhalefet ceviz.
  * ========================================================================== */
 .visually-hidden {
@@ -4069,7 +4069,7 @@ a:hover {
   text-align: center;
 }
 
-/* ---------- Soru ve kısa cevap (ADR 0012) ---------- */
+/* ---------- Soru ve kısa cevap (ADR 0013) ---------- */
 .study-question {
   font-size: clamp(1.5rem, 1.6vw + 1rem, 2.1rem);
   max-width: 48ch;

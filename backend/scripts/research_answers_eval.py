@@ -1,4 +1,4 @@
-"""Step 6 of rag/README.md: evaluate the study room's written answers (ADR 0012).
+"""Step 6 of rag/README.md: evaluate the study room's written answers (ADR 0013).
 
 Runs the same pipeline as POST /research/answer (app.research.answer) on the 60 gold questions
 of rag/eval/questions.jsonl and on the questions of rag/eval/refusal_questions.jsonl, which the

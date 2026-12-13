@@ -1,4 +1,4 @@
-"""HTTP service around the Retriever, for the backend's study room (Çalışma Salonu, ADR 0011).
+"""HTTP service around the Retriever, for the backend's study room (Çalışma Salonu, ADR 0012).
 
 Loads the index once, then answers search and speech requests. The backend calls it through RESEARCH_BASE_URL and
 decides what players see: it removes names and parties when RESEARCH_SHOW_SPEAKER_NAMES is off.

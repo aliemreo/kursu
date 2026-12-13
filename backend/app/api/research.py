@@ -1,4 +1,4 @@
-"""The study room (Çalışma Salonu, ADR 0011): read the parliamentary record before a debate.
+"""The study room (Çalışma Salonu, ADR 0012): read the parliamentary record before a debate.
 
 The overview is public, so the cover page works without an account; search and the speech
 view need a login. Results come from the configured source (app.research) and are shown only
@@ -120,7 +120,7 @@ def get_speech(
 @router.post("/answer", response_model=ResearchAnswer)
 def answer(user: CurrentUser, request: AnswerRequest) -> ResearchAnswer:
     """A short answer written only from the retrieved passages, checked before it is returned
-    (ADR 0012). Answers are cached by question and filters; a player may ask
+    (ADR 0013). Answers are cached by question and filters; a player may ask
     RESEARCH_ANSWER_PER_MINUTE questions a minute that are not in the cache."""
     text = request.q.strip()
     if len(text) < QUERY_MIN:

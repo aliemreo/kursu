@@ -1,4 +1,4 @@
-# 0010: ParlaMint-TR retrieval index
+# 0011: ParlaMint-TR retrieval index
 
 - **Status:** proposed
 - **Date:** 2026-12-12
@@ -45,7 +45,7 @@ Answer generation with checked citations (steps 5–6) is not started.
 - A possible use is a search page where players read what was said on a topic before a debate. It
   would need a requirement, a contract change and its own decisions on how speakers are shown and
   which configuration runs in staging (BM25 alone fits a small server; the dense model needs about
-  3.5 GB of RAM or a GPU). ADR 0011 (proposed) builds that page, the study room, and records
+  3.5 GB of RAM or a GPU). ADR 0012 (proposed) builds that page, the study room, and records
   its open points: speakers are shown by name and party there (switchable), staging runs the
   index in BM25-only mode without a GPU (hybrid needs a GPU host), and the page still has no
   requirement.

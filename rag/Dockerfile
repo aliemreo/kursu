@@ -1,4 +1,4 @@
-# The study room's search service in bm25 mode (app/api.py, ADR 0011): no torch, no models, no GPU.
+# The study room's search service in bm25 mode (app/api.py, ADR 0012): no torch, no models, no GPU.
 # The data is not in the image: mount the serve bundle (scripts/build_serve.sh or scripts/05_pack_serve.py)
 # read-only at /bundle. The service has no authentication; it listens on 0.0.0.0 inside the container only so the
 # compose network can reach it. Never publish its port.

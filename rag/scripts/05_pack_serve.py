@@ -1,4 +1,4 @@
-"""Serve bundle for the study room's search in bm25 mode (RAG_MODE=bm25, ADR 0011): only the files app/api.py reads.
+"""Serve bundle for the study room's search in bm25 mode (RAG_MODE=bm25, ADR 0012): only the files app/api.py reads.
 
   python scripts/05_pack_serve.py                # from data/processed and index -> serve/
   python scripts/05_pack_serve.py --out /path    # elsewhere; RAG_DATA_DIR selects another source (build_serve.sh)

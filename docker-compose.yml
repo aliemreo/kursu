@@ -10,7 +10,7 @@ services:
     # and RESEARCH_BASE_URL=http://kursu-research:8092 in .env the backend searches it; while it is down or still loading,
     # the study room answers 503 and shows that the archive is closed.
 
-  # The study room's search (rag/, ADR 0011) in bm25 mode: no GPU, about 2 GB of RAM, a few seconds to load.
+  # The study room's search (rag/, ADR 0012) in bm25 mode: no GPU, about 2 GB of RAM, a few seconds to load.
   # Data: the serve bundle, built with rag/scripts/build_serve.sh (or 05_pack_serve.py), mounted read-only; set
   # RESEARCH_BUNDLE in .env if it is not in rag/serve. Without it the service still runs and answers 503.
   # No port is published: it has no authentication and only the backend reaches it, over the compose network.

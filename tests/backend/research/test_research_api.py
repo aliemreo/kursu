@@ -1,4 +1,4 @@
-"""The study room API (ADR 0011) with the mock provider: access, validation, shape, filters."""
+"""The study room API (ADR 0012) with the mock provider: access, validation, shape, filters."""
 
 from pathlib import Path
 from typing import Any

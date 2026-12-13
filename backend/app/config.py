@@ -56,7 +56,7 @@ class Settings(BaseSettings):
     # stages) gives up after evaluation_budget_seconds, below the frontend's 120 s.
     judge_retries: int = 1
     evaluation_budget_seconds: float = 100
-    # The study room (ADR 0011): "mock" searches the curated excerpts, "http" the local
+    # The study room (ADR 0012): "mock" searches the curated excerpts, "http" the local
     # retrieval service of rag/app/api.py at research_base_url. A search waits at most
     # research_timeout_seconds (the service needs about 1 s on the GPU, 5 s on the CPU).
     research_provider: Literal["mock", "http"] = "mock"
@@ -65,7 +65,7 @@ class Settings(BaseSettings):
     # Names and parties of speakers from the record, shown only in the study room. Off: the
     # API returns null for both and the page shows the role.
     research_show_speaker_names: bool = True
-    # Written answers in the study room (ADR 0012): "off", "mock" (deterministic, no model) or
+    # Written answers in the study room (ADR 0013): "off", "mock" (deterministic, no model) or
     # "openai-compatible" (for example Gemini's OpenAI-compatible endpoint). Without its own
     # base URL the answer model uses llm_base_url and llm_api_key; with it, only
     # research_answer_api_key is sent there. research_answer_output and

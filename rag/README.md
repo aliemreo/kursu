@@ -3,7 +3,7 @@
 Given a debate topic or question, find what was actually said in the Turkish parliament (TBMM) and
 return the speeches that answer it, from both the government and the opposition side. This folder
 builds a hybrid search index over all of ParlaMint-TR and measures how well it retrieves. It is the
-optional retrieval part of WBS-4.2 (see [ADR 0010](../docs/decisions/0010-parlamint-retrieval.md)).
+optional retrieval part of WBS-4.2 (see [ADR 0011](../docs/decisions/0011-parlamint-retrieval.md)).
 The game does not depend on it.
 
 It does not write speeches and does not take sides. Rebuttal style is the subject of the separate
@@ -23,9 +23,9 @@ never committed (`data/`, `index/`), and neither are model weights.
 | 2 Chunk | done | 200,609 chunks from 103,629 speeches, median 234 words | [02_chunk.md](reports/02_chunk.md) |
 | 3 Index | done | BM25 (two stemmers) + bge-m3 vectors in RAM; query p50 ~0.9 s with the reranker on the GPU, ~4.8 s all on the CPU | [03_index.md](reports/03_index.md) |
 | 4 Retrieval evaluation | done | Chosen: hybrid `prefix5` + reranker. hit@10 0.85, recall@10 0.32 (all gold) / 0.23 (phrase-matched gold) | [retrieval_eval.md](reports/retrieval_eval.md) |
-| 5 Answer generation | done, in the backend (ADR 0012) | Gemini writes up to 6 sentences from 8 passages per side; source numbers and quotes checked in code, one retry | `backend/app/research/answer.py` |
+| 5 Answer generation | done, in the backend (ADR 0013) | Gemini writes up to 6 sentences from 8 passages per side; source numbers and quotes checked in code, one retry | `backend/app/research/answer.py` |
 | 6 Answer evaluation | done except the human faithfulness rating | deepseek-flash (no thinking), bm25: citations, quotes, sources per sentence 100%; both sides 97.8%; refusals 9/10; p50 3.5 s | [06_answer_eval_deepseek-flash.md](reports/06_answer_eval_deepseek-flash.md) |
-| 7 Interface | search UI (`app/search_ui.py`); HTTP service for the study room (`app/api.py`, ADR 0011), hybrid or bm25 mode, Docker image for bm25 | 5 passages per side, one per speech: hybrid ~0.9 s with the reranker on the GPU, 7 s on the CPU; bm25 ~10 ms | [Serving](#serving-the-study-room) |
+| 7 Interface | search UI (`app/search_ui.py`); HTTP service for the study room (`app/api.py`, ADR 0012), hybrid or bm25 mode, Docker image for bm25 | 5 passages per side, one per speech: hybrid ~0.9 s with the reranker on the GPU, 7 s on the CPU; bm25 ~10 ms | [Serving](#serving-the-study-room) |
 
 Recall is a lower bound: each of the 60 gold questions lists only 1–5 relevant speeches, and most
 topics have many more. The retrieved top 10 leans to the opposition (about 70%), as the corpus does
@@ -86,7 +86,7 @@ topics have many more. The retrieved top 10 leans to the opposition (about 70%),
 
 - GPU: RTX 4080 Laptop, 12 GB VRAM. Keep peak VRAM under 11 GB.
 - No budget: no paid APIs. Retrieval runs locally. Generation (step 5) was planned on a local model; it runs on
-  Gemini's free tier instead, because staging has no GPU (ADR 0012); any OpenAI-compatible server can replace it.
+  Gemini's free tier instead, because staging has no GPU (ADR 0013); any OpenAI-compatible server can replace it.
 - Linux or WSL2 with CUDA.
 - An answer should take **under 15 s** from question to cited result on the laptop.
 
@@ -141,7 +141,7 @@ topics have many more. The retrieved top 10 leans to the opposition (about 70%),
    instruct model → citation check (every `[n]` exists, quotes are verbatim, uncited sentences are
    flagged; retry once, then mark the problems). Output: Markdown answer plus JSON sources. The
    fine-tuned rebuttal model is **not** used for factual answers. Done in the backend
-   (`app/research/answer.py`, `POST /research/answer`, ADR 0012): 8 passages per side from the
+   (`app/research/answer.py`, `POST /research/answer`, ADR 0013): 8 passages per side from the
    service in either mode, Gemini through its OpenAI-compatible endpoint, answer as JSON sentences
    with source numbers; the checks and the retry as planned, plus a note when only one side is
    cited.
@@ -156,7 +156,7 @@ topics have many more. The retrieved top 10 leans to the opposition (about 70%),
 7. **Interface.** A CLI, then a small HTTP API, `POST /research {question, k, date_from, date_to,
    topic}`, returning the answer and sources. No authentication or public hosting until the team
    decides; bind to localhost. Done for search without answers: `app/api.py` (`POST /search`,
-   `GET /speeches/{speech_id}`, `GET /health`) serves the study room (ADR 0011).
+   `GET /speeches/{speech_id}`, `GET /health`) serves the study room (ADR 0012).
 
 ### Relation to the fine-tune experiment
 
@@ -202,7 +202,7 @@ ignored either way).
 
 ## Serving the study room
 
-`app/api.py` serves `Retriever.search_by_side()` to the backend (ADR 0011). Both modes answer with
+`app/api.py` serves `Retriever.search_by_side()` to the backend (ADR 0012). Both modes answer with
 the same shape, so the backend and the contract do not change between them.
 
 | `RAG_MODE` | What runs | Needs | Search | Contested gold (5 per side): hit@10 / recall@10 |
@@ -265,7 +265,7 @@ affected in either case.
 ## Written answers (steps 5-6)
 
 The backend writes a short answer from the passages the service returns (`POST /research/answer`,
-ADR 0012): 8 passages per side, at most six Turkish sentences, each with the numbers of its
+ADR 0013): 8 passages per side, at most six Turkish sentences, each with the numbers of its
 sources; the code checks the numbers and every direct quote against the cited passages, retries
 once, and returns what still fails marked. The model runs behind an OpenAI-compatible endpoint
 (`RESEARCH_ANSWER_*` in `.env.example`); `gemini-3.5-flash` with `RESEARCH_ANSWER_REASONING_EFFORT=low`
@@ -326,7 +326,7 @@ rag/
   app/search_ui.py       # local search UI (no generated answer)
     05_pack_serve.py     # serve bundle for bm25 mode (only what the service reads)
     build_serve.sh       # serve bundle from the raw corpus on a CPU (download, steps 0-3, pack)
-  app/api.py             # HTTP service for the study room (ADR 0011): RAG_MODE hybrid | bm25
+  app/api.py             # HTTP service for the study room (ADR 0012): RAG_MODE hybrid | bm25
   Dockerfile             # bm25 mode image (requirements-serve.txt); the bundle is mounted, not baked in
   requirements-serve.txt # bm25 mode only: no torch, no sentence-transformers, no Gradio
   requirements-build.txt # build_serve.sh: the serving set plus SciPy and tabulate
