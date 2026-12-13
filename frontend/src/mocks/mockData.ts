@@ -58,9 +58,15 @@ export const MOCK_TOPICS: Topic[] = [
 ];
 
 export const MOCK_METRICS = [
-  { id: 'social_cohesion', name: 'Toplumsal uyum', min: 0, max: 100, initial: 50 },
-  { id: 'economic_stability', name: 'Ekonomik istikrar', min: 0, max: 100, initial: 50 },
-  { id: 'institutional_trust', name: 'Kurumlara güven', min: 0, max: 100, initial: 50 },
+  { id: 'budget', name: 'Bütçe', min: 0, max: 100, initial: 50 },
+  { id: 'urban_satisfaction', name: 'Kentte memnuniyet', min: 0, max: 100, initial: 50 },
+  { id: 'rural_satisfaction', name: 'Kırsalda memnuniyet', min: 0, max: 100, initial: 50 },
+  { id: 'social_peace', name: 'Toplumsal huzur', min: 0, max: 100, initial: 50 },
+  { id: 'freedoms', name: 'Özgürlükler', min: 0, max: 100, initial: 50 },
+  { id: 'public_security', name: 'Kamu güvenliği', min: 0, max: 100, initial: 50 },
+  { id: 'income_equality', name: 'Gelir eşitliği', min: 0, max: 100, initial: 50 },
+  { id: 'economic_prosperity', name: 'Ekonomik refah', min: 0, max: 100, initial: 50 },
+  { id: 'public_services', name: 'Kamu hizmetleri', min: 0, max: 100, initial: 50 },
 ] as const;
 
 export const MOCK_GAME_CONFIG: GameConfig = {

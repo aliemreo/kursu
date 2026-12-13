@@ -12,7 +12,17 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import type { Metric, SessionResult } from '../../types/api';
 
 /** Metrik listesi yapılandırılabilir olduğu için renkler sırayla atanır. */
-const METRIC_COLORS = ['#722B3C', '#B59A68', '#5A3A2E', '#3F5E5A', '#8A6F9E', '#252321'];
+const METRIC_COLORS = [
+  '#722B3C',
+  '#B59A68',
+  '#5A3A2E',
+  '#3F5E5A',
+  '#8A6F9E',
+  '#252321',
+  '#C0603A',
+  '#4C6E91',
+  '#7D8B3A',
+];
 
 interface MetricHistoryChartProps {
   metrics: Metric[];

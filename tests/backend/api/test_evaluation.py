@@ -130,10 +130,15 @@ def test_an_evaluation_applies_the_verdict_and_opens_the_next_session(
     changes = verdict["metric_changes"]
     assert [c["metric_id"] for c in changes] == [m.id for m in METRICS]
     assert [c["name"] for c in changes] == [m.name for m in METRICS]
+    # The judge proposes changes for the topic's metrics only; the others stay unchanged.
+    at_stake = TOPICS[game["sessions"][0]["topic"]["id"]].max_delta
     for change, metric in zip(changes, game["metrics"], strict=True):
         assert change["before"] == metric["value"]
         assert change["after"] == change["before"] + change["applied_delta"]
-        assert change["applied_delta"] == change["proposed_delta"]
+        if change["metric_id"] in at_stake:
+            assert change["applied_delta"] == change["proposed_delta"]
+        else:
+            assert (change["proposed_delta"], change["applied_delta"]) == (None, 0)
     assert (summary["completed_sessions"], summary["current_session"]) == (1, 2)
     assert summary["status"] == "active"
 
@@ -367,7 +372,10 @@ def test_a_rejected_stage_2_gives_a_narrative_only_result_and_the_game_goes_on(
     verdict = response.json()["verdict"]
     assert verdict["result_kind"] == "narrative_only"
     assert "limit" in verdict["rejection_reason"]
-    assert [c["proposed_delta"] for c in verdict["metric_changes"]] == [999] * len(METRICS)
+    at_stake = TOPICS[game["sessions"][0]["topic"]["id"]].max_delta
+    assert [c["proposed_delta"] for c in verdict["metric_changes"]] == [
+        999 if m.id in at_stake else None for m in METRICS
+    ]
     assert [c["applied_delta"] for c in verdict["metric_changes"]] == [0] * len(METRICS)
     after = game_of(client, player, game["id"])
     assert after["metrics"] == game["metrics"]
@@ -439,7 +447,7 @@ def test_the_judge_gets_the_transcript_with_turn_ids_and_the_topic_rules(
         None,
     )
     assert request.category_options == {c.id: c.choices for c in config.categories}
-    assert request.metric_ids == [m.id for m in METRICS]
+    assert request.max_delta == config.max_delta
 
 
 # Who may evaluate what

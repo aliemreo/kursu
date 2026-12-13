@@ -13,12 +13,14 @@ from typing import Literal, get_args
 from app.schemas import MAX_TURN_LENGTH, GameConfig, Positions, Topic
 
 # Stored with every game, so it is known which catalog its topics came from (FR-17).
-CATALOG_VERSION = "1.0"
+CATALOG_VERSION = "2.0"
 MIN_TOPICS = 5
 # The sum of a topic's max_delta. Every topic puts the same total at stake in a session; a topic
-# only spreads it over the metrics by relevance. In games of four or five sessions the 0-100
-# bounds can cut part of it, so the best possible score there depends a little on the draw.
-TOPIC_STAKE = 30
+# only spreads it over the metrics it affects, by relevance.
+TOPIC_STAKE = 40
+# Largest max_delta of one metric in a topic. With SESSION_LIMIT sessions a metric moves at most
+# SESSION_LIMIT * MAX_LIMIT from its start of 50, so no game reaches the 0-100 bounds.
+MAX_LIMIT = 10
 
 MIN_SESSIONS = 1
 # Upper limit on sessions per game; a smaller catalog lowers it further.
@@ -38,16 +40,45 @@ UnknownClaimRule = Literal["narrative_only", "neutral"]
 class MetricDefinition:
     id: str
     name: str
+    # What the metric measures, for the judge. A higher value is always better for the country.
+    description: str
     min: float = 0
     max: float = 100
     initial: float = 50
 
 
 METRICS: tuple[MetricDefinition, ...] = (
-    MetricDefinition("social_cohesion", "Toplumsal uyum"),
-    MetricDefinition("economic_stability", "Ekonomik istikrar"),
-    MetricDefinition("institutional_trust", "Kurumlara güven"),
+    MetricDefinition("budget", "Bütçe", "the state's finances: revenue against spending"),
+    MetricDefinition(
+        "urban_satisfaction",
+        "Kentte memnuniyet",
+        "how satisfied people in cities are with their living conditions",
+    ),
+    MetricDefinition(
+        "rural_satisfaction",
+        "Kırsalda memnuniyet",
+        "how satisfied people in villages and small towns are with their living conditions",
+    ),
+    MetricDefinition(
+        "social_peace", "Toplumsal huzur", "low tension and conflict between groups in society"
+    ),
+    MetricDefinition("freedoms", "Özgürlükler", "personal freedoms, privacy and free choice"),
+    MetricDefinition("public_security", "Kamu güvenliği", "safety from crime and disasters"),
+    MetricDefinition(
+        "income_equality", "Gelir eşitliği", "how evenly income and opportunities are shared"
+    ),
+    MetricDefinition(
+        "economic_prosperity",
+        "Ekonomik refah",
+        "the wealth of households and businesses, jobs and growth",
+    ),
+    MetricDefinition(
+        "public_services",
+        "Kamu hizmetleri",
+        "the reach and quality of education, health, transport and other public services",
+    ),
 )
+METRIC_BY_ID: dict[str, MetricDefinition] = {metric.id: metric for metric in METRICS}
 
 
 @dataclass(frozen=True)
@@ -57,12 +88,18 @@ class Category:
     choices: tuple[str, ...]
 
 
-# Categories every topic offers. Their choices are the areas of the three metrics, so that stage 2
-# can raise the metric of the main benefit and lower the metric of the main cost.
-GLOBAL_CATEGORIES: tuple[Category, ...] = (
-    Category("main_benefit", "Temel kazanım", ("social", "economic", "institutional")),
-    Category("main_cost", "Temel maliyet", ("social", "economic", "institutional")),
-)
+# Ids of the categories every topic offers. Their choices are the metrics the topic affects, so
+# that stage 2 can raise the metric of the main benefit and lower the metric of the main cost.
+MAIN_BENEFIT = "main_benefit"
+MAIN_COST = "main_cost"
+
+
+def benefit_and_cost(metric_ids: Iterable[str]) -> tuple[Category, Category]:
+    choices = tuple(metric_ids)
+    return Category(MAIN_BENEFIT, "Temel kazanım", choices), Category(
+        MAIN_COST, "Temel maliyet", choices
+    )
+
 
 # Offered in every topic's own category, so that the judge rarely needs OTHER_CHOICE, which
 # would cost the session its metric changes.
@@ -77,16 +114,14 @@ def most_affected(*groups: str) -> Category:
 @dataclass(frozen=True)
 class TopicConfig:
     topic: Topic
-    # Largest allowed absolute change per metric in one session.
-    max_delta: dict[str, float] = field(
-        default_factory=lambda: {metric.id: 10 for metric in METRICS}
-    )
-    categories: tuple[Category, ...] = GLOBAL_CATEGORIES
+    # Largest allowed absolute change per metric in one session. Only the metrics the topic
+    # affects are named: the judge proposes a change for these, and the others stay unchanged.
+    max_delta: dict[str, float]
+    categories: tuple[Category, ...]
     unknown_claim_rule: UnknownClaimRule = "narrative_only"
-    # Changes applied under the "neutral" rule; each within max_delta.
-    neutral_deltas: dict[str, float] = field(
-        default_factory=lambda: {metric.id: 0 for metric in METRICS}
-    )
+    # Changes applied under the "neutral" rule; each names a metric of max_delta and stays
+    # within its limit. A metric left out does not change.
+    neutral_deltas: dict[str, float] = field(default_factory=dict)
 
 
 def _topic(
@@ -96,20 +131,15 @@ def _topic(
     for_: str,
     against: str,
     *,
-    limits: tuple[float, float, float],
+    limits: dict[str, float],
     affected: tuple[str, ...],
 ) -> TopicConfig:
-    """`limits` are the max_delta of social cohesion, economic stability and institutional
-    trust, in that order; `affected` are the groups of the topic's own category."""
-    social, economic, institutional = limits
+    """`limits` are the max_delta of the metrics the topic affects, the most affected first;
+    `affected` are the groups of the topic's own category."""
     return TopicConfig(
         Topic(id=id, title=title, motion=motion, positions=Positions(for_=for_, against=against)),
-        max_delta={
-            "social_cohesion": social,
-            "economic_stability": economic,
-            "institutional_trust": institutional,
-        },
-        categories=(*GLOBAL_CATEGORIES, most_affected(*affected)),
+        max_delta=limits,
+        categories=(*benefit_and_cost(limits), most_affected(*affected)),
     )
 
 
@@ -120,7 +150,13 @@ CATALOG: tuple[TopicConfig, ...] = (
         "Büyükşehirlerde toplu taşıma öğrencilere ücretsiz olmalıdır.",
         "Ücretsiz toplu taşıma eğitime erişimi kolaylaştırır.",
         "Kaynaklar hat ve sefer sayısını artırmaya ayrılmalıdır.",
-        limits=(12, 12, 6),
+        limits={
+            "urban_satisfaction": 10,
+            "budget": 10,
+            "income_equality": 8,
+            "public_services": 6,
+            "economic_prosperity": 6,
+        },
         affected=("students", "low_income", "public_budget", "city_residents"),
     ),
     _topic(
@@ -129,7 +165,13 @@ CATALOG: tuple[TopicConfig, ...] = (
         "Yeni enerji yatırımlarının yarısı yenilenebilir kaynaklara ayrılmalıdır.",
         "Yenilenebilir enerji dışa bağımlılığı azaltır.",
         "Kota yerine maliyet ve arz güvenliği esas alınmalıdır.",
-        limits=(8, 14, 8),
+        limits={
+            "economic_prosperity": 10,
+            "budget": 8,
+            "public_services": 8,
+            "rural_satisfaction": 8,
+            "urban_satisfaction": 6,
+        },
         affected=("consumers", "future_generations", "public_budget"),
     ),
     _topic(
@@ -138,7 +180,13 @@ CATALOG: tuple[TopicConfig, ...] = (
         "Kamuda haftada iki gün uzaktan çalışma hakkı tanınmalıdır.",
         "Uzaktan çalışma verimliliği ve şehir trafiğini iyileştirir.",
         "Kamu hizmetinin yüz yüze sunulması önceliklidir.",
-        limits=(8, 10, 12),
+        limits={
+            "public_services": 10,
+            "urban_satisfaction": 10,
+            "economic_prosperity": 8,
+            "budget": 6,
+            "social_peace": 6,
+        },
         affected=("public_servants", "city_residents", "families"),
     ),
     _topic(
@@ -147,7 +195,13 @@ CATALOG: tuple[TopicConfig, ...] = (
         "İlkokullarda tüm öğrencilere ücretsiz öğle yemeği verilmelidir.",
         "Ücretsiz yemek beslenmeyi ve okula devamı artırır.",
         "Destek yalnızca ihtiyacı olan ailelere yöneltilmelidir.",
-        limits=(14, 10, 6),
+        limits={
+            "income_equality": 10,
+            "budget": 10,
+            "public_services": 8,
+            "rural_satisfaction": 6,
+            "urban_satisfaction": 6,
+        },
         affected=("children", "families", "low_income", "public_budget"),
     ),
     _topic(
@@ -156,7 +210,13 @@ CATALOG: tuple[TopicConfig, ...] = (
         "Belediyeler imar planlarında kişi başına asgari yeşil alanı iki katına çıkarmalıdır.",
         "Yeşil alan halk sağlığını ve yaşam kalitesini artırır.",
         "Konut arzı ve arsa maliyetleri öncelikli tutulmalıdır.",
-        limits=(12, 10, 8),
+        limits={
+            "urban_satisfaction": 10,
+            "economic_prosperity": 8,
+            "income_equality": 8,
+            "public_services": 8,
+            "social_peace": 6,
+        },
         affected=("city_residents", "homeowners", "municipalities", "future_generations"),
     ),
     _topic(
@@ -165,7 +225,13 @@ CATALOG: tuple[TopicConfig, ...] = (
         "Poşet, pipet, tabak ve çatal-bıçak gibi tek kullanımlık plastik ürünler yasaklanmalıdır.",
         "Yasak, doğaya ve denizlere karışan plastik atığı kaynağında durdurur.",
         "Ücretlendirme, depozito ve geri dönüşümle kademeli azaltım sürdürülmelidir.",
-        limits=(12, 10, 8),
+        limits={
+            "economic_prosperity": 10,
+            "public_services": 8,
+            "urban_satisfaction": 8,
+            "rural_satisfaction": 8,
+            "freedoms": 6,
+        },
         affected=("consumers", "small_businesses", "future_generations"),
     ),
     _topic(
@@ -175,7 +241,13 @@ CATALOG: tuple[TopicConfig, ...] = (
         "yükümlü olmalıdır.",
         "İşyeri kreşi kadınların çalışma hayatında kalmasını kolaylaştırır.",
         "Kreş işverene yük olmamalı; kamu kreşleri ve kreş desteği yaygınlaştırılmalıdır.",
-        limits=(12, 12, 6),
+        limits={
+            "income_equality": 10,
+            "economic_prosperity": 10,
+            "public_services": 8,
+            "budget": 6,
+            "urban_satisfaction": 6,
+        },
         affected=("women_workers", "children", "employers", "public_budget"),
     ),
     _topic(
@@ -185,7 +257,13 @@ CATALOG: tuple[TopicConfig, ...] = (
         "Yaygın kamera ağı suçu caydırır ve faillerin bulunmasını hızlandırır.",
         "Her yeri izlemek mahremiyeti zedeler ve suçu tek başına azaltmaz; kaynak önleyici "
         "hizmetlere ayrılmalıdır.",
-        limits=(10, 6, 14),
+        limits={
+            "public_security": 10,
+            "freedoms": 10,
+            "budget": 8,
+            "urban_satisfaction": 6,
+            "social_peace": 6,
+        },
         affected=("city_residents", "small_businesses", "public_budget"),
     ),
     _topic(
@@ -197,7 +275,13 @@ CATALOG: tuple[TopicConfig, ...] = (
         "eşitsizliği büyür.",
         "Devlet kaynak ve kursları zaten ücretsiz sağlıyor; bütçe sınav yarışına değil okul "
         "eğitimine ayrılmalıdır.",
-        limits=(14, 8, 8),
+        limits={
+            "income_equality": 10,
+            "budget": 10,
+            "public_services": 8,
+            "rural_satisfaction": 6,
+            "social_peace": 6,
+        },
         affected=("students", "families", "low_income", "public_budget"),
     ),
     _topic(
@@ -207,7 +291,13 @@ CATALOG: tuple[TopicConfig, ...] = (
         "bağışlamak zorunda olmalıdır.",
         "Zorunlu bağış israfı azaltır ve gıdayı ihtiyaç sahiplerine ulaştırır.",
         "Bağış gönüllü ve vergi teşvikli kalmalı; israfla mücadele hanelerden başlamalıdır.",
-        limits=(12, 10, 8),
+        limits={
+            "income_equality": 10,
+            "economic_prosperity": 10,
+            "social_peace": 8,
+            "public_services": 6,
+            "urban_satisfaction": 6,
+        },
         affected=("low_income", "businesses", "consumers", "public_budget"),
     ),
     _topic(
@@ -217,7 +307,12 @@ CATALOG: tuple[TopicConfig, ...] = (
         "ödenmelidir.",
         "Stajyer ucuz iş gücü olarak kullanılmamalı, emeğinin karşılığını almalıdır.",
         "Ücret yükü staj yerlerini azaltır; staj bir eğitim süreci olarak kalmalıdır.",
-        limits=(12, 12, 6),
+        limits={
+            "income_equality": 10,
+            "economic_prosperity": 10,
+            "budget": 10,
+            "social_peace": 10,
+        },
         affected=("students", "employers", "public_budget"),
     ),
     _topic(
@@ -229,7 +324,12 @@ CATALOG: tuple[TopicConfig, ...] = (
         "beslenmesini sağlar.",
         "Ürün ve fiyat kısıtlaması kantin esnafını zorlar, öğrenciler okul dışından alır; "
         "denetim ve beslenme eğitimi yeterlidir.",
-        limits=(12, 10, 8),
+        limits={
+            "public_services": 10,
+            "economic_prosperity": 10,
+            "freedoms": 10,
+            "income_equality": 10,
+        },
         affected=("children", "families", "small_businesses"),
     ),
     _topic(
@@ -238,7 +338,12 @@ CATALOG: tuple[TopicConfig, ...] = (
         "Türkiye kalıcı yaz saatinden vazgeçip yeniden yaz-kış saati uygulamasına dönmelidir.",
         "Kışın karanlık sabahlar öğrencilerin ve çalışanların güvenliğini ve sağlığını etkiler.",
         "Tek saat uygulaması enerji tasarrufu sağlar ve yılda iki kez saat değiştirmeyi önler.",
-        limits=(12, 10, 8),
+        limits={
+            "public_security": 10,
+            "economic_prosperity": 10,
+            "rural_satisfaction": 10,
+            "urban_satisfaction": 10,
+        },
         affected=("students", "workers", "consumers"),
     ),
     _topic(
@@ -248,7 +353,13 @@ CATALOG: tuple[TopicConfig, ...] = (
         "yapılmamalıdır.",
         "Sigortayı işlemlere bağlamak kapsamı genişletir ve deprem sonrası yükü devletten alır.",
         "Bu şart dar gelirlileri ve köylüleri cezalandırır; öncelik binaları güçlendirmektir.",
-        limits=(10, 8, 12),
+        limits={
+            "public_security": 10,
+            "rural_satisfaction": 10,
+            "budget": 8,
+            "income_equality": 6,
+            "freedoms": 6,
+        },
         affected=("homeowners", "rural_residents", "public_budget"),
     ),
     _topic(
@@ -259,7 +370,13 @@ CATALOG: tuple[TopicConfig, ...] = (
         "Kent lokantası dar gelirlilere ucuz ve sağlıklı yemek sağlar, fiyatları da dengeler.",
         "Belediye, maliyetini bütçeden karşılayarak esnafla haksız rekabete girer; destek "
         "ihtiyaç sahiplerine doğrudan verilmelidir.",
-        limits=(12, 12, 6),
+        limits={
+            "income_equality": 10,
+            "budget": 10,
+            "economic_prosperity": 8,
+            "urban_satisfaction": 6,
+            "public_services": 6,
+        },
         affected=("low_income", "small_businesses", "municipalities", "public_budget"),
     ),
 )
@@ -313,12 +430,16 @@ def validate_catalog(
             problems.append(f"{where}: title or motion is empty")
         if not topic.positions.for_.strip() or not topic.positions.against.strip():
             problems.append(f"{where}: a position is empty")
-        if set(config.max_delta) != set(metric_ids):
-            problems.append(f"{where}: max_delta must name exactly the metrics {metric_ids}")
-        if any(limit <= 0 for limit in config.max_delta.values()):
-            problems.append(f"{where}: every max_delta must be positive")
-        if set(config.neutral_deltas) != set(metric_ids):
-            problems.append(f"{where}: neutral_deltas must name exactly the metrics {metric_ids}")
+        if not config.max_delta:
+            problems.append(f"{where}: max_delta names no metric")
+        if unknown := sorted(set(config.max_delta) - set(metric_ids)):
+            problems.append(f"{where}: max_delta names unknown metrics {unknown}")
+        if any(not 0 < limit <= MAX_LIMIT for limit in config.max_delta.values()):
+            problems.append(f"{where}: every max_delta must be positive and at most {MAX_LIMIT}")
+        if sum(config.max_delta.values()) != TOPIC_STAKE:
+            problems.append(f"{where}: max_delta must add up to {TOPIC_STAKE}")
+        if not set(config.neutral_deltas) <= set(config.max_delta):
+            problems.append(f"{where}: neutral_deltas names a metric that is not in max_delta")
         elif any(
             abs(delta) > config.max_delta.get(metric_id, 0)
             for metric_id, delta in config.neutral_deltas.items()

@@ -11,7 +11,9 @@ from app import content
 from app.content import (
     CATALOG,
     GENERAL_PUBLIC,
-    GLOBAL_CATEGORIES,
+    MAIN_BENEFIT,
+    MAIN_COST,
+    MAX_LIMIT,
     METRICS,
     OTHER_CHOICE,
     SESSION_LIMIT,
@@ -33,22 +35,28 @@ def test_every_topic_puts_the_same_total_at_stake() -> None:
     assert {sum(config.max_delta.values()) for config in CATALOG} == {TOPIC_STAKE}
 
 
-def test_no_metric_can_reach_its_bounds_in_three_sessions() -> None:
-    """Up to three sessions the best possible score is the same for every draw (ADR 0010).
-    Longer games can reach a bound, and the 0-100 range then cuts part of the stake."""
+def test_no_metric_can_pass_its_bounds_in_the_longest_game() -> None:
+    """The 0-100 range never cuts a change, so it takes nothing from a topic's stake (ADR 0010)."""
     for metric in METRICS:
-        largest = sorted((config.max_delta[metric.id] for config in CATALOG), reverse=True)
-        reach = sum(largest[:3])
+        largest = sorted((config.max_delta.get(metric.id, 0) for config in CATALOG), reverse=True)
+        reach = sum(largest[:SESSION_LIMIT])
         assert metric.min <= metric.initial - reach, metric.id
         assert metric.initial + reach <= metric.max, metric.id
 
 
-def test_every_topic_offers_the_global_categories_and_its_own() -> None:
+def test_every_metric_is_at_stake_in_some_topic() -> None:
+    named = {metric_id for config in CATALOG for metric_id in config.max_delta}
+
+    assert named == {metric.id for metric in METRICS}
+
+
+def test_every_topic_offers_its_metrics_as_benefit_and_cost_and_its_own_category() -> None:
     for config in CATALOG:
-        own = [c for c in config.categories if c not in GLOBAL_CATEGORIES]
-        assert set(GLOBAL_CATEGORIES) <= set(config.categories), config.topic.id
-        assert [c.id for c in own] == ["most_affected"], config.topic.id
-        assert GENERAL_PUBLIC in own[0].choices, config.topic.id
+        by_id = {c.id: c for c in config.categories}
+        assert list(by_id) == [MAIN_BENEFIT, MAIN_COST, "most_affected"], config.topic.id
+        assert by_id[MAIN_BENEFIT].choices == tuple(config.max_delta), config.topic.id
+        assert by_id[MAIN_COST].choices == tuple(config.max_delta), config.topic.id
+        assert GENERAL_PUBLIC in by_id["most_affected"].choices, config.topic.id
 
 
 def frontend_labels(name: str) -> set[str]:
@@ -67,6 +75,9 @@ def test_every_category_and_choice_has_a_turkish_label_in_the_frontend() -> None
     assert (choices | {OTHER_CHOICE}) - frontend_labels("CHOICE_LABELS") == set()
 
 
+UNUSED_BY_FIRST_TOPIC = next(m.id for m in METRICS if m.id not in CATALOG[0].max_delta)
+
+
 def first_topic_changed(**changes) -> tuple:
     return (replace(CATALOG[0], **changes), *CATALOG[1:])
 
@@ -76,13 +87,26 @@ def first_topic_changed(**changes) -> tuple:
     [
         pytest.param(CATALOG[:4], "5 are needed", id="too-few-topics"),
         pytest.param((*CATALOG, CATALOG[0]), "Topic ids repeat", id="repeated-topic"),
+        pytest.param(first_topic_changed(max_delta={}), "names no metric", id="no-limit"),
         pytest.param(
-            first_topic_changed(max_delta={METRICS[0].id: 10}), "max_delta", id="missing-limit"
+            first_topic_changed(max_delta=CATALOG[0].max_delta | {"party_prestige": 0}),
+            "unknown metrics ['party_prestige']",
+            id="unknown-metric",
         ),
         pytest.param(
             first_topic_changed(max_delta={m.id: 0 for m in METRICS}),
             "positive",
             id="zero-limit",
+        ),
+        pytest.param(
+            first_topic_changed(max_delta={METRICS[0].id: MAX_LIMIT + 1}),
+            f"at most {MAX_LIMIT}",
+            id="limit-above-the-largest",
+        ),
+        pytest.param(
+            first_topic_changed(max_delta={METRICS[0].id: 10}),
+            f"add up to {TOPIC_STAKE}",
+            id="stake-too-small",
         ),
         pytest.param(
             first_topic_changed(
@@ -110,13 +134,13 @@ def first_topic_changed(**changes) -> tuple:
             id="unknown-claim-rule",
         ),
         pytest.param(
-            first_topic_changed(neutral_deltas={METRICS[0].id: 0}),
-            "neutral_deltas",
-            id="missing-neutral-delta",
+            first_topic_changed(neutral_deltas={UNUSED_BY_FIRST_TOPIC: 0}),
+            "not in max_delta",
+            id="neutral-delta-of-another-metric",
         ),
         pytest.param(
             first_topic_changed(
-                neutral_deltas={m.id: CATALOG[0].max_delta[m.id] + 1 for m in METRICS}
+                neutral_deltas={m: limit + 1 for m, limit in CATALOG[0].max_delta.items()}
             ),
             "within max_delta",
             id="neutral-delta-beyond-limit",

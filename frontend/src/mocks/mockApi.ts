@@ -246,8 +246,8 @@ function judge(session: Session, metrics: Metric[]): Verdict {
 
   const winningTurn = session.turns.find((t) => t.speaker === (winner === 'opponent' ? 'opponent' : 'player'));
   const categories: CategoryChoice[] = [
-    { category_id: 'main_benefit', choice_id: adoptedSide === 'for' ? 'social' : 'economic' },
-    { category_id: 'main_cost', choice_id: adoptedSide === 'for' ? 'economic' : 'institutional' },
+    { category_id: 'main_benefit', choice_id: adoptedSide === 'for' ? 'public_services' : 'budget' },
+    { category_id: 'main_cost', choice_id: adoptedSide === 'for' ? 'budget' : 'public_services' },
   ];
 
   const sign = winner === 'player' ? 1 : -1;

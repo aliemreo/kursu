@@ -14,7 +14,7 @@ from app import ai
 from app import game as rules
 from app.ai.llm_judge import PROMPT_VERSION
 from app.config import Settings, settings
-from app.content import CATALOG, OTHER_CHOICE
+from app.content import CATALOG, METRIC_BY_ID, OTHER_CHOICE
 
 CONFIG = CATALOG[0]
 PLAYER_TEXT = "Ücretsiz ulaşım, öğrencilerin okula devamını artırır."
@@ -168,6 +168,11 @@ def test_stage_2_gets_the_verdict_and_the_limits_but_no_transcript(server: FakeS
     data = server.data(1)
     assert data["max_change"] == CONFIG.max_delta
     assert data["verdict"]["victory_strength"] == "clear"
+    # Both stages say what the topic's metrics measure, and only those metrics.
+    for stage in (0, 1):
+        meanings = server.data(stage)["metrics"]
+        assert list(meanings) == list(CONFIG.max_delta)
+        assert meanings == {m: METRIC_BY_ID[m].description for m in CONFIG.max_delta}
     assert OPPONENT_TEXT not in json.dumps(data, ensure_ascii=False)
 
 
