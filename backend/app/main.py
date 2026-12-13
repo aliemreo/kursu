@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__, ai
-from app.api import auth, games, health, leaderboard, topics
+from app.api import auth, games, health, leaderboard, research, topics
 from app.errors import ApiError, api_error_handler
 
 # The app's own log lines (model calls and their timing, failures) at INFO: uvicorn configures
@@ -40,3 +40,4 @@ app.include_router(auth.router, prefix="/api/v1")
 app.include_router(topics.router, prefix="/api/v1")
 app.include_router(games.router, prefix="/api/v1")
 app.include_router(leaderboard.router, prefix="/api/v1")
+app.include_router(research.router, prefix="/api/v1")

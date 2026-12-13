@@ -12,6 +12,8 @@ class Health(BaseModel):
     version: str
     environment: str
     llm_provider: str
+    research_provider: str
+    answer_provider: str
 
 
 @router.get("/health", response_model=Health)
@@ -22,4 +24,6 @@ def health() -> Health:
         version=__version__,
         environment=settings.app_env,
         llm_provider=settings.llm_provider,
+        research_provider=settings.research_provider,
+        answer_provider=settings.research_answer_provider,
     )

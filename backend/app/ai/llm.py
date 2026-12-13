@@ -19,9 +19,15 @@ def chat_model(
     api_key: str = "",
     temperature: float | None = 0,
     max_tokens: int | None = None,
+    max_retries: int = 0,
+    reasoning_effort: str | None = None,
+    extra_body: dict[str, Any] | None = None,
 ) -> ChatOpenAI:
     """`base_url` and `api_key` default to LLM_BASE_URL and LLM_API_KEY. A `temperature` of
-    None is not sent, so the server's own sampling settings apply."""
+    None is not sent, so the server's own sampling settings apply. `max_retries` is the
+    client's own retry of a busy or rate-limited server; `reasoning_effort` is sent only when
+    set; `extra_body` adds server-specific fields to every request (for example DeepSeek's
+    {"thinking": {"type": "disabled"}})."""
     return ChatOpenAI(
         model=model,
         # Always set explicitly, so a call never falls back to api.openai.com or to an
@@ -31,7 +37,9 @@ def chat_model(
         temperature=temperature,
         max_tokens=max_tokens,
         timeout=settings.ai_timeout_seconds,
-        max_retries=0,  # the game engine retries
+        max_retries=max_retries,  # 0 for the game: the game engine retries
+        reasoning_effort=reasoning_effort,
+        extra_body=extra_body,
         http_client=http_client,
     )
 

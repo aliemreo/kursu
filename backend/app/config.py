@@ -56,6 +56,31 @@ class Settings(BaseSettings):
     # stages) gives up after evaluation_budget_seconds, below the frontend's 120 s.
     judge_retries: int = 1
     evaluation_budget_seconds: float = 100
+    # The study room (ADR 0011): "mock" searches the curated excerpts, "http" the local
+    # retrieval service of rag/app/api.py at research_base_url. A search waits at most
+    # research_timeout_seconds (the service needs about 1 s on the GPU, 5 s on the CPU).
+    research_provider: Literal["mock", "http"] = "mock"
+    research_base_url: str = "http://127.0.0.1:8092"
+    research_timeout_seconds: float = 15
+    # Names and parties of speakers from the record, shown only in the study room. Off: the
+    # API returns null for both and the page shows the role.
+    research_show_speaker_names: bool = True
+    # Written answers in the study room (ADR 0012): "off", "mock" (deterministic, no model) or
+    # "openai-compatible" (for example Gemini's OpenAI-compatible endpoint). Without its own
+    # base URL the answer model uses llm_base_url and llm_api_key; with it, only
+    # research_answer_api_key is sent there. research_answer_output and
+    # research_answer_reasoning_effort ("" = not sent) tune the call; a player may ask
+    # research_answer_per_minute questions a minute.
+    research_answer_provider: Literal["off", "mock", "openai-compatible"] = "mock"
+    research_answer_base_url: str = ""
+    research_answer_api_key: str = ""
+    research_answer_model: str = ""
+    research_answer_output: Literal["json_schema", "json_object"] = "json_schema"
+    research_answer_reasoning_effort: str = ""
+    # Server-specific request fields as a JSON object, e.g. {"thinking": {"type": "disabled"}}
+    # for DeepSeek; "" sends none.
+    research_answer_extra_body: str = ""
+    research_answer_per_minute: int = 6
 
     @property
     def active_judge_provider(self) -> str:
@@ -82,6 +107,30 @@ class Settings(BaseSettings):
             self.llm_base_url and self.judge_model
         ):
             raise ValueError("The openai-compatible judge needs LLM_BASE_URL and JUDGE_MODEL")
+        return self
+
+    @model_validator(mode="after")
+    def extra_body_is_a_json_object(self) -> "Settings":
+        if self.research_answer_extra_body:
+            import json
+
+            try:
+                value = json.loads(self.research_answer_extra_body)
+            except ValueError as exc:
+                raise ValueError("RESEARCH_ANSWER_EXTRA_BODY is not valid JSON") from exc
+            if not isinstance(value, dict):
+                raise ValueError("RESEARCH_ANSWER_EXTRA_BODY must be a JSON object")
+        return self
+
+    @model_validator(mode="after")
+    def require_an_answer_model(self) -> "Settings":
+        if self.research_answer_provider == "openai-compatible" and not (
+            (self.research_answer_base_url or self.llm_base_url) and self.research_answer_model
+        ):
+            raise ValueError(
+                "The openai-compatible answer model needs RESEARCH_ANSWER_BASE_URL (or "
+                "LLM_BASE_URL) and RESEARCH_ANSWER_MODEL"
+            )
         return self
 
     @model_validator(mode="after")

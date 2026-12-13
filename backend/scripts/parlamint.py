@@ -26,6 +26,8 @@ class CorpusSpeech:
     date: str
     role: str  # Chairperson, Regular or Guest
     minister: bool
+    # government, opposition or other, as rag/ derives it (rag/README.md, Step 0 decision a)
+    bloc: str
     text: str
 
 
@@ -58,6 +60,19 @@ def read_corpus(archive: Path) -> Iterator[CorpusSpeech]:
             yield from join_sitting(text, meta)
 
 
+# From 2018 MHP has party status "-" but sides with the government (Cumhur İttifakı).
+GOVERNMENT_WHEN_STATUS_DASH = {"MHP"}
+
+
+def bloc_of(row: dict[str, str]) -> str:
+    status = row.get("Party_status", "-")
+    if row.get("Speaker_minister") == "Minister" or status == "Coalition":
+        return "government"
+    if status == "-" and row.get("Speaker_party", "-") in GOVERNMENT_WHEN_STATUS_DASH:
+        return "government"
+    return "opposition" if status == "Opposition" else "other"
+
+
 def join_sitting(text: str, meta: str) -> Iterator[CorpusSpeech]:
     texts = dict(line.split("\t", 1) for line in text.splitlines() if "\t" in line)
     for row in csv.DictReader(io.StringIO(meta), delimiter="\t", quoting=csv.QUOTE_NONE):
@@ -67,6 +82,7 @@ def join_sitting(text: str, meta: str) -> Iterator[CorpusSpeech]:
                 date=row["Date"],
                 role=row["Speaker_role"],
                 minister=row["Speaker_minister"] == "Minister",
+                bloc=bloc_of(row),
                 text=texts[row["ID"]].strip(),
             )
 
@@ -87,7 +103,7 @@ def search(archive: Path, pattern: str, context: int) -> None:
 
 
 def verify(archive: Path) -> int:
-    """Check that every curated excerpt is verbatim, with the right date and role."""
+    """Check that every curated excerpt is verbatim, with the right date, role and bloc."""
     from app.speeches import SPEECHES
 
     wanted = {speech.speech_id for speech in SPEECHES}
@@ -104,6 +120,8 @@ def verify(archive: Path) -> int:
             problems.append(f"{speech.speech_id}: the date is {source.date}")
         if (speech.speaker_role == "Bakan") != source.minister:
             problems.append(f"{speech.speech_id}: wrong speaker role")
+        if speech.bloc != source.bloc:
+            problems.append(f"{speech.speech_id}: the bloc is {source.bloc}")
     print("\n".join(problems) or f"All {len(SPEECHES)} excerpts match the corpus")
     return 1 if problems else 0
 

@@ -3,6 +3,9 @@
 Source: ParlaMint-TR 5.0, http://hdl.handle.net/11356/2004, licensed under CC BY 4.0. The
 excerpts are verbatim; scripts/parlamint.py checks them against the corpus. Speakers appear by
 role, never by name or party (NFR-10).
+
+`bloc` is the speaker's side in parliament on that date (government or opposition, as the
+retrieval index derives it, rag/README.md); the study room (ADR 0011) groups excerpts by it.
 """
 
 import datetime as dt
@@ -12,6 +15,7 @@ from typing import Literal
 from app.schemas import Side
 
 SpeakerRole = Literal["Milletvekili", "Bakan"]
+Bloc = Literal["government", "opposition"]
 
 
 @dataclass(frozen=True)
@@ -22,16 +26,22 @@ class Speech:
     side: Side
     speech_id: str
     date: dt.date
+    bloc: Bloc
     speaker_role: SpeakerRole
     excerpt: str
 
 
 def _speech(
-    topic_id: str, side: Side, speech_id: str, speaker_role: SpeakerRole, excerpt: str
+    topic_id: str,
+    side: Side,
+    speech_id: str,
+    bloc: Bloc,
+    speaker_role: SpeakerRole,
+    excerpt: str,
 ) -> Speech:
     # Corpus ids start with the sitting's date: tbmm-2022-10-05sit01spe0168par0863.
     date = dt.date.fromisoformat(speech_id.removeprefix("tbmm-")[:10])
-    return Speech(topic_id, side, speech_id, date, speaker_role, excerpt)
+    return Speech(topic_id, side, speech_id, date, bloc, speaker_role, excerpt)
 
 
 SPEECHES: tuple[Speech, ...] = (
@@ -39,6 +49,7 @@ SPEECHES: tuple[Speech, ...] = (
         "public-transport",
         "for",
         "tbmm-2022-10-05sit01spe0168par0863",
+        "opposition",
         "Milletvekili",
         "Eğitim, sağlık ve ulaşım gibi bu tür hizmetlerin tümüyle kamu hizmeti olarak "
         "görülmesi gerekiyor.",
@@ -47,6 +58,7 @@ SPEECHES: tuple[Speech, ...] = (
         "public-transport",
         "for",
         "tbmm-2022-10-12sit01spe0097par0366",
+        "opposition",
         "Milletvekili",
         "Orta, az gelir grubuna mensup öğrenci gençlerin barınma, beslenme, ulaşım, eğitim "
         "giderlerini karşılayamadığı; spor ve kültürel sanat faaliyetlerine katılamadığı da "
@@ -56,6 +68,7 @@ SPEECHES: tuple[Speech, ...] = (
         "public-transport",
         "against",
         "tbmm-2021-01-27sit03spe0102par0011",
+        "opposition",
         "Milletvekili",
         "Türkiye genelinde ve Nevşehir’de şehir içi taşımacılık yapan özel halk otobüsleri 30 "
         "kaleme yaklaşan bedava kartlarla seyahat eden yolculardan dolayı ciddi zarara "
@@ -68,6 +81,7 @@ SPEECHES: tuple[Speech, ...] = (
         "public-transport",
         "against",
         "tbmm-2022-02-01sit03spe0172par0278",
+        "government",
         "Milletvekili",
         "Şehirlerimizin çevre dostu, akıllı şehirler hâline getirilmesi için yeşil bina "
         "uygulamaları ile toplu taşıma, raylı sistem ve demir yolunu yaygınlaştırmalıyız.",
@@ -76,6 +90,7 @@ SPEECHES: tuple[Speech, ...] = (
         "renewable-energy",
         "for",
         "tbmm-2019-12-12sit05spe0362par0009",
+        "government",
         "Milletvekili",
         "Yenilenebilir enerji, arz güvenliği ve kaynak çeşitliliğinin yanı sıra, düşük "
         "karbonlu ekonomiye geçiş, sürdürülebilir kalkınmaya katkısı açısından ilk "
@@ -85,6 +100,7 @@ SPEECHES: tuple[Speech, ...] = (
         "renewable-energy",
         "for",
         "tbmm-2018-12-12sit03spe0143par0049",
+        "opposition",
         "Milletvekili",
         "Bu politikalar yenilenebilir enerji kaynaklarıyla desteklenirse, çevreyi ve insan "
         "yaşamını merkezine alırsa hem yaşanabilir bir dünya hem de ithalatın azaldığı, "
@@ -94,6 +110,7 @@ SPEECHES: tuple[Speech, ...] = (
         "renewable-energy",
         "against",
         "tbmm-2018-04-18sit01spe0002par0017",
+        "government",
         "Milletvekili",
         "Rüzgâra da ihtiyaç var, güneşe de ihtiyaç var ama şunu unutmayın: Nükleer enerji "
         "kesintisiz enerji demektir; üç yüz altmış beş günün üç yüz altmış beş günü enerji "
@@ -103,6 +120,7 @@ SPEECHES: tuple[Speech, ...] = (
         "renewable-energy",
         "against",
         "tbmm-2017-12-11sit01spe0023par0181",
+        "opposition",
         "Milletvekili",
         "Enerjinin tüm tüketicilere yeterli, kaliteli, sürekli, düşük maliyetli ve "
         "sürdürülebilir bir şekilde sunulması temel bir enerji politikası olmalıdır.",
@@ -111,6 +129,7 @@ SPEECHES: tuple[Speech, ...] = (
         "remote-work",
         "for",
         "tbmm-2021-01-26sit04spe0216par0046",
+        "government",
         "Milletvekili",
         "Gelinen noktada, AR-GE ve yenilik faaliyetlerinin yalnızca dört duvar arasında "
         "yapılmakla sınırlı tutulabilecek faaliyetler olmadığını, uzaktan esnek çalışmayla "
@@ -120,6 +139,7 @@ SPEECHES: tuple[Speech, ...] = (
         "remote-work",
         "for",
         "tbmm-2016-03-09sit03spe0177par0042",
+        "government",
         "Milletvekili",
         "Esnek çalışma imkânı tanıyan ve beraberinde geçici iş ilişkisi kurma ve uzaktan "
         "çalışma haklarını getiren tasarının hayata geçirilmesiyle birlikte, ben inanıyorum ki"
@@ -130,6 +150,7 @@ SPEECHES: tuple[Speech, ...] = (
         "remote-work",
         "against",
         "tbmm-2021-03-16sit02spe0133par0193",
+        "opposition",
         "Milletvekili",
         "Evden çalışınca mesai ve zaman kısıtları ortadan kalktı. Sanki hiçbir sınır ve "
         "çalışanın da hakkı yokmuş gibi davranılmaya başlandı.",
@@ -138,6 +159,7 @@ SPEECHES: tuple[Speech, ...] = (
         "remote-work",
         "against",
         "tbmm-2021-12-11sit03spe0213par0250",
+        "government",
         "Milletvekili",
         "Tapu ve Kadastro Genel Müdürlüğü, gayrimenkullere ait mülkiyet bilgilerinin "
         "muhafazasında, güncellenmesinde teknolojiyi de kullanarak vatandaşımıza kaliteli "
@@ -149,6 +171,7 @@ SPEECHES: tuple[Speech, ...] = (
         "school-meals",
         "for",
         "tbmm-2022-11-15sit01spe0113par0456",
+        "opposition",
         "Milletvekili",
         "Yoksulluk çocukların sağlığını etkiliyor ve özellikle bedensel, zihinsel ve duygusal "
         "gelişimine zarar veriyor.",
@@ -157,6 +180,7 @@ SPEECHES: tuple[Speech, ...] = (
         "school-meals",
         "for",
         "tbmm-2020-03-10sit01spe0062par0362",
+        "opposition",
         "Milletvekili",
         "Dolayısıyla bu problemi çözmek adına sadece üniversitelerde değil, ilkokuldan "
         "başlayarak üniversiteleri de kapsayacak bir şekilde ücretsiz yemek uygulamasını "
@@ -166,6 +190,7 @@ SPEECHES: tuple[Speech, ...] = (
         "school-meals",
         "against",
         "tbmm-2022-11-15sit01spe0118par0490",
+        "government",
         "Milletvekili",
         "Türkiye genelinde yeni projeyle 60 bin öğrencimize bir öğünlük beslenme yardımı "
         "yapılıyor, 1,5 milyon taşımalı öğrencimize de her gün bir öğün yemek zaten "
@@ -176,6 +201,7 @@ SPEECHES: tuple[Speech, ...] = (
         "school-meals",
         "against",
         "tbmm-2014-11-05sit03spe0094par0203",
+        "government",
         "Bakan",
         "Şimdi, bu yıldan itibaren bir okulda taşımalı gelen öğrencilere yemek veriliyorsa, "
         "ihtiyacı olan, talep eden, taşımayla gelmeyen öğrencilere de o yemek imkânı "
@@ -185,6 +211,7 @@ SPEECHES: tuple[Speech, ...] = (
         "urban-green",
         "for",
         "tbmm-2020-12-12sit01spe0027par0248",
+        "government",
         "Milletvekili",
         "Dünya Sağlık Örgütü şehirlerde kişi başına düşen yeşil alanın en az 9 metrekare "
         "olması gerektiğini, 10 ila 15 metrekarenin ise ideal olduğunu belirtmektedir. "
@@ -196,6 +223,7 @@ SPEECHES: tuple[Speech, ...] = (
         "urban-green",
         "for",
         "tbmm-2019-07-03sit02spe0337par0990",
+        "opposition",
         "Milletvekili",
         "Ülkemizde kişi başına düşmesi gereken yeşil alan miktarı 15 metrekare olması "
         "gerekirken ne yazık ki 8 metrekare.",
@@ -204,6 +232,7 @@ SPEECHES: tuple[Speech, ...] = (
         "urban-green",
         "against",
         "tbmm-2014-09-01sit02spe0010par0100",
+        "government",
         "Milletvekili",
         "Kaliteli ve ekonomik konut arzını temin etmek üzere yeterli altyapısı hazır arsa "
         "geliştirilmesine önem verecek, kendi konutunu yapanlara kapsamlı teknik destek "
@@ -213,6 +242,7 @@ SPEECHES: tuple[Speech, ...] = (
         "urban-green",
         "against",
         "tbmm-2021-03-03sit02spe0243par0227",
+        "opposition",
         "Milletvekili",
         "Bugün geleneksel kalabalık ailelerin yerini çekirdek ailelerin alması, eğitim ve iş "
         "nedeniyle göçler, aynı evde yaşama tercihi, konut ihtiyacına olan talebi artırıyor "
