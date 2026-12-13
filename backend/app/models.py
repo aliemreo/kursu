@@ -37,6 +37,10 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+    # Set when the link in the verification email is opened; the account can log in only then.
+    email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # When the last verification email was sent, so that resending is limited to one a minute.
+    verification_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Game(Base):

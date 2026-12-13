@@ -36,6 +36,9 @@ Requirements: Python 3.12, Node.js 22 and a PostgreSQL database on [Neon](https:
 2. In `.env`, set:
    - `DATABASE_URL`: the Neon connection string from *Dashboard > Connect*, with connection pooling turned off (no `-pooler` in the host) and `?sslmode=require` kept.
    - `JWT_SECRET`: a random value, e.g. from `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+   - Nothing for email in development: a new account must open the link in its verification email
+     before it can log in, and with `MAIL_BACKEND=console` (the default) that link is written to
+     the backend's log instead of being sent. Real sending needs the `SMTP_*` settings (ADR 0014).
 3. Start the backend and the frontend in two terminals:
 
 ```bash

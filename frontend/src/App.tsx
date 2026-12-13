@@ -5,6 +5,7 @@ import { MockBanner } from './components/layout/MockBanner';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { LoginPage } from './features/auth/LoginPage';
 import { RegisterPage } from './features/auth/RegisterPage';
+import { VerifyEmailPage } from './features/auth/VerifyEmailPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { DebatePage } from './features/debate/DebatePage';
 import { LeaderboardPage } from './features/leaderboard/LeaderboardPage';
@@ -21,6 +22,7 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
 
         {/* Çalışma Salonu kapağı herkese açık; arama ve kartlar giriş ister. */}
         <Route element={<AppLayout />}>

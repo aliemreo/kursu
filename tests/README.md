@@ -12,6 +12,7 @@ tests/
     game/           Game rules without the API: topic catalog, speaking order, judge reports
     corpus/         Curated ParlaMint-TR excerpts and the corpus tool
     research/       Study room API: mock provider, the http provider against a fake service, excerpts
+    mail/           Verification emails and the console and SMTP senders (no mail server)
     db/             Migrations match the models, have a single head and can be rolled back
 ```
 

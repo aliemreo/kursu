@@ -33,7 +33,12 @@ import type {
  */
 export interface KursuApi {
   health(): Promise<HealthResponse>;
-  register(payload: Registration): Promise<AuthResult>;
+  /** Hesabı açar ve doğrulama e-postası gönderir; token döndürmez (sözleşme 0.7.0). */
+  register(payload: Registration): Promise<User>;
+  /** E-posta bağlantısındaki token ile hesabı doğrular. Tekrar doğrulamak da başarılıdır. */
+  verifyEmail(token: string): Promise<void>;
+  /** Doğrulama e-postasını yeniden ister. Hesap olsun olmasın yanıt aynıdır. */
+  resendVerification(email: string): Promise<void>;
   login(payload: Credentials): Promise<AuthResult>;
   logout(): Promise<void>;
   me(): Promise<User>;

@@ -1,5 +1,5 @@
 /*
- * Frontend ile backend arasındaki veri sözleşmesi. contracts/openapi.yaml (v0.6.0) ile birebir
+ * Frontend ile backend arasındaki veri sözleşmesi. contracts/openapi.yaml (v0.7.0) ile birebir
  * aynı alan adlarını kullanır; sözleşme değişirse önce orası, sonra bu dosya güncellenir.
  * Mock ve gerçek API bu tipleri kullanır.
  */
@@ -36,7 +36,9 @@ export type ErrorCode =
   | 'RESEARCH_UNAVAILABLE'
   | 'SPEECH_NOT_FOUND'
   | 'ANSWER_UNAVAILABLE'
-  | 'ANSWER_RATE_LIMITED';
+  | 'ANSWER_RATE_LIMITED'
+  | 'EMAIL_NOT_VERIFIED'
+  | 'INVALID_VERIFICATION_TOKEN';
 
 /** Hata gövdesi. 422 doğrulama hatalarında `detail` bir listedir ve `code` yoktur. */
 export interface ApiErrorBody {
@@ -69,6 +71,16 @@ export interface User {
   created_at: string;
 }
 
+/** E-posta doğrulama bağlantısındaki token. */
+export interface EmailVerification {
+  token: string;
+}
+
+export interface VerificationResend {
+  email: string;
+}
+
+/** Girişte döner. Kayıt token döndürmez: hesap e-posta doğrulanınca giriş yapabilir. */
 export interface AuthResult {
   access_token: string;
   token_type: string;

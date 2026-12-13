@@ -59,6 +59,10 @@ interface StoredUser {
   user: User;
   password: string;
   tokenVersion: number;
+  /** false: e-posta henüz doğrulanmadı. Eski kayıtlarda alan yoktur; onlar doğrulanmış sayılır. */
+  verified?: boolean;
+  /** Son doğrulama e-postasının zamanı (ms); backend gibi en fazla dakikada bir gönderilir. */
+  verificationSentAt?: number;
 }
 
 interface ClientTurn {
@@ -78,6 +82,8 @@ interface MockState {
   users: StoredUser[];
   tokens: Record<string, { userId: string; version: number }>;
   games: Record<string, StoredGame>;
+  /** Doğrulama bağlantılarındaki token'lar ve hesapları. */
+  verificationTokens?: Record<string, string>;
 }
 
 function loadState(): MockState {
@@ -101,6 +107,7 @@ function persist(): void {
 }
 
 const state: MockState = loadState();
+state.verificationTokens ??= {};
 if (state.users.length === 0) {
   state.users.push({
     user: {
@@ -154,6 +161,31 @@ function sessionOf(entry: StoredGame, sessionNo: number): Session {
   const session = entry.game.sessions[sessionNo - 1];
   if (!session) fail(404, 'SESSION_NOT_FOUND');
   return session;
+}
+
+/**
+ * Mock modda e-posta gönderilmez: doğrulama bağlantıları burada tutulur ve ekranda gösterilir
+ * (gerçek backend'de MAIL_BACKEND=console bunları loga yazar).
+ */
+const verificationLinks: { email: string; link: string }[] = [];
+
+/** Mock modda bir adrese gönderilen son doğrulama bağlantısı (uygulama içi yol). */
+export function mockVerificationLink(email: string): string | undefined {
+  const address = email.trim().toLowerCase();
+  return verificationLinks.filter((entry) => entry.email === address).at(-1)?.link;
+}
+
+const RESEND_INTERVAL_MS = 60_000;
+
+function sendVerification(stored: StoredUser): void {
+  stored.verificationSentAt = Date.now();
+  const token = `mock-verify-${newUuid()}`;
+  state.verificationTokens![token] = stored.user.id;
+  persist();
+  verificationLinks.push({
+    email: stored.user.email,
+    link: `/verify-email?token=${encodeURIComponent(token)}`,
+  });
 }
 
 function authResult(stored: StoredUser): AuthResult {
@@ -364,10 +396,29 @@ export const mockApi: KursuApi = {
       user: { id: newUuid(), email, username, created_at: nowIso() },
       password: payload.password,
       tokenVersion: 0,
+      verified: false,
     };
     state.users.push(stored);
     persist();
-    return authResult(stored);
+    sendVerification(stored);
+    return clone(stored.user);
+  },
+
+  async verifyEmail(token) {
+    await wait();
+    const userId = state.verificationTokens![token];
+    const stored = state.users.find((u) => u.user.id === userId);
+    if (!stored) fail(400, 'INVALID_VERIFICATION_TOKEN');
+    stored.verified = true;
+    persist();
+  },
+
+  async resendVerification(email) {
+    await wait();
+    const stored = state.users.find((u) => u.user.email === email.trim().toLowerCase());
+    // Backend gibi: yanıt her durumda aynıdır, yalnızca doğrulanmamış hesaba bağlantı gider.
+    const due = Date.now() - (stored?.verificationSentAt ?? 0) >= RESEND_INTERVAL_MS;
+    if (stored && stored.verified === false && due) sendVerification(stored);
   },
 
   async login(payload) {
@@ -377,6 +428,7 @@ export const mockApi: KursuApi = {
     if (!stored || stored.password !== payload.password) {
       throw new ApiError(401, 'REQUEST_FAILED', messageFor(401, undefined, 'Wrong email or password'));
     }
+    if (stored.verified === false) fail(403, 'EMAIL_NOT_VERIFIED');
     return authResult(stored);
   },
 

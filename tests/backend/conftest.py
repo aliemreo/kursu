@@ -1,6 +1,8 @@
+import re
 import secrets
 from collections.abc import Callable, Iterator
 from typing import Any
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from fastapi.testclient import TestClient
@@ -8,6 +10,7 @@ from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app import mail
 from app.db import Base, get_db
 from app.main import app
 
@@ -47,16 +50,55 @@ def client(db_session: Session) -> Iterator[TestClient]:
     app.dependency_overrides.clear()
 
 
+@pytest.fixture(autouse=True)
+def outbox(monkeypatch: pytest.MonkeyPatch) -> list[mail.Email]:
+    """The emails the backend sent. Nothing leaves a test, whatever MAIL_BACKEND says."""
+    sent: list[mail.Email] = []
+    monkeypatch.setattr(mail, "deliver", sent.append)
+    return sent
+
+
 @pytest.fixture
-def register(client: TestClient) -> Callable[[str], Headers]:
-    """Registers an account and returns its authorization header."""
+def verification_token(outbox: list[mail.Email]) -> Callable[[str], str]:
+    """The token in the link of the last verification email sent to an address."""
+
+    def verification_token(address: str) -> str:
+        email = next(e for e in reversed(outbox) if e.to == address.lower())
+        link = re.search(r"https?://\S+", email.text)
+        assert link, email.text
+        return parse_qs(urlsplit(link.group()).query)["token"][0]
+
+    return verification_token
+
+
+@pytest.fixture
+def verify(client: TestClient, verification_token: Callable[[str], str]) -> Callable[[str], None]:
+    """Opens the link of the last verification email sent to an address."""
+
+    def verify(address: str) -> None:
+        response = client.post(
+            "/api/v1/auth/verify-email", json={"token": verification_token(address)}
+        )
+        assert response.status_code == 204, response.text
+
+    return verify
+
+
+@pytest.fixture
+def register(client: TestClient, verify: Callable[[str], None]) -> Callable[[str], Headers]:
+    """Registers an account, verifies its email, logs it in and returns its authorization
+    header."""
 
     def register(username: str) -> Headers:
+        email = f"{username}@example.com"
         response = client.post(
             "/api/v1/auth/register",
-            json={"email": f"{username}@example.com", "password": PASSWORD, "username": username},
+            json={"email": email, "password": PASSWORD, "username": username},
         )
         assert response.status_code == 201, response.text
+        verify(email)
+        response = client.post("/api/v1/auth/login", json={"email": email, "password": PASSWORD})
+        assert response.status_code == 200, response.text
         return {"Authorization": f"Bearer {response.json()['access_token']}"}
 
     return register

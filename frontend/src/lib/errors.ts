@@ -33,6 +33,10 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   SPEECH_NOT_FOUND: 'Bu konuşma arşivde bulunamadı.',
   ANSWER_UNAVAILABLE: 'Özet şu anda yazılamadı. Bulunan konuşmalar aşağıda; biraz sonra tekrar deneyin.',
   ANSWER_RATE_LIMITED: 'Kısa sürede çok soru sordunuz. Bir dakika sonra tekrar deneyin.',
+  EMAIL_NOT_VERIFIED:
+    'E-posta adresiniz henüz doğrulanmadı. Size gönderdiğimiz bağlantıyı açtıktan sonra giriş yapabilirsiniz.',
+  INVALID_VERIFICATION_TOKEN:
+    'Doğrulama bağlantısı geçersiz ya da süresi dolmuş. Aşağıdan yeni bir bağlantı isteyebilirsiniz.',
 };
 
 /** `code` taşımayan backend yanıtları (ör. kayıt çakışmaları) için `detail` eşlemesi. */
