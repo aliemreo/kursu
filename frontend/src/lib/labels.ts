@@ -52,18 +52,38 @@ export const SESSION_STATUS_LABELS: Record<SessionStatus, string> = {
 };
 
 /**
- * Hakem kategorileri ve seçenekleri. Bilinmeyen kimlikler olduğu gibi gösterilir;
- * gerçek liste WBS-3.4 ile backend'de netleşir.
+ * Hakem kategorileri ve seçenekleri. Bilinmeyen kimlikler olduğu gibi gösterilir.
+ * Kimlikler backend/app/content.py kataloğundan gelir; katalogdaki her kategori ve seçeneğin
+ * burada bir etiketi olmalıdır (tests/backend/game/test_catalog.py bunu denetler).
  */
 export const CATEGORY_LABELS: Record<string, string> = {
   main_benefit: 'Temel kazanım',
   main_cost: 'Temel maliyet',
+  most_affected: 'En çok etkilenen kesim',
 };
 
 export const CHOICE_LABELS: Record<string, string> = {
   social: 'Toplumsal',
   economic: 'Ekonomik',
   institutional: 'Kurumsal',
+  businesses: 'İşletmeler',
+  children: 'Çocuklar',
+  city_residents: 'Kent sakinleri',
+  consumers: 'Tüketiciler',
+  employers: 'İşverenler',
+  families: 'Aileler',
+  future_generations: 'Gelecek kuşaklar',
+  general_public: 'Toplumun geneli',
+  homeowners: 'Konut sahipleri',
+  low_income: 'Dar gelirliler',
+  municipalities: 'Belediyeler',
+  public_budget: 'Kamu bütçesi',
+  public_servants: 'Kamu çalışanları',
+  rural_residents: 'Kırsalda yaşayanlar',
+  small_businesses: 'Esnaf',
+  students: 'Öğrenciler',
+  women_workers: 'Çalışan kadınlar',
+  workers: 'Çalışanlar',
   other: 'Diğer',
 };
 

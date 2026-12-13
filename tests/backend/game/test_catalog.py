@@ -1,25 +1,70 @@
 """The topic catalog, its validator and topic assignment (FR-04, FR-17), without the API."""
 
 import random
+import re
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
 from app import content
 from app.content import (
     CATALOG,
+    GENERAL_PUBLIC,
+    GLOBAL_CATEGORIES,
     METRICS,
     OTHER_CHOICE,
     SESSION_LIMIT,
+    TOPIC_STAKE,
     Category,
     pick_topics,
     validate_catalog,
 )
 from app.schemas import Positions
 
+LABELS = Path(__file__).resolve().parents[3] / "frontend" / "src" / "lib" / "labels.ts"
+
 
 def test_catalog_is_valid() -> None:
     assert validate_catalog(CATALOG, METRICS) == []
+
+
+def test_every_topic_puts_the_same_total_at_stake() -> None:
+    assert {sum(config.max_delta.values()) for config in CATALOG} == {TOPIC_STAKE}
+
+
+def test_no_metric_can_reach_its_bounds_in_three_sessions() -> None:
+    """Up to three sessions the best possible score is the same for every draw (ADR 0010).
+    Longer games can reach a bound, and the 0-100 range then cuts part of the stake."""
+    for metric in METRICS:
+        largest = sorted((config.max_delta[metric.id] for config in CATALOG), reverse=True)
+        reach = sum(largest[:3])
+        assert metric.min <= metric.initial - reach, metric.id
+        assert metric.initial + reach <= metric.max, metric.id
+
+
+def test_every_topic_offers_the_global_categories_and_its_own() -> None:
+    for config in CATALOG:
+        own = [c for c in config.categories if c not in GLOBAL_CATEGORIES]
+        assert set(GLOBAL_CATEGORIES) <= set(config.categories), config.topic.id
+        assert [c.id for c in own] == ["most_affected"], config.topic.id
+        assert GENERAL_PUBLIC in own[0].choices, config.topic.id
+
+
+def frontend_labels(name: str) -> set[str]:
+    """The keys of one label table in frontend/src/lib/labels.ts."""
+    source = LABELS.read_text(encoding="utf-8")
+    table = re.search(rf"export const {name}[^=]*= \{{(.*?)\n\}};", source, re.S)
+    assert table, f"{name} not found in {LABELS}"
+    return set(re.findall(r"^\s+(\w+):", table.group(1), re.M))
+
+
+def test_every_category_and_choice_has_a_turkish_label_in_the_frontend() -> None:
+    categories = {c.id for config in CATALOG for c in config.categories}
+    choices = {choice for config in CATALOG for c in config.categories for choice in c.choices}
+
+    assert categories - frontend_labels("CATEGORY_LABELS") == set()
+    assert (choices | {OTHER_CHOICE}) - frontend_labels("CHOICE_LABELS") == set()
 
 
 def first_topic_changed(**changes) -> tuple:

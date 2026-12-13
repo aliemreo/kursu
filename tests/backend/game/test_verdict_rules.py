@@ -116,8 +116,9 @@ def test_the_narrative_must_not_be_empty() -> None:
 
 
 def test_a_valid_stage_2_report_passes() -> None:
-    assert check_stage_2(every_metric(LIMIT)) is None
-    assert check_stage_2(every_metric(-LIMIT)) is None
+    # Each metric at its own limit: a topic's limits differ by metric.
+    assert check_stage_2(deltas(*CONFIG.max_delta.items())) is None
+    assert check_stage_2(deltas(*((m, -limit) for m, limit in CONFIG.max_delta.items()))) is None
 
 
 @pytest.mark.parametrize(
