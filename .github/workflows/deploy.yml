@@ -1,0 +1,85 @@
+name: Deploy to staging
+
+# CD (WBS-6.2, UC-12): every commit on main whose CI passed goes to the staging server, which
+# runs the same Docker Compose setup as local development (NFR-08). It can also be started by
+# hand from the Actions tab, for main or another branch. Setup and secrets: docs/staging.md.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or commit to deploy
+        default: main
+        required: true
+
+# One deployment at a time; a newer one waits instead of cancelling a half-finished one.
+concurrency:
+  group: staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    # Only after a green CI run of a push to main (UC-12 pre-condition), or when started by hand.
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: http://${{ vars.STAGING_HOST }}
+    env:
+      REF: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.event.workflow_run.head_sha }}
+      HOST: ${{ vars.STAGING_HOST }}
+      SSH_USER: ${{ vars.STAGING_USER || 'ubuntu' }}
+    steps:
+      # The ref is passed to a shell on the server: allow only branch and commit characters.
+      - name: Check the ref
+        run: |
+          [[ "$REF" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "Invalid ref: $REF" >&2; exit 1; }
+          [ -n "$HOST" ] || { echo "Set the STAGING_HOST variable (docs/staging.md)" >&2; exit 1; }
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REF }}
+
+      - name: SSH key and known host
+        env:
+          SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.STAGING_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/staging
+          chmod 600 ~/.ssh/staging
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Deploy
+        run: |
+          ssh_opts=(-i ~/.ssh/staging -o StrictHostKeyChecking=yes -o BatchMode=yes)
+          scp "${ssh_opts[@]}" deploy/deploy.sh "$SSH_USER@$HOST:/tmp/kursu-deploy.sh"
+          ssh "${ssh_opts[@]}" "$SSH_USER@$HOST" "bash /tmp/kursu-deploy.sh '$REF'"
+
+      # FR-21: the deployed system answers its health check from outside, with the AI provider
+      # it is meant to use.
+      - name: Health check from outside
+        run: |
+          body=$(curl -fsS --retry 5 --retry-delay 3 --retry-all-errors "http://$HOST/api/health")
+          echo "$body"
+          echo "$body" | jq -e '.status == "ok"' > /dev/null
+          {
+            echo "### Staging: http://$HOST"
+            echo
+            echo '```json'
+            echo "$body" | jq .
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the SSH key
+        if: always()
+        run: rm -f ~/.ssh/staging
