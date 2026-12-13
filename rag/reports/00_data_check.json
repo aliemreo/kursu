@@ -1,0 +1,205 @@
+{
+ "counts": {
+  "empty_lines": 0,
+  "rows": 681052,
+  "sittings": 1335,
+  "comments": 65479,
+  "words_raw": 44496319,
+  "interleaved_returns": 290673,
+  "speeches": 359485
+ },
+ "sittings_per_year": {
+  "2011": 56,
+  "2012": 133,
+  "2013": 132,
+  "2014": 135,
+  "2015": 85,
+  "2016": 153,
+  "2017": 118,
+  "2018": 106,
+  "2019": 104,
+  "2020": 117,
+  "2021": 104,
+  "2022": 92
+ },
+ "date_range": [
+  "2011-06-28",
+  "2022-11-17"
+ ],
+ "distinct_headers": 1,
+ "header": [
+  "Text_ID",
+  "ID",
+  "Title",
+  "Date",
+  "Body",
+  "Term",
+  "Session",
+  "Meeting",
+  "Sitting",
+  "Agenda",
+  "Subcorpus",
+  "Lang",
+  "Speaker_role",
+  "Speaker_MP",
+  "Speaker_minister",
+  "Speaker_party",
+  "Speaker_party_name",
+  "Party_status",
+  "Party_orientation",
+  "Speaker_ID",
+  "Speaker_name",
+  "Speaker_gender",
+  "Speaker_birth",
+  "Topic"
+ ],
+ "columns_differing_tr_vs_en": {
+  "Title": 681052,
+  "Body": 681052,
+  "Lang": 681052,
+  "Speaker_role": 681052,
+  "Topic": 681052,
+  "Speaker_party_name": 679854,
+  "Party_orientation": 679854,
+  "Subcorpus": 569289
+ },
+ "values_en": {
+  "Speaker_role": {
+   "Regular": 486197,
+   "Chairperson": 194642,
+   "Guest": 213
+  },
+  "Speaker_MP": {
+   "MP": 677238,
+   "notMP": 3814
+  },
+  "Speaker_minister": {
+   "notMinister": 658123,
+   "Minister": 22929
+  },
+  "Party_status": {
+   "Opposition": 371821,
+   "Coalition": 286045,
+   "-": 23186
+  },
+  "Subcorpus": {
+   "Reference": 536117,
+   "COVID": 111763,
+   "COVID,War": 33172
+  },
+  "Lang": {
+   "Turkish": 681052
+  },
+  "Body": {
+   "Unicameralism": 681052
+  },
+  "Sitting": {
+   "-": 681052
+  },
+  "Agenda": {
+   "-": 681052
+  },
+  "Topic": {
+   "Other": 432663,
+   "Law and Crime": 39525,
+   "Mix": 39494,
+   "Civil Rights": 36493,
+   "Macroeconomics": 19859,
+   "Government Operations": 15803,
+   "International Affairs": 13731,
+   "Agriculture": 10914,
+   "Health": 9475,
+   "Education": 9277,
+   "Labor": 9258,
+   "Defense": 6437,
+   "Domestic Commerce": 5667,
+   "Environment": 5255,
+   "Transportation": 5152,
+   "Housing": 4889,
+   "Energy": 4812,
+   "Public Lands": 3044,
+   "Social Welfare": 2603,
+   "Immigration": 2153,
+   "Technology": 2126,
+   "Culture": 1244,
+   "Foreign Trade": 1178
+  },
+  "Speaker_party": {
+   "AKP": 286045,
+   "CHP": 201425,
+   "HDP": 94447,
+   "MHP": 78278,
+   "IYI": 15246,
+   "BDP": 2201,
+   "-": 1198,
+   "TIP": 693,
+   "Saadet": 413,
+   "EMEP": 276,
+   "BBP": 199,
+   "BDP;DBP": 189,
+   "DBP": 113,
+   "Memleket": 107,
+   "DP": 76,
+   "ANAP": 69,
+   "DEVA": 68,
+   "Zafer": 5,
+   "DYP": 3,
+   "eParti": 1
+  }
+ },
+ "values_tr": {
+  "Speaker_role": {
+   "Normal": 486197,
+   "Başkan": 194642,
+   "Misafir": 213
+  },
+  "Party_status": {
+   "Opposition": 371821,
+   "Coalition": 286045,
+   "-": 23186
+  },
+  "Topic": {
+   "Diğer": 432663,
+   "Hukuk ve Suç": 39525,
+   "Karışık": 39494,
+   "Vatandaşlık Hakları": 36493,
+   "Makro Ekonomi": 19859,
+   "Hükümet İşleyişi": 15803,
+   "Dışişleri": 13731,
+   "Tarım": 10914,
+   "Sağlık": 9475,
+   "Eğitim": 9277,
+   "Çalışma": 9258,
+   "Savunma": 6437,
+   "Yurtiçi Ticaret": 5667,
+   "Çevre": 5255,
+   "Ulaşım": 5152,
+   "Barınma": 4889,
+   "Enerji": 4812,
+   "Kamu Arazileri": 3044,
+   "Sosyal refah": 2603,
+   "Göç": 2153,
+   "Teknoloji": 2126,
+   "Kültür": 1244,
+   "Uluslararası Ticaret": 1178
+  }
+ },
+ "top_comments": {
+  "[[İstanbul]]": 6595,
+  "[[Mikrofon otomatik cihaz tarafından kapatıldı]]": 4372,
+  "[[CHP sıralarından alkışlar]]": 3072,
+  "[[Devam]]": 2923,
+  "[[AK PARTİ sıralarından alkışlar]]": 2201,
+  "[[İzmir]]": 1927,
+  "[[Elektronik cihazla yoklama yapıldı]]": 1813,
+  "[[Ankara]]": 1687,
+  "[[Adana]]": 1584,
+  "[[Bursa]]": 1561,
+  "[[TL]]": 1559,
+  "[[Elektronik cihazla oylama yapıldı]]": 1533,
+  "[[Mersin]]": 1520,
+  "[[Antalya]]": 1206,
+  "[[Manisa]]": 1144
+ },
+ "problems": {}
+}

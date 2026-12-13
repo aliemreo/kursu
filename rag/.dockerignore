@@ -1,0 +1,11 @@
+# Only configs/, scripts/, app/ and requirements-serve.txt go into the image; the data is mounted.
+data
+index
+serve
+build
+reports
+eval
+**/__pycache__
+*.md
+requirements.txt
+requirements-build.txt

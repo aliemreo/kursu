@@ -1,0 +1,31 @@
+# Pinned 2026-10-25. Environment: WSL2 Ubuntu, venv at ~/venvs/kursu-rag created with
+#   uv venv --managed-python --python 3.12 ~/venvs/kursu-rag      (Python 3.12.13)
+# Model weights (HF cache, not in repo): BAAI/bge-m3 @5617a9f, BAAI/bge-reranker-v2-m3 @953dc6f
+
+# Steps 0-2: data
+pandas==3.1.0
+pyarrow==26.0.0
+numpy==2.5.4
+pyyaml==6.0.3
+
+# Report tables (pandas.DataFrame.to_markdown)
+tabulate==0.10.0
+
+# Step 3: indexing and retrieval (versions checked 2026-10-25)
+bm25s==0.3.15
+PyStemmer==3.1.0
+torch==2.14.1              # CUDA 13.0 build (+cu130), the default PyPI wheel; same as finetune/
+sentence-transformers==6.2.0
+transformers==5.20.2
+tokenizers==0.23.3
+huggingface-hub==2.3.0
+safetensors==0.8.0
+nvidia-ml-py==13.615.71    # free-VRAM checks for GPU sharing with the fine-tuned model (scripts/retrieval.py)
+
+# Local test UI (app/search_ui.py); same Gradio version as finetune/
+gradio==6.30.0
+gradio-client==2.7.2
+
+# Local HTTP service for the study room (app/api.py); the versions Gradio installed, pinned (2026-12-12)
+fastapi==0.162.0
+uvicorn==0.54.0

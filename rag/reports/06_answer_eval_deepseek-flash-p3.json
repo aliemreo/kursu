@@ -1,0 +1,3297 @@
+{
+ "run": "2026-12-13 14:51",
+ "complete": true,
+ "remaining": 0,
+ "stopped_at": null,
+ "config": {
+  "research_provider": "http",
+  "rag_mode": "bm25",
+  "model": "deepseek-flash",
+  "prompt_version": "3",
+  "per_side": 8,
+  "tries": 3,
+  "output": "json_object",
+  "reasoning_effort": null,
+  "extra_body": "{\"thinking\": {\"type\": \"disabled\"}}"
+ },
+ "summary": {
+  "questions": 21,
+  "unavailable": 0,
+  "gold_answered": 1.0,
+  "citation_validity": 1.0,
+  "quote_accuracy": 1.0,
+  "quotes": 7,
+  "sentences_with_source": 1.0,
+  "sentences": 120,
+  "both_sides_contested": 1.0,
+  "refusal_correct": 1.0,
+  "answers_with_problems_after_retry": 0.1,
+  "retried": 0.0,
+  "cites_a_judged_relevant_speech": 0.8,
+  "latency_s_p50": 3.8,
+  "latency_s_p95": 4.5
+ },
+ "rows": [
+  {
+   "id": "q04",
+   "type": "contested",
+   "question": "Emeklilikte yaşa takılanların talepleri karşısında iktidar ve muhalefet ne söyledi?",
+   "seconds": 5.194277399976272,
+   "writer_calls": 1,
+   "status": "answered",
+   "problems": [],
+   "sentences": [
+    {
+     "text": "Bakan Faruk Çelik (AKP), emeklilikte yaşa takılanların sorununun popülist bir yaklaşımla değil bilim çevrelerinin öncülüğünde tartışılması gerektiğini, yaşın düşürülmesi yönünde bir bakışın sistemi çökertme riski taşıdığını ve öneri varsa getirilip birlikte değerlendirilebileceğini söyledi.",
+     "sources": [
+      1
+     ],
+     "problems": []
+    },
+    {
+     "text": "Bakan Faruk Çelik (AKP) başka bir konuşmasında yaşa takılanların emekli olamadıkları için ücret alamama ve sağlıktan yararlanma sorunları bulunduğunu belirtmekle birlikte, erken emekliliğe dönüşün popülist bir yaklaşım olduğunu savundu.",
+     "sources": [
+      3
+     ],
+     "problems": []
+    },
+    {
+     "text": "Bakan Süleyman Soylu (AKP), kendisinin de emeklilikte yaşa takılanlardan olduğunu belirterek sosyal güvenlik sisteminin gelir-gider dengesinin gözetilmesi gerektiğini ve bu konuda bir çalışmaları olmadığını, herkesin belirlenen yaşta emekli olacağını ifade etti.",
+     "sources": [
+      7
+     ],
+     "problems": []
+    },
+    {
+     "text": "MHP'li milletvekilleri Arzu Erdem, Cemal Enginyurt, Erkan Akçay ve Mustafa Kalaycı, partilerinin seçim beyannamesinde ve kanun tekliflerinde EYT mağduriyetinin giderilmesi taahhüdüne yer verdiğini, 4447 sayılı Yasa ile hakların gasbedildiğini ve bunun bir lütuf değil hak iadesi olduğunu dile getirdiler.",
+     "sources": [
+      2,
+      5,
+      8,
+      6
+     ],
+     "problems": []
+    },
+    {
+     "text": "CHP'li milletvekilleri Ömer Fethi Gürer, Ahmet Kaya, Fatma Kaplan Hürriyet, Burcu Kayıkcı ve Mehmet Ali Çelebi, EYT'lilerin kazanılmış haklarının gasbedildiğini, mağduriyetin acilen giderilmesi gerektiğini ve sorunun çözülünceye kadar gündemde tutulacağını savundular.",
+     "sources": [
+      9,
+      10,
+      11,
+      12,
+      13
+     ],
+     "problems": []
+    },
+    {
+     "text": "CHP'li Ömer Fethi Gürer, Genel Başkan Kemal Kılıçdaroğlu'nun EYT sorununu çözeceğini söylediğini, iktidarın ise sorunu çözmeyeceğini açıkladığını ve yaş değil prim ile gün esaslı emeklilik sağlanması gerektiğini belirtti.",
+     "sources": [
+      16
+     ],
+     "problems": []
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "speech_id": "tbmm-2014-07-19sit09spe0303",
+     "passage_id": "tbmm-2014-07-19sit09spe0303-c02",
+     "side": "government"
+    },
+    {
+     "n": 2,
+     "speech_id": "tbmm-2018-10-16sit02spe0109",
+     "passage_id": "tbmm-2018-10-16sit02spe0109-c00",
+     "side": "government"
+    },
+    {
+     "n": 3,
+     "speech_id": "tbmm-2012-02-29sit04spe0205",
+     "passage_id": "tbmm-2012-02-29sit04spe0205-c00",
+     "side": "government"
+    },
+    {
+     "n": 4,
+     "speech_id": "tbmm-2018-11-21sit01spe0097",
+     "passage_id": "tbmm-2018-11-21sit01spe0097-c00",
+     "side": "government"
+    },
+    {
+     "n": 5,
+     "speech_id": "tbmm-2018-10-17sit08spe0300",
+     "passage_id": "tbmm-2018-10-17sit08spe0300-c00",
+     "side": "government"
+    },
+    {
+     "n": 6,
+     "speech_id": "tbmm-2018-11-21sit01spe0119",
+     "passage_id": "tbmm-2018-11-21sit01spe0119-c01",
+     "side": "government"
+    },
+    {
+     "n": 7,
+     "speech_id": "tbmm-2016-04-13sit04spe0258",
+     "passage_id": "tbmm-2016-04-13sit04spe0258-c00",
+     "side": "government"
+    },
+    {
+     "n": 8,
+     "speech_id": "tbmm-2018-10-24sit03spe0182",
+     "passage_id": "tbmm-2018-10-24sit03spe0182-c00",
+     "side": "government"
+    },
+    {
+     "n": 9,
+     "speech_id": "tbmm-2019-11-06sit01spe0022",
+     "passage_id": "tbmm-2019-11-06sit01spe0022-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 10,
+     "speech_id": "tbmm-2018-11-21sit01spe0030",
+     "passage_id": "tbmm-2018-11-21sit01spe0030-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 11,
+     "speech_id": "tbmm-2018-11-27sit01spe0029",
+     "passage_id": "tbmm-2018-11-27sit01spe0029-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 12,
+     "speech_id": "tbmm-2017-11-20sit01spe0015",
+     "passage_id": "tbmm-2017-11-20sit01spe0015-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 13,
+     "speech_id": "tbmm-2018-11-28sit01spe0032",
+     "passage_id": "tbmm-2018-11-28sit01spe0032-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 14,
+     "speech_id": "tbmm-2014-07-20sit03spe0187",
+     "passage_id": "tbmm-2014-07-20sit03spe0187-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 15,
+     "speech_id": "tbmm-2013-06-06sit02spe0262",
+     "passage_id": "tbmm-2013-06-06sit02spe0262-c02",
+     "side": "opposition"
+    },
+    {
+     "n": 16,
+     "speech_id": "tbmm-2019-11-26sit01spe0009",
+     "passage_id": "tbmm-2019-11-26sit01spe0009-c00",
+     "side": "opposition"
+    }
+   ],
+   "quotes": 0,
+   "quotes_verified": 0,
+   "both_sides_cited": true,
+   "cites_relevant": true
+  },
+  {
+   "id": "q06",
+   "type": "fact",
+   "question": "Temmuz 2022'deki ara zamla asgari ücret net kaç liraya yükseltildi ve bu rakam nasıl karşılandı?",
+   "seconds": 3.1122367000207305,
+   "writer_calls": 1,
+   "status": "answered",
+   "problems": [],
+   "sentences": [
+    {
+     "text": "Mustafa Elitaş (AKP), 1 Temmuz 2022 tarihinden geçerli olmak üzere net yüzde 30'luk bir asgari ücret artışı gerçekleştirdiklerini, 2022 yılının başındaki yüzde 50'lik artışla birlikte kümülatif olarak yüzde 95'e yakın bir sonuç ortaya çıktığını söyledi.",
+     "sources": [
+      1
+     ],
+     "problems": []
+    },
+    {
+     "text": "Elitaş, asgari ücretin değil asgari ücret kadar bütün ücretlerin vergi dışı kalmasına yönelik düzenlemeyi de anlattı.",
+     "sources": [
+      1
+     ],
+     "problems": []
+    },
+    {
+     "text": "Muhalefet sıralarından Şevin Coşkun (HDP), altı ay önce yapılan yüzde 50 zamla 4.250 TL olan asgari ücretin bugün yoksulluk sınırının 5 kat altında olduğunu ve asgari ücretin altı ay daha sabit kalmasının kabul edilebilir olmadığını savundu.",
+     "sources": [
+      14
+     ],
+     "problems": []
+    },
+    {
+     "text": "Coşkun, iktidarın bu zamla övündüğünü, yeni zam için temmuz ayını işaret ettiğini ancak Cumhurbaşkanının zam için 2023'ün Ocak ayının beklenmesi gerektiğini ifade ettiğini belirtti.",
+     "sources": [
+      14
+     ],
+     "problems": []
+    },
+    {
+     "text": "Oya Ersoy (HDP), en düşük emekli aylığı alanların asgari ücretin ve açlık sınırının altında yaşamaya mahkûm edildiğini, 4.253 lira olan asgari ücrete karşılık en düşük emekli aylığının 2.500 lira olduğunu dile getirdi.",
+     "sources": [
+      11
+     ],
+     "problems": []
+    },
+    {
+     "text": "Orhan Sümer (CHP), TÜRK-İŞ verilerine göre Ocak 2022'de açlık sınırının 4.249 lira, net asgari ücretin 4.253 lira olduğunu ve asgari ücretin son beş yılda toplam kırk bir ay açlık sınırının altında kaldığını aktardı.",
+     "sources": [
+      10
+     ],
+     "problems": []
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "speech_id": "tbmm-2022-07-01sit04spe0239",
+     "passage_id": "tbmm-2022-07-01sit04spe0239-c01",
+     "side": "government"
+    },
+    {
+     "n": 2,
+     "speech_id": "tbmm-2022-03-17sit02spe0178",
+     "passage_id": "tbmm-2022-03-17sit02spe0178-c00",
+     "side": "government"
+    },
+    {
+     "n": 3,
+     "speech_id": "tbmm-2012-05-23sit03spe0147",
+     "passage_id": "tbmm-2012-05-23sit03spe0147-c01",
+     "side": "government"
+    },
+    {
+     "n": 4,
+     "speech_id": "tbmm-2012-12-18sit03spe0230",
+     "passage_id": "tbmm-2012-12-18sit03spe0230-c00",
+     "side": "government"
+    },
+    {
+     "n": 5,
+     "speech_id": "tbmm-2022-11-03sit02spe0090",
+     "passage_id": "tbmm-2022-11-03sit02spe0090-c00",
+     "side": "government"
+    },
+    {
+     "n": 6,
+     "speech_id": "tbmm-2018-12-18sit03spe0319",
+     "passage_id": "tbmm-2018-12-18sit03spe0319-c03",
+     "side": "government"
+    },
+    {
+     "n": 7,
+     "speech_id": "tbmm-2021-12-11sit04spe0306",
+     "passage_id": "tbmm-2021-12-11sit04spe0306-c06",
+     "side": "government"
+    },
+    {
+     "n": 8,
+     "speech_id": "tbmm-2021-12-16sit07spe0744",
+     "passage_id": "tbmm-2021-12-16sit07spe0744-c00",
+     "side": "government"
+    },
+    {
+     "n": 9,
+     "speech_id": "tbmm-2022-01-11sit05spe0301",
+     "passage_id": "tbmm-2022-01-11sit05spe0301-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 10,
+     "speech_id": "tbmm-2022-02-03sit01spe0052",
+     "passage_id": "tbmm-2022-02-03sit01spe0052-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 11,
+     "speech_id": "tbmm-2022-07-01sit03spe0084",
+     "passage_id": "tbmm-2022-07-01sit03spe0084-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 12,
+     "speech_id": "tbmm-2017-11-08sit09spe0339",
+     "passage_id": "tbmm-2017-11-08sit09spe0339-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 13,
+     "speech_id": "tbmm-2022-03-17sit02spe0163",
+     "passage_id": "tbmm-2022-03-17sit02spe0163-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 14,
+     "speech_id": "tbmm-2022-06-22sit04spe0318",
+     "passage_id": "tbmm-2022-06-22sit04spe0318-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 15,
+     "speech_id": "tbmm-2022-05-10sit01spe0044",
+     "passage_id": "tbmm-2022-05-10sit01spe0044-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 16,
+     "speech_id": "tbmm-2018-12-25sit01spe0014",
+     "passage_id": "tbmm-2018-12-25sit01spe0014-c00",
+     "side": "opposition"
+    }
+   ],
+   "quotes": 0,
+   "quotes_verified": 0,
+   "both_sides_cited": true,
+   "cites_relevant": true
+  },
+  {
+   "id": "q11",
+   "type": "fact",
+   "question": "2022'de TÜİK'in açıkladığı yıllık enflasyon hangi seviyelere çıktı?",
+   "seconds": 3.4574850000208244,
+   "writer_calls": 1,
+   "status": "answered",
+   "problems": [
+    "one_side"
+   ],
+   "sentences": [
+    {
+     "text": "Bulunan konuşmalara göre Fahrettin Yokuş (IYI), TÜİK'in eylül ayı itibarıyla açıkladığı enflasyon rakamının yüzde 83'ü aştığını, bağımsız kuruluş ENAG'ın ise aynı dönem için yıllık enflasyonu yüzde 186 olarak açıkladığını belirtmiştir.",
+     "sources": [
+      12
+     ],
+     "problems": []
+    },
+    {
+     "text": "Tekin Bingöl (CHP), bir an için TÜİK'in açıkladığı yüzde 83'lük enflasyon oranı kabul edilse dahi Avrupa ortalamasıyla arada ciddi fark olduğunu söylemiş ve halkın yaşadığı enflasyon oranının yüzde 180'lerin üzerinde olduğunu ifade etmiştir.",
+     "sources": [
+      13
+     ],
+     "problems": []
+    },
+    {
+     "text": "Mehmet Güzelmansur (CHP), TÜİK'in açıkladığı rakamlara göre tüketici enflasyonunun yüzde 61, ENAG'ın açıkladığı yıllık enflasyonun ise yüzde 142 olduğunu aktarmıştır.",
+     "sources": [
+      14
+     ],
+     "problems": []
+    },
+    {
+     "text": "Mehmet Metanet Çulhaoğlu (IYI), TÜİK'e göre mayıs ayı enflasyonunun bir önceki yıla oranla yüzde 73,50 olarak gerçekleştiğini, ENAG'a göre ise yıllık bazda yüzde 160,76 arttığını belirtmiştir.",
+     "sources": [
+      16
+     ],
+     "problems": []
+    },
+    {
+     "text": "Dursun Ataş (IYI), yeni TÜİK Başkanının enflasyon sepetindeki doğal gaz ve elektrik gibi harcamaların oranını değiştirerek ocak ayı yıllık enflasyonunu yüzde 48,69 olarak açıkladığını, ENAG'ın ise gerçek enflasyonu yüzde 114,87 olarak hesapladığını söylemiştir.",
+     "sources": [
+      15
+     ],
+     "problems": []
+    },
+    {
+     "text": "Hakkı Saruhan Oluç (HDP), TÜİK'in şubat ayı verilerine göre enflasyonun aylık 4,81 arttığını ve yıllık bazda yüzde 54,44'e yükseldiğini, Enflasyon Araştırma Grubunun ise on iki aylık enflasyonu yüzde 123,8 olarak açıkladığını ifade etmiştir.",
+     "sources": [
+      10
+     ],
+     "problems": []
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "speech_id": "tbmm-2019-11-06sit04spe0348",
+     "passage_id": "tbmm-2019-11-06sit04spe0348-c03",
+     "side": "government"
+    },
+    {
+     "n": 2,
+     "speech_id": "tbmm-2022-06-23sit01spe0053",
+     "passage_id": "tbmm-2022-06-23sit01spe0053-c00",
+     "side": "government"
+    },
+    {
+     "n": 3,
+     "speech_id": "tbmm-2020-12-18sit01spe0005",
+     "passage_id": "tbmm-2020-12-18sit01spe0005-c07",
+     "side": "government"
+    },
+    {
+     "n": 4,
+     "speech_id": "tbmm-2022-05-31sit02spe0195",
+     "passage_id": "tbmm-2022-05-31sit02spe0195-c00",
+     "side": "government"
+    },
+    {
+     "n": 5,
+     "speech_id": "tbmm-2021-12-17sit03spe0036",
+     "passage_id": "tbmm-2021-12-17sit03spe0036-c04",
+     "side": "government"
+    },
+    {
+     "n": 6,
+     "speech_id": "tbmm-2022-10-04sit01spe0093",
+     "passage_id": "tbmm-2022-10-04sit01spe0093-c01",
+     "side": "government"
+    },
+    {
+     "n": 7,
+     "speech_id": "tbmm-2019-02-05sit01spe0046",
+     "passage_id": "tbmm-2019-02-05sit01spe0046-c00",
+     "side": "government"
+    },
+    {
+     "n": 8,
+     "speech_id": "tbmm-2022-01-04sit01spe0052",
+     "passage_id": "tbmm-2022-01-04sit01spe0052-c01",
+     "side": "government"
+    },
+    {
+     "n": 9,
+     "speech_id": "tbmm-2022-01-04sit06spe0375",
+     "passage_id": "tbmm-2022-01-04sit06spe0375-c04",
+     "side": "opposition"
+    },
+    {
+     "n": 10,
+     "speech_id": "tbmm-2022-03-03sit01spe0098",
+     "passage_id": "tbmm-2022-03-03sit01spe0098-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 11,
+     "speech_id": "tbmm-2019-11-06sit01spe0044",
+     "passage_id": "tbmm-2019-11-06sit01spe0044-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 12,
+     "speech_id": "tbmm-2022-10-04sit01spe0087",
+     "passage_id": "tbmm-2022-10-04sit01spe0087-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 13,
+     "speech_id": "tbmm-2022-10-06sit01spe0147",
+     "passage_id": "tbmm-2022-10-06sit01spe0147-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 14,
+     "speech_id": "tbmm-2022-04-06sit01spe0075",
+     "passage_id": "tbmm-2022-04-06sit01spe0075-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 15,
+     "speech_id": "tbmm-2022-02-03sit01spe0060",
+     "passage_id": "tbmm-2022-02-03sit01spe0060-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 16,
+     "speech_id": "tbmm-2022-06-09sit02spe0065",
+     "passage_id": "tbmm-2022-06-09sit02spe0065-c01",
+     "side": "opposition"
+    }
+   ],
+   "quotes": 0,
+   "quotes_verified": 0,
+   "both_sides_cited": false,
+   "cites_relevant": true
+  },
+  {
+   "id": "q20",
+   "type": "contested",
+   "question": "2020'deki sosyal medya düzenlemesi ifade özgürlüğü açısından nasıl tartışıldı?",
+   "seconds": 3.102964600024279,
+   "writer_calls": 1,
+   "status": "answered",
+   "problems": [],
+   "sentences": [
+    {
+     "text": "Bulunan konuşmalara göre Selman Özboyacı (AKP), teklifin bir sosyal medya kısıtlaması olmadığını, aksine özgürlük alanlarının daha da genişlemesini sağlayacak bir kanun teklifi olduğunu savunmuştur.",
+     "sources": [
+      1
+     ],
+     "problems": []
+    },
+    {
+     "text": "Yücel Bulut (MHP), amaçlarının fikir hürriyetine musallat olmak ya da ifade özgürlüğünü kısıtlamak değil, sosyal medyanın regüle edilmesi olduğunu belirtmiştir.",
+     "sources": [
+      6
+     ],
+     "problems": []
+    },
+    {
+     "text": "Arzu Erdem (MHP), Almanya Adalet Bakanının ifade özgürlüğünün ceza hukukunun başladığı yerde bittiği yönündeki açıklamasına atıf yaparak düzenlemeyi savunmuştur.",
+     "sources": [
+      4
+     ],
+     "problems": []
+    },
+    {
+     "text": "Ahmet Büyükgümüş (AKP), teklifte kapatma ve sansür olmadığını, özgürlüklerin bir sistem dâhilinde hayat bulması gerektiğini ifade etmiştir.",
+     "sources": [
+      7
+     ],
+     "problems": []
+    },
+    {
+     "text": "Muhalefet tarafında Sibel Özdemir (CHP), geleneksel medyanın büyük bölümünü kontrol eden iktidarın sosyal medyayı sınırlandıracağı ve eleştirisel haberleri yok edebileceği eleştirisini dile getirmiştir.",
+     "sources": [
+      9
+     ],
+     "problems": []
+    },
+    {
+     "text": "Hakkı Saruhan Oluç (HDP) teklifi «iktidarın sansür yasası» olarak nitelendirip düşünce ve ifade özgürlüğünü açıkça sınırlamaya yöneldiğini savunmuş, Hüseyin Örs (IYI) ise içerik kaldırma yoluyla eleştirel haberlerin yok edileceğini ve sosyal medya alanının kısıtlanmasının doğru olmadığını belirtmiştir.",
+     "sources": [
+      10,
+      13
+     ],
+     "problems": []
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "speech_id": "tbmm-2020-07-28sit03spe0266",
+     "passage_id": "tbmm-2020-07-28sit03spe0266-c00",
+     "side": "government"
+    },
+    {
+     "n": 2,
+     "speech_id": "tbmm-2020-07-28sit02spe0199",
+     "passage_id": "tbmm-2020-07-28sit02spe0199-c00",
+     "side": "government"
+    },
+    {
+     "n": 3,
+     "speech_id": "tbmm-2020-07-10sit01spe0020",
+     "passage_id": "tbmm-2020-07-10sit01spe0020-c00",
+     "side": "government"
+    },
+    {
+     "n": 4,
+     "speech_id": "tbmm-2020-07-28sit03spe0399",
+     "passage_id": "tbmm-2020-07-28sit03spe0399-c07",
+     "side": "government"
+    },
+    {
+     "n": 5,
+     "speech_id": "tbmm-2020-07-01sit01spe0059",
+     "passage_id": "tbmm-2020-07-01sit01spe0059-c02",
+     "side": "government"
+    },
+    {
+     "n": 6,
+     "speech_id": "tbmm-2020-07-28sit03spe0247",
+     "passage_id": "tbmm-2020-07-28sit03spe0247-c04",
+     "side": "government"
+    },
+    {
+     "n": 7,
+     "speech_id": "tbmm-2020-07-28sit03spe0256",
+     "passage_id": "tbmm-2020-07-28sit03spe0256-c02",
+     "side": "government"
+    },
+    {
+     "n": 8,
+     "speech_id": "tbmm-2020-07-28sit02spe0236",
+     "passage_id": "tbmm-2020-07-28sit02spe0236-c03",
+     "side": "government"
+    },
+    {
+     "n": 9,
+     "speech_id": "tbmm-2020-07-28sit02spe0216",
+     "passage_id": "tbmm-2020-07-28sit02spe0216-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 10,
+     "speech_id": "tbmm-2020-07-22sit03spe0185",
+     "passage_id": "tbmm-2020-07-22sit03spe0185-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 11,
+     "speech_id": "tbmm-2020-07-28sit03spe0435",
+     "passage_id": "tbmm-2020-07-28sit03spe0435-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 12,
+     "speech_id": "tbmm-2020-07-28sit02spe0165",
+     "passage_id": "tbmm-2020-07-28sit02spe0165-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 13,
+     "speech_id": "tbmm-2020-07-28sit03spe0361",
+     "passage_id": "tbmm-2020-07-28sit03spe0361-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 14,
+     "speech_id": "tbmm-2020-07-22sit06spe0328",
+     "passage_id": "tbmm-2020-07-22sit06spe0328-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 15,
+     "speech_id": "tbmm-2020-07-28sit03spe0250",
+     "passage_id": "tbmm-2020-07-28sit03spe0250-c04",
+     "side": "opposition"
+    },
+    {
+     "n": 16,
+     "speech_id": "tbmm-2020-06-18sit01spe0121",
+     "passage_id": "tbmm-2020-06-18sit01spe0121-c01",
+     "side": "opposition"
+    }
+   ],
+   "quotes": 1,
+   "quotes_verified": 1,
+   "both_sides_cited": true,
+   "cites_relevant": true
+  },
+  {
+   "id": "q23",
+   "type": "fact",
+   "question": "Ailenin korunması ve kadına karşı şiddetin önlenmesine dair 6284 sayılı Kanun'un uygulanmasıyla ilgili hangi sorunlar dile getirildi?",
+   "seconds": 3.2610293999896385,
+   "writer_calls": 1,
+   "status": "answered",
+   "problems": [],
+   "sentences": [
+    {
+     "text": "Bulunan konuşmalara göre Sefer Aycan (MHP), 6284 sayılı Kanun'un aileyi koruyamadığını, hatta tersine boşanmaları artırdığını düşündüğünü söylemiş; en küçük tartışmayı boşanma sürecine getiren ve aile ortamını boks ringine çeviren yaklaşımları doğru bulmadığını belirtmiştir.",
+     "sources": [
+      1
+     ],
+     "problems": []
+    },
+    {
+     "text": "Canan Kalsın (AKP), KEFEK bünyesinde kurulan alt komisyonda yapılan görüşmelerde uygulamanın bilgi eksikliğinden, tecrübe eksikliğinden, konuya vâkıf olmamadan ve farklı mahkemelerin farklı kararlar vermesinden kaynaklanan sorunlar tespit ettiklerini ifade etmiştir.",
+     "sources": [
+      4
+     ],
+     "problems": []
+    },
+    {
+     "text": "Sema Ramazanoğlu (AKP), 6284 sayılı Kanun'un uygulanmasına yönelik etki analizi araştırması yürütüldüğünü ve uygulamada karşılaşılan sorunların giderilmesine yönelik bir yol haritası hazırlanacağını belirtmiştir.",
+     "sources": [
+      2
+     ],
+     "problems": []
+    },
+    {
+     "text": "Nevin Taşlıçay (MHP), ŞÖNİM'lerde vaka inceleme, değerlendirme ve takip için istihdam edilen uzmanların sayılarının artırılması gerektiğini, ŞÖNİM yetkililerinin ilgili kurumlarla toplantılarının takvime bağlanması ve raporlaştırılması gerektiğini söylemiştir.",
+     "sources": [
+      8
+     ],
+     "problems": []
+    },
+    {
+     "text": "Aysu Bankoğlu (CHP), düzenlemelerin uygulamada karşılığının görülemediğini, eksiksiz şekilde pratikte uygulanmadığını ve hayata geçirildiğinin söylenemeyeceğini belirtmiştir.",
+     "sources": [
+      9
+     ],
+     "problems": []
+    },
+    {
+     "text": "Sibel Özdemir (CHP), 6284 sayılı Kanun'un uygulamada kadına yönelik her türlü şiddeti önlemede yetersiz kaldığını savunmuş; Necati Tığlı (CHP) ise kanun ve sözleşme uygulanmış olsaydı Ayşe Tuba Arslan'ın ölmeyeceğini söyleyerek «kanun var ama uygulayan yok» demiştir.",
+     "sources": [
+      10,
+      12
+     ],
+     "problems": []
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "speech_id": "tbmm-2019-12-12sit05spe0377",
+     "passage_id": "tbmm-2019-12-12sit05spe0377-c01",
+     "side": "government"
+    },
+    {
+     "n": 2,
+     "speech_id": "tbmm-2015-12-15sit03spe0278",
+     "passage_id": "tbmm-2015-12-15sit03spe0278-c13",
+     "side": "government"
+    },
+    {
+     "n": 3,
+     "speech_id": "tbmm-2012-03-07sit01spe0034",
+     "passage_id": "tbmm-2012-03-07sit01spe0034-c00",
+     "side": "government"
+    },
+    {
+     "n": 4,
+     "speech_id": "tbmm-2020-03-11sit01spe0130",
+     "passage_id": "tbmm-2020-03-11sit01spe0130-c00",
+     "side": "government"
+    },
+    {
+     "n": 5,
+     "speech_id": "tbmm-2016-11-25sit01spe0059",
+     "passage_id": "tbmm-2016-11-25sit01spe0059-c01",
+     "side": "government"
+    },
+    {
+     "n": 6,
+     "speech_id": "tbmm-2019-05-29sit01spe0086",
+     "passage_id": "tbmm-2019-05-29sit01spe0086-c01",
+     "side": "government"
+    },
+    {
+     "n": 7,
+     "speech_id": "tbmm-2021-11-24sit01spe0080",
+     "passage_id": "tbmm-2021-11-24sit01spe0080-c01",
+     "side": "government"
+    },
+    {
+     "n": 8,
+     "speech_id": "tbmm-2022-05-12sit02spe0112",
+     "passage_id": "tbmm-2022-05-12sit02spe0112-c01",
+     "side": "government"
+    },
+    {
+     "n": 9,
+     "speech_id": "tbmm-2018-11-07sit01spe0083",
+     "passage_id": "tbmm-2018-11-07sit01spe0083-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 10,
+     "speech_id": "tbmm-2021-04-07sit02spe0098",
+     "passage_id": "tbmm-2021-04-07sit02spe0098-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 11,
+     "speech_id": "tbmm-2021-03-09sit02spe0110",
+     "passage_id": "tbmm-2021-03-09sit02spe0110-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 12,
+     "speech_id": "tbmm-2019-12-05sit04spe0407",
+     "passage_id": "tbmm-2019-12-05sit04spe0407-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 13,
+     "speech_id": "tbmm-2020-02-06sit01spe0012",
+     "passage_id": "tbmm-2020-02-06sit01spe0012-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 14,
+     "speech_id": "tbmm-2020-06-23sit02spe0100",
+     "passage_id": "tbmm-2020-06-23sit02spe0100-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 15,
+     "speech_id": "tbmm-2021-12-21sit01spe0079",
+     "passage_id": "tbmm-2021-12-21sit01spe0079-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 16,
+     "speech_id": "tbmm-2021-03-09sit02spe0107",
+     "passage_id": "tbmm-2021-03-09sit02spe0107-c00",
+     "side": "opposition"
+    }
+   ],
+   "quotes": 1,
+   "quotes_verified": 1,
+   "both_sides_cited": true,
+   "cites_relevant": false
+  },
+  {
+   "id": "q24",
+   "type": "contested",
+   "question": "Suriyeli sığınmacıların ülkelerine geri dönmesi konusunda partilerin görüşleri nelerdi?",
+   "seconds": 3.9201955999596976,
+   "writer_calls": 1,
+   "status": "answered",
+   "problems": [],
+   "sentences": [
+    {
+     "text": "Bulunan konuşmalara göre Metin Nurullah Sazak (MHP), ülkelerine dönmeye müsait olanların tespit edilip geri gönderilmesini ve sığınmacıların emniyet içinde ülkelerine dönmesini savunmuştur.",
+     "sources": [
+      1
+     ],
+     "problems": []
+    },
+    {
+     "text": "Muhammed Levent Bülbül (MHP), sığınmacıların güvenli ve gönüllü şekilde ülkelerine dönmeleri için azami gayret sarf edilmesi gerektiğini, sınırlarda terörden arındırılmış güvenli bölgede meskûn mahaller oluşturulmasını insani bir çözüm olarak gördüklerini ve MHP olarak bu projeyi desteklediklerini belirtmiştir.",
+     "sources": [
+      2
+     ],
+     "problems": []
+    },
+    {
+     "text": "Bakan Mevlüt Çavuşoğlu (AKP), geri dönüşler için yoğun çaba sarf edilmesi gerektiğini, Barış Pınarı Harekâtı bölgesine orayı terk etmek zorunda kalanların yüzde 70'inden fazlasının döndüğünü ve geri dönüşlerin Birleşmiş Milletler Mülteciler Yüksek Komiserliğiyle koordine edileceğini söylemiştir.",
+     "sources": [
+      3
+     ],
+     "problems": []
+    },
+    {
+     "text": "Muhammet Emin Akbaşoğlu (AKP), Suriye'de güvenli bölge oluşturulmasıyla 2016'dan itibaren 500 bin Suriye vatandaşının ülkelerine güvenli şekilde döndüğünü ve 1 milyonun üzerinde sığınmacının güvenli ve onurlu şekilde dönmesinin beklendiğini ifade etmiştir.",
+     "sources": [
+      4
+     ],
+     "problems": []
+    },
+    {
+     "text": "Ahmet Ünal Çeviköz (CHP), sığınmacı sorununun gönüllülük esasına göre çözülmesi için Suriye'yle derhâl diyalog sağlanması gerektiğini, geri dönüşlerin planlı ve zamana yayılarak yapılmasını, altyapı yatırımlarını, uluslararası külfet paylaşımını ve Şam yönetiminin dönenlerin güvenliğine güvence vermesini savunmuştur.",
+     "sources": [
+      9
+     ],
+     "problems": []
+    },
+    {
+     "text": "Dursun Müsavat Dervişoğlu (IYI), İYİ Parti iktidarında Türkiye'nin göç merkezi olmaktan kurtulacağını ve misafirliği sona eren Suriyelilerin vatanlarına geri döneceğini, Aydın Adnan Sezgin (IYI) ise sığınmacıların vatanlarına dönmelerinin yolunun iktidarın Suriye hükûmetiyle masaya oturmasından geçtiğini söylemiştir.",
+     "sources": [
+      10,
+      12
+     ],
+     "problems": []
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "speech_id": "tbmm-2018-12-16sit03spe0324",
+     "passage_id": "tbmm-2018-12-16sit03spe0324-c06",
+     "side": "government"
+    },
+    {
+     "n": 2,
+     "speech_id": "tbmm-2019-12-09sit03spe0019",
+     "passage_id": "tbmm-2019-12-09sit03spe0019-c13",
+     "side": "government"
+    },
+    {
+     "n": 3,
+     "speech_id": "tbmm-2019-12-15sit01spe0249",
+     "passage_id": "tbmm-2019-12-15sit01spe0249-c03",
+     "side": "government"
+    },
+    {
+     "n": 4,
+     "speech_id": "tbmm-2022-05-11sit01spe0063",
+     "passage_id": "tbmm-2022-05-11sit01spe0063-c01",
+     "side": "government"
+    },
+    {
+     "n": 5,
+     "speech_id": "tbmm-2016-02-17sit03spe0218",
+     "passage_id": "tbmm-2016-02-17sit03spe0218-c00",
+     "side": "government"
+    },
+    {
+     "n": 6,
+     "speech_id": "tbmm-2014-07-17sit01spe0068",
+     "passage_id": "tbmm-2014-07-17sit01spe0068-c01",
+     "side": "government"
+    },
+    {
+     "n": 7,
+     "speech_id": "tbmm-2018-11-29sit01spe0053",
+     "passage_id": "tbmm-2018-11-29sit01spe0053-c00",
+     "side": "government"
+    },
+    {
+     "n": 8,
+     "speech_id": "tbmm-2019-12-09sit01spe0002",
+     "passage_id": "tbmm-2019-12-09sit01spe0002-c25",
+     "side": "government"
+    },
+    {
+     "n": 9,
+     "speech_id": "tbmm-2022-10-05sit01spe0066",
+     "passage_id": "tbmm-2022-10-05sit01spe0066-c06",
+     "side": "opposition"
+    },
+    {
+     "n": 10,
+     "speech_id": "tbmm-2021-10-05sit02spe0080",
+     "passage_id": "tbmm-2021-10-05sit02spe0080-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 11,
+     "speech_id": "tbmm-2022-05-11sit02spe0242",
+     "passage_id": "tbmm-2022-05-11sit02spe0242-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 12,
+     "speech_id": "tbmm-2021-10-26sit02spe0088",
+     "passage_id": "tbmm-2021-10-26sit02spe0088-c07",
+     "side": "opposition"
+    },
+    {
+     "n": 13,
+     "speech_id": "tbmm-2016-03-10sit02spe0056",
+     "passage_id": "tbmm-2016-03-10sit02spe0056-c04",
+     "side": "opposition"
+    },
+    {
+     "n": 14,
+     "speech_id": "tbmm-2020-01-30sit04spe0140",
+     "passage_id": "tbmm-2020-01-30sit04spe0140-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 15,
+     "speech_id": "tbmm-2019-06-19sit03spe0243",
+     "passage_id": "tbmm-2019-06-19sit03spe0243-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 16,
+     "speech_id": "tbmm-2020-03-05sit01spe0092",
+     "passage_id": "tbmm-2020-03-05sit01spe0092-c00",
+     "side": "opposition"
+    }
+   ],
+   "quotes": 0,
+   "quotes_verified": 0,
+   "both_sides_cited": true,
+   "cites_relevant": true
+  },
+  {
+   "id": "q25",
+   "type": "fact",
+   "question": "Türkiye ile AB arasındaki geri kabul anlaşması vize serbestisiyle nasıl ilişkilendirildi?",
+   "seconds": 3.656710400013253,
+   "writer_calls": 1,
+   "status": "answered",
+   "problems": [],
+   "sentences": [
+    {
+     "text": "Ebubekir Gizligider (AKP), Türkiye'nin vize serbestisi konusunda üzerine düşen sorumluluğu yerine getirdiğini, vizelerin makul sürede serbestleşmemesi hâlinde geri kabul anlaşmasını tek taraflı fesih hakkının bulunduğunu belirtmiştir.",
+     "sources": [
+      1
+     ],
+     "problems": []
+    },
+    {
+     "text": "Faruk Işık (AKP), vize muafiyeti çalışmalarının geri kabul anlaşmasıyla ortak yürütülen bir süreç olarak benimsendiğini ve geri kabul anlaşmasının vize kolaylığı anlaşması olarak akdedilmeden doğrudan vize serbestisi diyaloğu başlatılmasının önemli olduğunu söylemiştir.",
+     "sources": [
+      2
+     ],
+     "problems": []
+    },
+    {
+     "text": "Mehmet Sayım Tekelioğlu (AKP), vize muafiyetinin geri kabul anlaşmasının üçüncü ülke vatandaşları bakımından yürürlüğe girmesinden makul bir süre sonra gerçekleşmemesi hâlinde Türkiye'nin anlaşmayı 24'üncü madde çerçevesinde fesih hakkına sahip olduğunu ifade etmiştir.",
+     "sources": [
+      4
+     ],
+     "problems": []
+    },
+    {
+     "text": "Afif Demirkıran (AKP), vatandaşların vizesiz gitmesi garanti edilecekse geri kabul anlaşması yapılması gerektiğini, vize serbestisi getirmeyecekse 24'üncü maddeye göre anlaşmanın hemen feshedilebileceğini savunmuştur.",
+     "sources": [
+      5
+     ],
+     "problems": []
+    },
+    {
+     "text": "Ömer Çelik (AKP), vize serbestisinin yürürlüğe girmesi için kalan kriterler arasında Türkiye-AB Geri Kabul Anlaşması'nın tüm hükümleriyle yürürlüğe girmesinin de bulunduğunu, terörle mücadele mevzuatı dışındaki her şeyi yerine getirebileceklerini ve vize serbestisi verilmesi şartıyla geri kabul anlaşmasını yürürlüğe koyacaklarını belirtmiştir.",
+     "sources": [
+      3
+     ],
+     "problems": []
+    },
+    {
+     "text": "Muhalefet adına konuşan Osman Faruk Loğoğlu (CHP) ile Celal Dinçer (CHP), geri kabul anlaşması ile vize konuları arasında hukuki bir bağlantı olmadığını, bu bağlantının Avrupa Birliği tarafının kurduğu ve dayattığı bir bağlantı olduğunu savunmuştur.",
+     "sources": [
+      9,
+      10,
+      13
+     ],
+     "problems": []
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "speech_id": "tbmm-2014-06-25sit04spe0234",
+     "passage_id": "tbmm-2014-06-25sit04spe0234-c01",
+     "side": "government"
+    },
+    {
+     "n": 2,
+     "speech_id": "tbmm-2014-06-25sit04spe0232",
+     "passage_id": "tbmm-2014-06-25sit04spe0232-c01",
+     "side": "government"
+    },
+    {
+     "n": 3,
+     "speech_id": "tbmm-2016-12-12sit06spe0502",
+     "passage_id": "tbmm-2016-12-12sit06spe0502-c00",
+     "side": "government"
+    },
+    {
+     "n": 4,
+     "speech_id": "tbmm-2014-06-19sit02spe0066",
+     "passage_id": "tbmm-2014-06-19sit02spe0066-c01",
+     "side": "government"
+    },
+    {
+     "n": 5,
+     "speech_id": "tbmm-2014-06-25sit04spe0242",
+     "passage_id": "tbmm-2014-06-25sit04spe0242-c01",
+     "side": "government"
+    },
+    {
+     "n": 6,
+     "speech_id": "tbmm-2014-06-19sit02spe0089",
+     "passage_id": "tbmm-2014-06-19sit02spe0089-c02",
+     "side": "government"
+    },
+    {
+     "n": 7,
+     "speech_id": "tbmm-2014-06-19sit02spe0052",
+     "passage_id": "tbmm-2014-06-19sit02spe0052-c00",
+     "side": "government"
+    },
+    {
+     "n": 8,
+     "speech_id": "tbmm-2012-12-15sit04spe0230",
+     "passage_id": "tbmm-2012-12-15sit04spe0230-c03",
+     "side": "government"
+    },
+    {
+     "n": 9,
+     "speech_id": "tbmm-2014-06-19sit01spe0014",
+     "passage_id": "tbmm-2014-06-19sit01spe0014-c05",
+     "side": "opposition"
+    },
+    {
+     "n": 10,
+     "speech_id": "tbmm-2014-01-15sit05spe0414",
+     "passage_id": "tbmm-2014-01-15sit05spe0414-c03",
+     "side": "opposition"
+    },
+    {
+     "n": 11,
+     "speech_id": "tbmm-2016-05-03sit05spe0292",
+     "passage_id": "tbmm-2016-05-03sit05spe0292-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 12,
+     "speech_id": "tbmm-2016-12-12sit06spe0495",
+     "passage_id": "tbmm-2016-12-12sit06spe0495-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 13,
+     "speech_id": "tbmm-2014-06-25sit04spe0227",
+     "passage_id": "tbmm-2014-06-25sit04spe0227-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 14,
+     "speech_id": "tbmm-2016-04-25sit05spe0099",
+     "passage_id": "tbmm-2016-04-25sit05spe0099-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 15,
+     "speech_id": "tbmm-2016-05-03sit05spe0289",
+     "passage_id": "tbmm-2016-05-03sit05spe0289-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 16,
+     "speech_id": "tbmm-2013-12-13sit02spe0033",
+     "passage_id": "tbmm-2013-12-13sit02spe0033-c05",
+     "side": "opposition"
+    }
+   ],
+   "quotes": 0,
+   "quotes_verified": 0,
+   "both_sides_cited": true,
+   "cites_relevant": false
+  },
+  {
+   "id": "q28",
+   "type": "contested",
+   "question": "Libya'ya asker gönderilmesine izin veren tezkere hangi gerekçelerle desteklendi ve eleştirildi?",
+   "seconds": 4.546157700009644,
+   "writer_calls": 1,
+   "status": "answered",
+   "problems": [],
+   "sentences": [
+    {
+     "text": "İsmail Kaya (AKP), tezkerenin Libya'nın istikrar, huzur ve güvenliğine destek verdiğini, Türkiye'nin Doğu Akdeniz'deki hak ve çıkarlarını muhafaza ettiğini ve bölgesel barışa katkı sağladığını savunmuş; Libya'ya asker göndermenin uluslararası hukuk açısından meşru olduğunu, Birleşmiş Milletler Güvenlik Konseyinin 2015 yılındaki 2259 sayılı Karar'ının bu sorumluluğu verdiğini belirtmiştir.",
+     "sources": [
+      1
+     ],
+     "problems": []
+    },
+    {
+     "text": "Erkan Akçay (MHP), deniz yetki alanlarının sınırlandırılması ve askerî iş birliği anlaşmalarıyla birlikte Türkiye'nin Doğu Akdeniz'deki varlık ve egemenlik hakkının korunmasının Libya'daki meşru Hükûmetin varlığını sürdürmesine bağlı olduğunu, tezkerenin bu hareket alanının devamı olduğunu ifade etmiştir.",
+     "sources": [
+      3
+     ],
+     "problems": []
+    },
+    {
+     "text": "İsmet Yılmaz (AKP), Libya tezkeresinde başından beri askerî bir çözümün mümkün olmadığını, sorunların Birleşmiş Milletler himayesinde Libyalıların yürüteceği siyasi süreçle çözülebileceğini savunduklarını ve tezkerenin asıl amacının ateşkes ve istikrar sağlanmasına katkı olduğunu söylemiştir.",
+     "sources": [
+      2
+     ],
+     "problems": []
+    },
+    {
+     "text": "Emrullah İşler (AKP), tezkerenin kabulünden geçen bir yılın kararın doğruluğunu gösterdiğini, Türkiye'nin Libya'daki varlığının Hafter destekçilerinin askerî diktatörlük kurma stratejilerini boşa çıkardığını ve Türkiye'yi Doğu Akdeniz'de güçlendirdiğini savunmuştur.",
+     "sources": [
+      5
+     ],
+     "problems": []
+    },
+    {
+     "text": "Aytun Çıray (IYI), Türk Silahlı Kuvvetlerinin Ulusal Mutabakat Hükûmetinin daveti vesile edilerek bölgeye gönderilmesi hâlinde Türkiye'nin iç savaşın etkin bir tarafı olacağını, bunun ülkeyi Arap coğrafyasında nefret objesi hâline getireceğini ve Rusya'yla karşı karşıya gelme ihtimalini güçlendirdiğini ileri sürmüştür.",
+     "sources": [
+      9
+     ],
+     "problems": []
+    },
+    {
+     "text": "Ahmet Ünal Çeviköz (CHP), tezkerenin on sekiz aylık süresinin Libya seçimlerinin süresini aştığını, askerlerin can güvenliği tehdidi altına atıldığını ve siyasi hedefin belli olmadığını; ayrıca Türkiye'nin Libya müdahalesinin meşruiyetinin uluslararası hukuk bakımından tartışmalı olduğunu, buna onay veren bir Güvenlik Konseyi kararı bulunmadığını belirtmiştir.",
+     "sources": [
+      10,
+      13
+     ],
+     "problems": []
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "speech_id": "tbmm-2022-06-21sit01spe0097",
+     "passage_id": "tbmm-2022-06-21sit01spe0097-c01",
+     "side": "government"
+    },
+    {
+     "n": 2,
+     "speech_id": "tbmm-2020-10-06sit04spe0213",
+     "passage_id": "tbmm-2020-10-06sit04spe0213-c08",
+     "side": "government"
+    },
+    {
+     "n": 3,
+     "speech_id": "tbmm-2020-01-02sit01spe0027",
+     "passage_id": "tbmm-2020-01-02sit01spe0027-c01",
+     "side": "government"
+    },
+    {
+     "n": 4,
+     "speech_id": "tbmm-2015-09-03sit07spe0308",
+     "passage_id": "tbmm-2015-09-03sit07spe0308-c07",
+     "side": "government"
+    },
+    {
+     "n": 5,
+     "speech_id": "tbmm-2020-12-22sit03spe0076",
+     "passage_id": "tbmm-2020-12-22sit03spe0076-c00",
+     "side": "government"
+    },
+    {
+     "n": 6,
+     "speech_id": "tbmm-2020-12-22sit01spe0059",
+     "passage_id": "tbmm-2020-12-22sit01spe0059-c00",
+     "side": "government"
+    },
+    {
+     "n": 7,
+     "speech_id": "tbmm-2020-12-22sit03spe0068",
+     "passage_id": "tbmm-2020-12-22sit03spe0068-c04",
+     "side": "government"
+    },
+    {
+     "n": 8,
+     "speech_id": "tbmm-2020-01-02sit01spe0034",
+     "passage_id": "tbmm-2020-01-02sit01spe0034-c08",
+     "side": "government"
+    },
+    {
+     "n": 9,
+     "speech_id": "tbmm-2020-01-02sit01spe0015",
+     "passage_id": "tbmm-2020-01-02sit01spe0015-c03",
+     "side": "opposition"
+    },
+    {
+     "n": 10,
+     "speech_id": "tbmm-2020-12-22sit03spe0066",
+     "passage_id": "tbmm-2020-12-22sit03spe0066-c06",
+     "side": "opposition"
+    },
+    {
+     "n": 11,
+     "speech_id": "tbmm-2020-01-28sit02spe0141",
+     "passage_id": "tbmm-2020-01-28sit02spe0141-c04",
+     "side": "opposition"
+    },
+    {
+     "n": 12,
+     "speech_id": "tbmm-2022-06-21sit01spe0054",
+     "passage_id": "tbmm-2022-06-21sit01spe0054-c04",
+     "side": "opposition"
+    },
+    {
+     "n": 13,
+     "speech_id": "tbmm-2020-01-02sit01spe0031",
+     "passage_id": "tbmm-2020-01-02sit01spe0031-c07",
+     "side": "opposition"
+    },
+    {
+     "n": 14,
+     "speech_id": "tbmm-2020-01-02sit01spe0062",
+     "passage_id": "tbmm-2020-01-02sit01spe0062-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 15,
+     "speech_id": "tbmm-2020-01-28sit02spe0143",
+     "passage_id": "tbmm-2020-01-28sit02spe0143-c05",
+     "side": "opposition"
+    },
+    {
+     "n": 16,
+     "speech_id": "tbmm-2022-06-21sit01spe0069",
+     "passage_id": "tbmm-2022-06-21sit01spe0069-c06",
+     "side": "opposition"
+    }
+   ],
+   "quotes": 0,
+   "quotes_verified": 0,
+   "both_sides_cited": true,
+   "cites_relevant": true
+  },
+  {
+   "id": "q29",
+   "type": "fact",
+   "question": "24 Kasım 2015'te Rus uçağının düşürülmesinin ardından Rusya ile gerginliğin turizm ve ihracata etkileri hakkında neler söylendi?",
+   "seconds": 4.014994899975136,
+   "writer_calls": 1,
+   "status": "answered",
+   "problems": [],
+   "sentences": [
+    {
+     "text": "Bulunan konuşmalara göre Mazlum Nurlu (CHP), 24 Kasım 2015'te düşürülen Rus uçağının ardından başlayan siyasi ve ekonomik gerginliğin tarımsal ihracatı ve turizmi olumsuz etkilediğini, krizin aşılamaması durumunda makro düzeyde etkilerinin süreceği endişesini dile getirmiştir.",
+     "sources": [
+      9
+     ],
+     "problems": []
+    },
+    {
+     "text": "Nurlu, Rusya'ya giden üzüm ve meyve yüklü tırların geri çevrildiğini, Rusya'nın 1 milyar dolarlık meyve ve sebze ihracatıyla ilk sırada olduğunu ve her yıl 4 milyon Rus turistin ülke turizmine katkıda bulunduğunu belirterek asıl darbeyi çiftçinin ve turizm sektörünün yediğini söylemiştir.",
+     "sources": [
+      9
+     ],
+     "problems": []
+    },
+    {
+     "text": "Mevlüt Karakaya (MHP), siyasi kriz nedeniyle iki ülke arasındaki ticari ilişkilerin durma noktasına geldiğini, bunun en fazla narenciye üreticilerini etkilediğini ve Rusya'nın uyguladığı ambargo yüzünden üreticilerin mallarının gümrük kapılarında ve depolarında kaldığını ifade etmiştir.",
+     "sources": [
+      14
+     ],
+     "problems": []
+    },
+    {
+     "text": "Emin Haluk Ayhan (MHP), turizmde Rusya krizi nedeniyle yaşanan kaybın 9 milyar doları bulduğunu, Rusya'ya ihracatın 2016 yılında yüzde 51-52 azalarak 3,6 milyar dolardan 1,7 milyar dolara gerilediğini ve Antalya ekonomisinin özellikle darbe aldığını söylemiştir.",
+     "sources": [
+      15
+     ],
+     "problems": []
+    },
+    {
+     "text": "İktidar tarafında Harun Karacan (AKP), Rusya kaynaklı olumsuz ekonomik etkilerin yaşandığını ancak bunların yol açacağı ekonomik kaybın telafi edilebilir durumda olduğunu, etkinin yoğun hissedildiği alanın turizm olduğunu ve olaydan önce de Rusya'daki ekonomik sıkıntılar nedeniyle Rus turist sayısında yüzde 20 civarında azalma bulunduğunu belirtmiştir.",
+     "sources": [
+      4
+     ],
+     "problems": []
+    },
+    {
+     "text": "Numan Kurtulmuş (AKP), 2014 yılı sonunda 4,5 milyon Rus turist rakamına ulaşıldığını, 2015'teki Rus uçağının düşürülmesi olayından sonra bu sayının 2016'da 866.256'ya kadar düştüğünü ve ilişkilerin normalleşmesiyle rakamlarda yeniden yükseliş ortaya çıktığını ifade etmiştir.",
+     "sources": [
+      3
+     ],
+     "problems": []
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "speech_id": "tbmm-2016-02-24sit03spe0276",
+     "passage_id": "tbmm-2016-02-24sit03spe0276-c00",
+     "side": "government"
+    },
+    {
+     "n": 2,
+     "speech_id": "tbmm-2016-03-02sit05spe0422",
+     "passage_id": "tbmm-2016-03-02sit05spe0422-c09",
+     "side": "government"
+    },
+    {
+     "n": 3,
+     "speech_id": "tbmm-2017-10-10sit04spe0164",
+     "passage_id": "tbmm-2017-10-10sit04spe0164-c25",
+     "side": "government"
+    },
+    {
+     "n": 4,
+     "speech_id": "tbmm-2016-01-12sit02spe0111",
+     "passage_id": "tbmm-2016-01-12sit02spe0111-c00",
+     "side": "government"
+    },
+    {
+     "n": 5,
+     "speech_id": "tbmm-2015-12-17sit06spe0671",
+     "passage_id": "tbmm-2015-12-17sit06spe0671-c00",
+     "side": "government"
+    },
+    {
+     "n": 6,
+     "speech_id": "tbmm-2015-12-24sit01spe0029",
+     "passage_id": "tbmm-2015-12-24sit01spe0029-c00",
+     "side": "government"
+    },
+    {
+     "n": 7,
+     "speech_id": "tbmm-2014-12-22sit02spe0098",
+     "passage_id": "tbmm-2014-12-22sit02spe0098-c06",
+     "side": "government"
+    },
+    {
+     "n": 8,
+     "speech_id": "tbmm-2016-06-03sit02spe0147",
+     "passage_id": "tbmm-2016-06-03sit02spe0147-c04",
+     "side": "government"
+    },
+    {
+     "n": 9,
+     "speech_id": "tbmm-2015-12-22sit01spe0044",
+     "passage_id": "tbmm-2015-12-22sit01spe0044-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 10,
+     "speech_id": "tbmm-2021-03-30sit04spe0194",
+     "passage_id": "tbmm-2021-03-30sit04spe0194-c06",
+     "side": "opposition"
+    },
+    {
+     "n": 11,
+     "speech_id": "tbmm-2016-02-24sit02spe0264",
+     "passage_id": "tbmm-2016-02-24sit02spe0264-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 12,
+     "speech_id": "tbmm-2016-01-12sit02spe0107",
+     "passage_id": "tbmm-2016-01-12sit02spe0107-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 13,
+     "speech_id": "tbmm-2022-03-05sit06spe0188",
+     "passage_id": "tbmm-2022-03-05sit06spe0188-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 14,
+     "speech_id": "tbmm-2015-12-17sit01spe0002",
+     "passage_id": "tbmm-2015-12-17sit01spe0002-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 15,
+     "speech_id": "tbmm-2017-02-14sit02spe0115",
+     "passage_id": "tbmm-2017-02-14sit02spe0115-c03",
+     "side": "opposition"
+    },
+    {
+     "n": 16,
+     "speech_id": "tbmm-2016-11-24sit01spe0053",
+     "passage_id": "tbmm-2016-11-24sit01spe0053-c00",
+     "side": "opposition"
+    }
+   ],
+   "quotes": 0,
+   "quotes_verified": 0,
+   "both_sides_cited": true,
+   "cites_relevant": true
+  },
+  {
+   "id": "q32",
+   "type": "contested",
+   "question": "Bedelli askerliğin kalıcı hâle getirilmesi nasıl tartışıldı?",
+   "seconds": 4.082973999960814,
+   "writer_calls": 1,
+   "status": "answered",
+   "problems": [],
+   "sentences": [
+    {
+     "text": "İsmail Kaya (AKP), yeni yasayla bedelli askerliğin kalıcı hâle getirildiğini, fiyatın düşük olması durumunda herkesin bedelli askerlikten faydalanmak isteyebileceğini ve bu durumda Türk Silahlı Kuvvetlerinin asker ihtiyacının karşılanamayacağını, bedelin çok yüksek olması durumunda ise çok az kişinin faydalanabileceğini savunmuştur.",
+     "sources": [
+      1
+     ],
+     "problems": []
+    },
+    {
+     "text": "İsmail Kaya (AKP) 2022'de, Askeralma Kanunu'nda yapılan değişiklikle askerliğin on iki aydan altı aya düşürüldüğünü ve bedelli askerliğin kalıcı hâle getirildiğini, şimdi de yoklama kaçağı ve bakaya durumundaki gençlere bedelli askerlikten faydalanma hakkının getirildiğini belirtmiştir.",
+     "sources": [
+      2
+     ],
+     "problems": []
+    },
+    {
+     "text": "Yasin Uğur (AKP), bedelli askerliğin kalıcı hâle gelmesiyle her yıl «bedelli askerlik çıkacak mı çıkmayacak mı» beklentisinin ortadan kalktığını, bedelli askerlik ücretinin bir asteğmen maaşının 6 katı olarak belirlendiğini ifade etmiştir.",
+     "sources": [
+      3
+     ],
+     "problems": []
+    },
+    {
+     "text": "Şirin Ünal (AKP), bedelli askerlik hizmetinin yoklama kaçağı ve bakaya durumunda olan yükümlüler hariç sürekli hâle getirilmesini ve kanunda belirtilen bedel ödenip bir aylık temel askerlik eğitimi alınması şartıyla askerlik hizmetinin yapılmış sayılmasını teklifin kapsamında saymıştır.",
+     "sources": [
+      4
+     ],
+     "problems": []
+    },
+    {
+     "text": "Haydar Akar (CHP), bedelliyi kalıcı hâle getirdiklerini söylemekle birlikte bedelli tarafının iyi çalışılmadığını, stokun eritilmesi gerektiğini ve bir gelir testi ile kademeli ücretlendirmenin Anayasa'nın eşitlik ilkesi açısından daha doğru olacağını savunmuştur.",
+     "sources": [
+      9,
+      10
+     ],
+     "problems": []
+    },
+    {
+     "text": "Kemal Bülbül (HDP), bedelli askerliğin kalıcı hâle getirilmesini eleştirerek bedelin 15 bin liradan 31 bin liraya çıkarılmasını ve hesaplanma biçimini «başlı başına bir skandal» olarak nitelendirmiş, alınacak bedelin bireyin ekonomik koşullarıyla alakalı olması gerektiğini söylemiştir.",
+     "sources": [
+      11
+     ],
+     "problems": []
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "speech_id": "tbmm-2019-06-12sit02spe0256",
+     "passage_id": "tbmm-2019-06-12sit02spe0256-c04",
+     "side": "government"
+    },
+    {
+     "n": 2,
+     "speech_id": "tbmm-2022-06-21sit01spe0026",
+     "passage_id": "tbmm-2022-06-21sit01spe0026-c00",
+     "side": "government"
+    },
+    {
+     "n": 3,
+     "speech_id": "tbmm-2019-06-12sit02spe0264",
+     "passage_id": "tbmm-2019-06-12sit02spe0264-c00",
+     "side": "government"
+    },
+    {
+     "n": 4,
+     "speech_id": "tbmm-2019-06-12sit02spe0178",
+     "passage_id": "tbmm-2019-06-12sit02spe0178-c02",
+     "side": "government"
+    },
+    {
+     "n": 5,
+     "speech_id": "tbmm-2019-06-12sit02spe0195",
+     "passage_id": "tbmm-2019-06-12sit02spe0195-c01",
+     "side": "government"
+    },
+    {
+     "n": 6,
+     "speech_id": "tbmm-2019-06-13sit01spe0043",
+     "passage_id": "tbmm-2019-06-13sit01spe0043-c00",
+     "side": "government"
+    },
+    {
+     "n": 7,
+     "speech_id": "tbmm-2011-11-29sit02spe0176",
+     "passage_id": "tbmm-2011-11-29sit02spe0176-c02",
+     "side": "government"
+    },
+    {
+     "n": 8,
+     "speech_id": "tbmm-2019-06-12sit02spe0172",
+     "passage_id": "tbmm-2019-06-12sit02spe0172-c03",
+     "side": "government"
+    },
+    {
+     "n": 9,
+     "speech_id": "tbmm-2019-06-20sit02spe0107",
+     "passage_id": "tbmm-2019-06-20sit02spe0107-c03",
+     "side": "opposition"
+    },
+    {
+     "n": 10,
+     "speech_id": "tbmm-2019-06-12sit02spe0189",
+     "passage_id": "tbmm-2019-06-12sit02spe0189-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 11,
+     "speech_id": "tbmm-2019-06-11sit02spe0157",
+     "passage_id": "tbmm-2019-06-11sit02spe0157-c04",
+     "side": "opposition"
+    },
+    {
+     "n": 12,
+     "speech_id": "tbmm-2019-06-18sit05spe0212",
+     "passage_id": "tbmm-2019-06-18sit05spe0212-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 13,
+     "speech_id": "tbmm-2019-06-20sit02spe0113",
+     "passage_id": "tbmm-2019-06-20sit02spe0113-c05",
+     "side": "opposition"
+    },
+    {
+     "n": 14,
+     "speech_id": "tbmm-2011-11-29sit02spe0201",
+     "passage_id": "tbmm-2011-11-29sit02spe0201-c02",
+     "side": "opposition"
+    },
+    {
+     "n": 15,
+     "speech_id": "tbmm-2018-07-25sit02spe0162",
+     "passage_id": "tbmm-2018-07-25sit02spe0162-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 16,
+     "speech_id": "tbmm-2019-06-18sit04spe0198",
+     "passage_id": "tbmm-2019-06-18sit04spe0198-c00",
+     "side": "opposition"
+    }
+   ],
+   "quotes": 2,
+   "quotes_verified": 2,
+   "both_sides_cited": true,
+   "cites_relevant": true
+  },
+  {
+   "id": "q33",
+   "type": "contested",
+   "question": "S-400 hava savunma sisteminin satın alınması hakkında milletvekilleri ne söyledi?",
+   "seconds": 4.021161399956327,
+   "writer_calls": 1,
+   "status": "answered",
+   "problems": [],
+   "sentences": [
+    {
+     "text": "Bakan Nurettin Canikli (AKP), Türkiye'nin hava savunma sisteminde özellikle balistik tehditlere karşı bir açık bulunduğunu, acil ihtiyacı karşılamak için S-400 füze sisteminin satın alındığını ve 2019 yılında teslim edileceğini, anlaşma sağlanıp ön avansın ödendiğini söyledi.",
+     "sources": [
+      1
+     ],
+     "problems": []
+    },
+    {
+     "text": "Bakan Hulusi Akar (AKP), S-400'ün bir tercih değil zorunluluk olduğunu, tedarik ve sistem kontrollerinin NATO'dan uzaklaşmak anlamına gelmediğini, teknik bir faaliyet olduğunu ve F-35 uyumluluğu konusundaki kaygıları tartışmaya hazır olduklarını belirtti.",
+     "sources": [
+      3
+     ],
+     "problems": []
+    },
+    {
+     "text": "Bakan Fikri Işık (AKP), hava ve füze savunmasında önce NATO müttefiki ülkelerin tercih edildiğini ancak verilen tekliflerin rekabetçi olmadığını ve teknoloji paylaşımı içermediğini, bu nedenle en uygun çözümün S-400 olduğunun görüldüğünü ve anlaşmaya millî IFF sistemine ilişkin ifadelerin konduğunu anlattı.",
+     "sources": [
+      4
+     ],
+     "problems": []
+    },
+    {
+     "text": "Fikri Işık (AKP) ayrıca Türkiye'nin NATO üyesi olduğunu ama NATO'nun esiri olmadığını, Türkiye'yi tatmin edecek cevap gelmeyince S-400 sürecinin başlatıldığını ve sadece S-400'le yetinilmediğini söyledi.",
+     "sources": [
+      2
+     ],
+     "problems": []
+    },
+    {
+     "text": "Muhalefet sıralarından Oğuz Kaan Salıcı (CHP), S-400 alımının NATO ile zaten parlak olmayan ilişkileri daha da kötüleştirip kötüleştirmeyeceğini sordu ve Rus basınının teknoloji transferi ile ortak üretim olmayacağı iddiası karşısında bir NATO ülkesi olarak S-400'lerle ne işlerinin olduğunu sordu.",
+     "sources": [
+      9,
+      12
+     ],
+     "problems": []
+    },
+    {
+     "text": "Aydın Adnan Sezgin (IYI), S-400'lerin NATO'nun hava savunma sistemindeki kapsayıcı konumuyla bağdaşamayacağı ve F-35 teslimatıyla bağlantısı konusunun tartışıldığını belirterek konunun bir daha düşünülmesini istedi, ayrıca S-400'ler nedeniyle ABD yaptırımlarını kınadıklarını ve alımlara ilişkin risk analizinin gerçekçiliğini sorguladıklarını söyledi.",
+     "sources": [
+      15,
+      14
+     ],
+     "problems": []
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "speech_id": "tbmm-2017-12-14sit06spe0584",
+     "passage_id": "tbmm-2017-12-14sit06spe0584-c04",
+     "side": "government"
+    },
+    {
+     "n": 2,
+     "speech_id": "tbmm-2022-10-05sit01spe0068",
+     "passage_id": "tbmm-2022-10-05sit01spe0068-c06",
+     "side": "government"
+    },
+    {
+     "n": 3,
+     "speech_id": "tbmm-2020-12-09sit06spe0463",
+     "passage_id": "tbmm-2020-12-09sit06spe0463-c08",
+     "side": "government"
+    },
+    {
+     "n": 4,
+     "speech_id": "tbmm-2017-07-17sit03spe0161",
+     "passage_id": "tbmm-2017-07-17sit03spe0161-c07",
+     "side": "government"
+    },
+    {
+     "n": 5,
+     "speech_id": "tbmm-2018-12-17sit07spe0641",
+     "passage_id": "tbmm-2018-12-17sit07spe0641-c04",
+     "side": "government"
+    },
+    {
+     "n": 6,
+     "speech_id": "tbmm-2020-12-25sit02spe0109",
+     "passage_id": "tbmm-2020-12-25sit02spe0109-c06",
+     "side": "government"
+    },
+    {
+     "n": 7,
+     "speech_id": "tbmm-2019-12-11sit05spe0413",
+     "passage_id": "tbmm-2019-12-11sit05spe0413-c04",
+     "side": "government"
+    },
+    {
+     "n": 8,
+     "speech_id": "tbmm-2021-12-10sit05spe0444",
+     "passage_id": "tbmm-2021-12-10sit05spe0444-c10",
+     "side": "government"
+    },
+    {
+     "n": 9,
+     "speech_id": "tbmm-2017-07-17sit03spe0153",
+     "passage_id": "tbmm-2017-07-17sit03spe0153-c08",
+     "side": "opposition"
+    },
+    {
+     "n": 10,
+     "speech_id": "tbmm-2020-01-28sit02spe0141",
+     "passage_id": "tbmm-2020-01-28sit02spe0141-c07",
+     "side": "opposition"
+    },
+    {
+     "n": 11,
+     "speech_id": "tbmm-2020-01-15sit02spe0244",
+     "passage_id": "tbmm-2020-01-15sit02spe0244-c02",
+     "side": "opposition"
+    },
+    {
+     "n": 12,
+     "speech_id": "tbmm-2017-10-12sit06spe0320",
+     "passage_id": "tbmm-2017-10-12sit06spe0320-c08",
+     "side": "opposition"
+    },
+    {
+     "n": 13,
+     "speech_id": "tbmm-2018-12-20sit03spe0436",
+     "passage_id": "tbmm-2018-12-20sit03spe0436-c02",
+     "side": "opposition"
+    },
+    {
+     "n": 14,
+     "speech_id": "tbmm-2020-12-22sit03spe0084",
+     "passage_id": "tbmm-2020-12-22sit03spe0084-c07",
+     "side": "opposition"
+    },
+    {
+     "n": 15,
+     "speech_id": "tbmm-2018-12-17sit01spe0021",
+     "passage_id": "tbmm-2018-12-17sit01spe0021-c04",
+     "side": "opposition"
+    },
+    {
+     "n": 16,
+     "speech_id": "tbmm-2019-11-14sit02spe0094",
+     "passage_id": "tbmm-2019-11-14sit02spe0094-c02",
+     "side": "opposition"
+    }
+   ],
+   "quotes": 0,
+   "quotes_verified": 0,
+   "both_sides_cited": true,
+   "cites_relevant": true
+  },
+  {
+   "id": "q34",
+   "type": "fact",
+   "question": "Fırat Kalkanı Harekâtı ne zaman başladı ve hangi gerekçelerle yürütüldü?",
+   "seconds": 3.811657899990678,
+   "writer_calls": 1,
+   "status": "answered",
+   "problems": [],
+   "sentences": [
+    {
+     "text": "Bulunan konuşmalara göre Ümit Yılmaz (MHP), Çobanbey, Cerablus, Azez ve El Bab'ın 24 Ağustos 2016'da başlayan Fırat Kalkanı Operasyonu'yla temizlendiğini söylemiştir.",
+     "sources": [
+      5
+     ],
+     "problems": []
+    },
+    {
+     "text": "İsmet Yılmaz (AKP), Türk Silahlı Kuvvetlerinin 24 Ağustos 2016 tarihinden itibaren DEAŞ'la Mücadele Küresel Koalisyonu hava unsurları ve bölgedeki Özgür Suriye Ordusu unsurlarıyla Fırat Kalkanı Harekâtını icra ettiğini belirtmiştir.",
+     "sources": [
+      6
+     ],
+     "problems": []
+    },
+    {
+     "text": "Binali Yıldırım (AKP), Fırat Kalkanı Harekâtı'nın Irak'ta ve Suriye'de devam eden insanlık dramını sona erdirmek için başlatıldığını, harekâtın asla bir genişleme ya da istila olmadığını, amacının DEAŞ'a karşı temizlik yapmak, güney hudutlarından ülkeye yönelen tehditleri ortadan kaldırmak ve insanın can ve mal güvenliğini sağlamak olduğunu ifade etmiştir.",
+     "sources": [
+      4
+     ],
+     "problems": []
+    },
+    {
+     "text": "Veysi Kaynak (AKP), operasyonun Kurban Bayramı'ndan önce Gaziantep'te canlı bomba yeleği giydirilmiş bir çocuğun patlatılması ve 56 kişinin ölmesinin arkasından başladığını, Türk Silahlı Kuvvetlerinin desteğiyle Özgür Suriye Ordusu tarafından yürütüldüğünü ve Türkiye'ye terörist geçişinin ve terör ihracının önlenmesi için yapıldığını savunmuştur.",
+     "sources": [
+      3
+     ],
+     "problems": []
+    },
+    {
+     "text": "Mehmet Kasım Gülpınar (AKP), Fırat Kalkanı gibi Zeytin Dalı Harekâtı'nın da uluslararası hukuk temelinde Birleşmiş Milletler Şartı'nın 51'inci maddesinden kaynaklanan meşru müdafaa hakkı ve Birleşmiş Milletler Güvenlik Konseyinin terörizmle mücadeleye ilişkin kararları uyarınca yürütüldüğünü belirtmiştir.",
+     "sources": [
+      1
+     ],
+     "problems": []
+    },
+    {
+     "text": "Muhalefet sıralarından Mevlüt Dudu (CHP), Fırat Kalkanı Harekâtı'nı desteklediklerini, harekâtın IŞİD'i ve diğer terörist unsurları sınırlardan uzaklaştırmak ve \"PYD koridoru\" diye tanımlanan koridorun Afrin bölgesiyle buluşmasını engellemek olmak üzere iki hedefi olduğunu söylemiştir.",
+     "sources": [
+      12
+     ],
+     "problems": []
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "speech_id": "tbmm-2020-10-07sit01spe0130",
+     "passage_id": "tbmm-2020-10-07sit01spe0130-c01",
+     "side": "government"
+    },
+    {
+     "n": 2,
+     "speech_id": "tbmm-2019-10-10sit01spe0119",
+     "passage_id": "tbmm-2019-10-10sit01spe0119-c00",
+     "side": "government"
+    },
+    {
+     "n": 3,
+     "speech_id": "tbmm-2016-12-07sit04spe0406",
+     "passage_id": "tbmm-2016-12-07sit04spe0406-c17",
+     "side": "government"
+    },
+    {
+     "n": 4,
+     "speech_id": "tbmm-2016-12-16sit03spe0142",
+     "passage_id": "tbmm-2016-12-16sit03spe0142-c09",
+     "side": "government"
+    },
+    {
+     "n": 5,
+     "speech_id": "tbmm-2018-12-16sit03spe0322",
+     "passage_id": "tbmm-2018-12-16sit03spe0322-c01",
+     "side": "government"
+    },
+    {
+     "n": 6,
+     "speech_id": "tbmm-2019-10-08sit02spe0139",
+     "passage_id": "tbmm-2019-10-08sit02spe0139-c03",
+     "side": "government"
+    },
+    {
+     "n": 7,
+     "speech_id": "tbmm-2017-09-23sit01spe0040",
+     "passage_id": "tbmm-2017-09-23sit01spe0040-c08",
+     "side": "government"
+    },
+    {
+     "n": 8,
+     "speech_id": "tbmm-2019-10-15sit01spe0072",
+     "passage_id": "tbmm-2019-10-15sit01spe0072-c00",
+     "side": "government"
+    },
+    {
+     "n": 9,
+     "speech_id": "tbmm-2017-02-21sit01spe0030",
+     "passage_id": "tbmm-2017-02-21sit01spe0030-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 10,
+     "speech_id": "tbmm-2018-01-30sit01spe0006",
+     "passage_id": "tbmm-2018-01-30sit01spe0006-c02",
+     "side": "opposition"
+    },
+    {
+     "n": 11,
+     "speech_id": "tbmm-2017-10-25sit03spe0140",
+     "passage_id": "tbmm-2017-10-25sit03spe0140-c06",
+     "side": "opposition"
+    },
+    {
+     "n": 12,
+     "speech_id": "tbmm-2017-03-07sit01spe0093",
+     "passage_id": "tbmm-2017-03-07sit01spe0093-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 13,
+     "speech_id": "tbmm-2016-12-22sit02spe0102",
+     "passage_id": "tbmm-2016-12-22sit02spe0102-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 14,
+     "speech_id": "tbmm-2017-01-03sit01spe0018",
+     "passage_id": "tbmm-2017-01-03sit01spe0018-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 15,
+     "speech_id": "tbmm-2018-02-01sit03spe0133",
+     "passage_id": "tbmm-2018-02-01sit03spe0133-c02",
+     "side": "opposition"
+    },
+    {
+     "n": 16,
+     "speech_id": "tbmm-2016-10-01sit02spe0025",
+     "passage_id": "tbmm-2016-10-01sit02spe0025-c03",
+     "side": "opposition"
+    }
+   ],
+   "quotes": 1,
+   "quotes_verified": 1,
+   "both_sides_cited": true,
+   "cites_relevant": false
+  },
+  {
+   "id": "q35",
+   "type": "contested",
+   "question": "Zorunlu eğitimi 4+4+4 olarak kesintili hâle getiren değişiklik hangi gerekçelerle savunuldu ve eleştirildi?",
+   "seconds": 3.7239126000204124,
+   "writer_calls": 1,
+   "status": "answered",
+   "problems": [],
+   "sentences": [
+    {
+     "text": "Bakan Ömer Dinçer (AKP), 4+4+4'ün millî eğitim sisteminin bütününü değiştiren bir reform olarak kendisi tarafından tanımlanmadığını, bunun sistemin öğelerinden yalnızca yapıda değişiklik yaparak zorunlu eğitimi on iki yıla çıkardığını ve kademeli hâle getirdiğini söyledi.",
+     "sources": [
+      8
+     ],
+     "problems": []
+    },
+    {
+     "text": "Bakan Nabi Avcı (AKP), 4+4+4'e kademeli geçildiğini, ilk yıl 1'inci ve 9'uncu sınıflarla sınırlı kalındığını ve ara sınıfların bu geçişten etkilenmediğini belirterek pilot uygulama yapılmadığı iddiasına karşı çıktı.",
+     "sources": [
+      3
+     ],
+     "problems": []
+    },
+    {
+     "text": "Avni Erdemir (AKP), 4+4+4'e karşı çıkmanın on iki yıllık zorunlu eğitime karşı çıkmak anlamına geldiğini, tek tip eğitim ile katsayı adaletsizliğinin sürmesinin istenmiş olacağını savundu.",
+     "sources": [
+      6
+     ],
+     "problems": []
+    },
+    {
+     "text": "Ali Serindağ (CHP), 4+4+4 sisteminde pilot uygulama yapılmadığını, oysa zorunlu kesintisiz eğitime geçilmeden önce pilot okul ve bölgelerde uygulama yapıldığını ve 4+4+4 ile okul öncesi eğitimin bir tarafa itilip 5 yaşındaki çocuğun ilkokula gönderildiğini ileri sürdü.",
+     "sources": [
+      10
+     ],
+     "problems": []
+    },
+    {
+     "text": "Fatma Nur Serter (CHP), 4+4+4 yasasıyla eğitim sisteminin paramparça edildiğini, okulların parçalanıp ayrılmasıyla ilkokul sayılarının 3.558 azaldığını ve ortaokul sayılarında yüzde 54'lük bir azalma olduğunu belirtti.",
+     "sources": [
+      11
+     ],
+     "problems": []
+    },
+    {
+     "text": "Seyfettin Yılmaz (MHP), sekiz yıllık zorunlu eğitimden on iki yıllık kesintili eğitime geçiş için çalıştay, panel ve konferans gibi hazırlıkların yapılmadığını, üç sayfalık bir gerekçeyle eğitim sisteminin kökten değiştirilmesinin antidemokratik ve tepeden inmeci olduğunu söyledi.",
+     "sources": [
+      13
+     ],
+     "problems": []
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "speech_id": "tbmm-2019-06-25sit03spe0135",
+     "passage_id": "tbmm-2019-06-25sit03spe0135-c04",
+     "side": "government"
+    },
+    {
+     "n": 2,
+     "speech_id": "tbmm-2012-11-14sit02spe0257",
+     "passage_id": "tbmm-2012-11-14sit02spe0257-c09",
+     "side": "government"
+    },
+    {
+     "n": 3,
+     "speech_id": "tbmm-2015-02-12sit01spe0047",
+     "passage_id": "tbmm-2015-02-12sit01spe0047-c00",
+     "side": "government"
+    },
+    {
+     "n": 4,
+     "speech_id": "tbmm-2013-11-13sit02spe0072",
+     "passage_id": "tbmm-2013-11-13sit02spe0072-c01",
+     "side": "government"
+    },
+    {
+     "n": 5,
+     "speech_id": "tbmm-2013-06-27sit02spe0026",
+     "passage_id": "tbmm-2013-06-27sit02spe0026-c00",
+     "side": "government"
+    },
+    {
+     "n": 6,
+     "speech_id": "tbmm-2013-03-07sit01spe0051",
+     "passage_id": "tbmm-2013-03-07sit01spe0051-c04",
+     "side": "government"
+    },
+    {
+     "n": 7,
+     "speech_id": "tbmm-2017-12-18sit06spe0286",
+     "passage_id": "tbmm-2017-12-18sit06spe0286-c05",
+     "side": "government"
+    },
+    {
+     "n": 8,
+     "speech_id": "tbmm-2012-03-28sit02spe0113",
+     "passage_id": "tbmm-2012-03-28sit02spe0113-c00",
+     "side": "government"
+    },
+    {
+     "n": 9,
+     "speech_id": "tbmm-2017-10-11sit01spe0013",
+     "passage_id": "tbmm-2017-10-11sit01spe0013-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 10,
+     "speech_id": "tbmm-2014-02-28sit06spe0179",
+     "passage_id": "tbmm-2014-02-28sit06spe0179-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 11,
+     "speech_id": "tbmm-2012-12-16sit01spe0068",
+     "passage_id": "tbmm-2012-12-16sit01spe0068-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 12,
+     "speech_id": "tbmm-2014-01-14sit01spe0007",
+     "passage_id": "tbmm-2014-01-14sit01spe0007-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 13,
+     "speech_id": "tbmm-2012-03-29sit03spe0308",
+     "passage_id": "tbmm-2012-03-29sit03spe0308-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 14,
+     "speech_id": "tbmm-2012-11-14sit02spe0255",
+     "passage_id": "tbmm-2012-11-14sit02spe0255-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 15,
+     "speech_id": "tbmm-2019-05-16sit02spe0285",
+     "passage_id": "tbmm-2019-05-16sit02spe0285-c03",
+     "side": "opposition"
+    },
+    {
+     "n": 16,
+     "speech_id": "tbmm-2012-03-29sit03spe0315",
+     "passage_id": "tbmm-2012-03-29sit03spe0315-c01",
+     "side": "opposition"
+    }
+   ],
+   "quotes": 0,
+   "quotes_verified": 0,
+   "both_sides_cited": true,
+   "cites_relevant": true
+  },
+  {
+   "id": "q37",
+   "type": "fact",
+   "question": "Salgın döneminde uzaktan eğitimde öğrencilerin internet ve tablet erişimi sorunu hakkında neler söylendi?",
+   "seconds": 4.547143800009508,
+   "writer_calls": 1,
+   "status": "answered",
+   "problems": [],
+   "sentences": [
+    {
+     "text": "Bakan Ziya Selçuk (AKP), bilgisayar ve internet erişimi konusunda desteğe ihtiyacı olan öğrenciler için Türkiye genelinde 13.900 salon hazırlandığını, her birinde asgari 8-10 bilgisayar bulunan EBA destek merkezlerinin ve 162 mobil EBA destek aracının bulunduğunu, destek noktalarının sayısını en kısa zamanda 20 bine çıkarmaya kararlı olduklarını söyledi.",
+     "sources": [
+      1
+     ],
+     "problems": []
+    },
+    {
+     "text": "Ziya Selçuk (AKP), ihtiyaç sahibi öğrencilerin uzaktan eğitimdeki tablet ve bilgisayar gereksinimleri için çalıştıklarını, şimdiye kadar 150 bin civarında tablet dağıtıldığını, 21 Aralık'a kadar 200 bin, 2021 Ocak ortasına kadar 300 bin ilave tablet dağıtacaklarını ve bu tabletlerin tamamının internet bağlantılı olduğunu belirtti.",
+     "sources": [
+      1
+     ],
+     "problems": []
+    },
+    {
+     "text": "Baki Şimşek (MHP), özellikle kırsalda yaşayan öğrencilerin internete erişimde sıkıntı yaşadığını, cep telefonu vericileri üzerinden gerekirse ücretsiz internet erişimi sağlanması gerektiğini ifade etti; Sefer Aycan (MHP) da internet ağında sorun yaşanan bölgelerde her kademedeki öğrencilerin eğitimi takip etmede sorun yaşadığını ve internet ağı sorunlarının hızlı bir şekilde giderilmesi gerektiğini söyledi.",
+     "sources": [
+      2,
+      3
+     ],
+     "problems": []
+    },
+    {
+     "text": "Hüseyin Örs (IYI), Bakanlığın \"1,5 milyon\" dediğini ancak eğitimcilerin bunun 3-4 katı öğrencinin uzaktan eğitime gerçekte ulaşamadığını ifade ettiğini, bilgisayar, tablet, televizyon ve internet bağlantısı olmayan çok çocuklu ailelerin çocuklarının tek televizyon veya tek bilgisayardan dersi nasıl izleyeceğini sorduğunu belirtti.",
+     "sources": [
+      9
+     ],
+     "problems": []
+    },
+    {
+     "text": "Dirayet Dilan Taşdemir (HDP), EBA'nın Erişim Raporu'na göre Ağrı'da 142.227 öğrencinin yüzde 47'sinin yani 66.837 öğrencinin uzaktan eğitime erişim sağlayamadığını, Millî Eğitim Bakanlığının önergeye verdiği cevapta Ağrı'da 13 bin tablet dağıtıldığının ifade edildiğini ve tablet verilse de internete erişimde ciddi sorunlar olduğunu söyledi.",
+     "sources": [
+      11
+     ],
+     "problems": []
+    },
+    {
+     "text": "Semra Güzel (HDP), uzaktan eğitim sisteminin sadece teknolojik imkânlara ulaşabilenler için bir sistem olduğunu, kırsal alanlarda elektrik kesintileri ve internet altyapısının olmamasının eğitime erişimi imkânsız hâle getirdiğini, 21 Aralık'a kadar toplamda 200 bin tablet dağıtıldığının bildirildiğini ancak bunun ihtiyacı karşılamadığını savundu; Abdurrahman Tutdere (CHP) ise çocukların internet ve tablet yokluğu nedeniyle mağdur olduğunu, ikinci dönem başlamadan bu ihtiyacın karşılanması çağrısında bulunduğunu dile getirdi.",
+     "sources": [
+      12,
+      13
+     ],
+     "problems": []
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "speech_id": "tbmm-2020-12-13sit05spe0235",
+     "passage_id": "tbmm-2020-12-13sit05spe0235-c06",
+     "side": "government"
+    },
+    {
+     "n": 2,
+     "speech_id": "tbmm-2020-10-06sit01spe0017",
+     "passage_id": "tbmm-2020-10-06sit01spe0017-c00",
+     "side": "government"
+    },
+    {
+     "n": 3,
+     "speech_id": "tbmm-2020-12-26sit02spe0177",
+     "passage_id": "tbmm-2020-12-26sit02spe0177-c00",
+     "side": "government"
+    },
+    {
+     "n": 4,
+     "speech_id": "tbmm-2020-04-07sit01spe0012",
+     "passage_id": "tbmm-2020-04-07sit01spe0012-c00",
+     "side": "government"
+    },
+    {
+     "n": 5,
+     "speech_id": "tbmm-2013-05-28sit02spe0093",
+     "passage_id": "tbmm-2013-05-28sit02spe0093-c01",
+     "side": "government"
+    },
+    {
+     "n": 6,
+     "speech_id": "tbmm-2021-05-27sit01spe0041",
+     "passage_id": "tbmm-2021-05-27sit01spe0041-c00",
+     "side": "government"
+    },
+    {
+     "n": 7,
+     "speech_id": "tbmm-2013-03-07sit01spe0051",
+     "passage_id": "tbmm-2013-03-07sit01spe0051-c01",
+     "side": "government"
+    },
+    {
+     "n": 8,
+     "speech_id": "tbmm-2020-12-13sit06spe0436",
+     "passage_id": "tbmm-2020-12-13sit06spe0436-c00",
+     "side": "government"
+    },
+    {
+     "n": 9,
+     "speech_id": "tbmm-2020-12-13sit02spe0068",
+     "passage_id": "tbmm-2020-12-13sit02spe0068-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 10,
+     "speech_id": "tbmm-2020-11-05sit01spe0026",
+     "passage_id": "tbmm-2020-11-05sit01spe0026-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 11,
+     "speech_id": "tbmm-2021-06-02sit09spe0435",
+     "passage_id": "tbmm-2021-06-02sit09spe0435-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 12,
+     "speech_id": "tbmm-2021-01-27sit05spe0270",
+     "passage_id": "tbmm-2021-01-27sit05spe0270-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 13,
+     "speech_id": "tbmm-2021-01-26sit01spe0027",
+     "passage_id": "tbmm-2021-01-26sit01spe0027-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 14,
+     "speech_id": "tbmm-2020-10-07sit01spe0030",
+     "passage_id": "tbmm-2020-10-07sit01spe0030-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 15,
+     "speech_id": "tbmm-2020-04-08sit03spe0157",
+     "passage_id": "tbmm-2020-04-08sit03spe0157-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 16,
+     "speech_id": "tbmm-2021-03-10sit04spe0235",
+     "passage_id": "tbmm-2021-03-10sit04spe0235-c00",
+     "side": "opposition"
+    }
+   ],
+   "quotes": 1,
+   "quotes_verified": 1,
+   "both_sides_cited": true,
+   "cites_relevant": true
+  },
+  {
+   "id": "q40",
+   "type": "contested",
+   "question": "Covid-19 salgınının ilk aylarında sağlık sisteminin hazırlığı Meclis'te nasıl değerlendirildi?",
+   "seconds": 3.2663521000067703,
+   "writer_calls": 1,
+   "status": "answered",
+   "problems": [],
+   "sentences": [
+    {
+     "text": "Bulunan konuşmalara göre Bakan Fahrettin Koca (AKP), virüsün dünyaya açıklandığı 10 Ocak tarihinden itibaren ülkenin hızlı ve aktif davrandığını, riskten koruyucu tedbirleri erkenden aldığını ve çoğu tedbirin DSÖ'nün gereklilik ilanından önce uygulamaya konduğunu belirtmiştir.",
+     "sources": [
+      5
+     ],
+     "problems": []
+    },
+    {
+     "text": "Öznur Çalık (AKP), birçok ülkenin sağlık sistemi çökerken Türkiye'nin hem hazırlık hem malzeme hem de salgına müdahale konusunda örnek bir süreç yönettiğini ve Covid-19 teşhis ve tedavisinde hastanelerde sorun yaşanmadığını savunmuştur.",
+     "sources": [
+      3
+     ],
+     "problems": []
+    },
+    {
+     "text": "Muhammed Levent Bülbül (MHP), Türk sağlık sisteminin pandemiye hazırlıksız yakalanmadığını, Ocak 2020'de kurulan operasyon merkezi ve Coronavirüs Bilim Kuruluyla proaktif bir anlayışla hareket edildiğini ifade etmiştir.",
+     "sources": [
+      1
+     ],
+     "problems": []
+    },
+    {
+     "text": "Fuat Oktay (AKP), Covid-19 salgınının başladığı ilk günden itibaren hastane kapasitesinden sağlık personeline ve sağlık altyapısına kadar salgınla mücadelede örnek alınan bir ülke konumunda olunduğunu söylemiştir.",
+     "sources": [
+      4
+     ],
+     "problems": []
+    },
+    {
+     "text": "Muhalefet tarafında Semra Güzel (HDP), neoliberal politikalarla piyasalaştırılan sağlık sisteminin salgın karşısında yetersiz kaldığını ve salgının bilimsel verilere dayanan şeffaf politikalarla yürütülmemesinin faturasını öncelikle sağlık emekçilerinin yaşadığını savunmuştur.",
+     "sources": [
+      10
+     ],
+     "problems": []
+    },
+    {
+     "text": "Gülüstan Kılıç Koçyiğit (HDP), birçok hastaneden ve sağlık emekçisinden koruyucu ekipman sorunu yaşadıkları bilgisinin alındığını belirterek bu eksikliğin sağlık emekçilerinin sağlığını ve yaşamını riske attığını söylemiştir.",
+     "sources": [
+      12
+     ],
+     "problems": []
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "speech_id": "tbmm-2020-12-07sit02spe0055",
+     "passage_id": "tbmm-2020-12-07sit02spe0055-c08",
+     "side": "government"
+    },
+    {
+     "n": 2,
+     "speech_id": "tbmm-2021-06-02sit01spe0002",
+     "passage_id": "tbmm-2021-06-02sit01spe0002-c00",
+     "side": "government"
+    },
+    {
+     "n": 3,
+     "speech_id": "tbmm-2020-04-09sit02spe0142",
+     "passage_id": "tbmm-2020-04-09sit02spe0142-c00",
+     "side": "government"
+    },
+    {
+     "n": 4,
+     "speech_id": "tbmm-2021-12-06sit01spe0004",
+     "passage_id": "tbmm-2021-12-06sit01spe0004-c15",
+     "side": "government"
+    },
+    {
+     "n": 5,
+     "speech_id": "tbmm-2020-03-19sit01spe0002",
+     "passage_id": "tbmm-2020-03-19sit01spe0002-c02",
+     "side": "government"
+    },
+    {
+     "n": 6,
+     "speech_id": "tbmm-2020-12-16sit01spe0005",
+     "passage_id": "tbmm-2020-12-16sit01spe0005-c04",
+     "side": "government"
+    },
+    {
+     "n": 7,
+     "speech_id": "tbmm-2020-11-04sit03spe0167",
+     "passage_id": "tbmm-2020-11-04sit03spe0167-c03",
+     "side": "government"
+    },
+    {
+     "n": 8,
+     "speech_id": "tbmm-2021-05-18sit02spe0202",
+     "passage_id": "tbmm-2021-05-18sit02spe0202-c00",
+     "side": "government"
+    },
+    {
+     "n": 9,
+     "speech_id": "tbmm-2020-04-14sit06spe0444",
+     "passage_id": "tbmm-2020-04-14sit06spe0444-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 10,
+     "speech_id": "tbmm-2021-03-10sit02spe0142",
+     "passage_id": "tbmm-2021-03-10sit02spe0142-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 11,
+     "speech_id": "tbmm-2020-07-14sit02spe0355",
+     "passage_id": "tbmm-2020-07-14sit02spe0355-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 12,
+     "speech_id": "tbmm-2020-03-31sit01spe0047",
+     "passage_id": "tbmm-2020-03-31sit01spe0047-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 13,
+     "speech_id": "tbmm-2020-10-15sit01spe0030",
+     "passage_id": "tbmm-2020-10-15sit01spe0030-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 14,
+     "speech_id": "tbmm-2020-10-06sit02spe0130",
+     "passage_id": "tbmm-2020-10-06sit02spe0130-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 15,
+     "speech_id": "tbmm-2020-04-08sit04spe0299",
+     "passage_id": "tbmm-2020-04-08sit04spe0299-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 16,
+     "speech_id": "tbmm-2020-11-05sit03spe0178",
+     "passage_id": "tbmm-2020-11-05sit03spe0178-c00",
+     "side": "opposition"
+    }
+   ],
+   "quotes": 0,
+   "quotes_verified": 0,
+   "both_sides_cited": true,
+   "cites_relevant": true
+  },
+  {
+   "id": "q41",
+   "type": "fact",
+   "question": "Hekimlerin yurt dışına gitmesi konusunda Meclis'te hangi rakamlar ve nedenler dile getirildi?",
+   "seconds": 3.0093183999997564,
+   "writer_calls": 1,
+   "status": "answered",
+   "problems": [
+    "one_side"
+   ],
+   "sentences": [
+    {
+     "text": "Ali Şeker (CHP), 2012'de sadece 59 hekimin yurt dışına gitmek için başvurduğunu, 2021'de yıl bitmeden 1.270 hekimin -yani her gün 4 hekimin- başvuru yaptığını söylemiştir.",
+     "sources": [
+      9
+     ],
+     "problems": []
+    },
+    {
+     "text": "Ali Şeker (CHP), Cerrahpaşa, Çapa ve Hacettepe'nin yıllık toplam 1.133 kişiyi mezun ettiğini, buna karşılık 1.270 hekimin yurt dışına kaptırıldığını ve her yıl mezun edilen hekimlerin yüzde 10'dan fazlasının yurt dışına gittiğini belirtmiştir.",
+     "sources": [
+      9
+     ],
+     "problems": []
+    },
+    {
+     "text": "Ali Şeker (CHP), 2021'de 1.405 hekimin yurt dışına çıktığını, ocak ve şubat aylarında toplam 353 hekimin başvurduğunu ve yıla vurulduğunda 2.000 ila 2.500 doktorun kaybedileceğini ifade etmiştir.",
+     "sources": [
+      11
+     ],
+     "problems": []
+    },
+    {
+     "text": "Fikret Şahin (CHP), son iki yılda kamudan istifa eden hekim sayısının 10 binin üzerinde, yurt dışına giden hekim sayısının 2.500'ün üzerinde olduğunu ve bu yıl sonunda 2 bini aşkın hekimin daha kaybedileceğini söylemiştir.",
+     "sources": [
+      10
+     ],
+     "problems": []
+    },
+    {
+     "text": "Yüksel Özkan (CHP), geçen sene 1.405, bu yılın ilk on ayında ise 2.153 hekimin yurt dışına gitmek için iyi hâl belgesi aldığını belirtmiştir.",
+     "sources": [
+      12
+     ],
+     "problems": []
+    },
+    {
+     "text": "Ali Şeker (CHP), 2012'de 59 kişinin hekim olarak yurt dışına gitmek için başvurduğunu, 2022'de daha iki ay varken 2.153 hekimin başvurduğunu söylemiştir.",
+     "sources": [
+      13
+     ],
+     "problems": []
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "speech_id": "tbmm-2019-01-09sit01spe0124",
+     "passage_id": "tbmm-2019-01-09sit01spe0124-c00",
+     "side": "government"
+    },
+    {
+     "n": 2,
+     "speech_id": "tbmm-2011-12-22sit02spe0096",
+     "passage_id": "tbmm-2011-12-22sit02spe0096-c01",
+     "side": "government"
+    },
+    {
+     "n": 3,
+     "speech_id": "tbmm-2013-01-23sit03spe0146",
+     "passage_id": "tbmm-2013-01-23sit03spe0146-c09",
+     "side": "government"
+    },
+    {
+     "n": 4,
+     "speech_id": "tbmm-2021-12-02sit01spe0002",
+     "passage_id": "tbmm-2021-12-02sit01spe0002-c02",
+     "side": "government"
+    },
+    {
+     "n": 5,
+     "speech_id": "tbmm-2013-05-15sit04spe0145",
+     "passage_id": "tbmm-2013-05-15sit04spe0145-c03",
+     "side": "government"
+    },
+    {
+     "n": 6,
+     "speech_id": "tbmm-2020-03-10sit02spe0225",
+     "passage_id": "tbmm-2020-03-10sit02spe0225-c00",
+     "side": "government"
+    },
+    {
+     "n": 7,
+     "speech_id": "tbmm-2014-06-04sit04spe0150",
+     "passage_id": "tbmm-2014-06-04sit04spe0150-c00",
+     "side": "government"
+    },
+    {
+     "n": 8,
+     "speech_id": "tbmm-2017-12-05sit02spe0058",
+     "passage_id": "tbmm-2017-12-05sit02spe0058-c00",
+     "side": "government"
+    },
+    {
+     "n": 9,
+     "speech_id": "tbmm-2021-12-11sit02spe0122",
+     "passage_id": "tbmm-2021-12-11sit02spe0122-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 10,
+     "speech_id": "tbmm-2022-06-15sit05spe0384",
+     "passage_id": "tbmm-2022-06-15sit05spe0384-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 11,
+     "speech_id": "tbmm-2022-03-01sit01spe0253",
+     "passage_id": "tbmm-2022-03-01sit01spe0253-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 12,
+     "speech_id": "tbmm-2022-11-03sit01spe0024",
+     "passage_id": "tbmm-2022-11-03sit01spe0024-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 13,
+     "speech_id": "tbmm-2022-11-16sit02spe0112",
+     "passage_id": "tbmm-2022-11-16sit02spe0112-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 14,
+     "speech_id": "tbmm-2022-06-15sit05spe0365",
+     "passage_id": "tbmm-2022-06-15sit05spe0365-c02",
+     "side": "opposition"
+    },
+    {
+     "n": 15,
+     "speech_id": "tbmm-2022-06-15sit06spe0463",
+     "passage_id": "tbmm-2022-06-15sit06spe0463-c02",
+     "side": "opposition"
+    },
+    {
+     "n": 16,
+     "speech_id": "tbmm-2022-01-12sit01spe0023",
+     "passage_id": "tbmm-2022-01-12sit01spe0023-c00",
+     "side": "opposition"
+    }
+   ],
+   "quotes": 0,
+   "quotes_verified": 0,
+   "both_sides_cited": false,
+   "cites_relevant": true
+  },
+  {
+   "id": "q42",
+   "type": "contested",
+   "question": "Akkuyu Nükleer Santrali hakkında Meclis'te hangi görüşler dile getirildi?",
+   "seconds": 4.172947200015187,
+   "writer_calls": 1,
+   "status": "answered",
+   "problems": [],
+   "sentences": [
+    {
+     "text": "Bulunan konuşmalara göre Fahri Çakır (AKP), Akkuyu'nun 2010 senesinde ihale edildiğini ve yapımının tamamlanmakta olduğunu, nükleer santrallerin en az on yıla ihtiyacı bulunduğunu ve Akkuyu'nun en yüksek teknolojiyle, en mukavim şekilde yapıldığını belirtmiştir.",
+     "sources": [
+      1
+     ],
+     "problems": []
+    },
+    {
+     "text": "Oğuzhan Kaya (AKP), 2010 yılında Rusya Federasyonu'yla Akkuyu için anlaşma imzalandığını, ilk reaktörün temelinin 2018'de atıldığını, dört ünitede inşaatın sürdüğünü ve ilk ünitenin cumhuriyetin 100'üncü yılında işletmeye alınacağını, toplam elektrik gücünün yüzde 10'unun Akkuyu'dan karşılanacağını söylemiştir.",
+     "sources": [
+      3
+     ],
+     "problems": []
+    },
+    {
+     "text": "Necip Kalkan (AKP) ve Ali Cumhur Taşkın (AKP), Akkuyu'nun Türkiye'nin elektrik ihtiyacının yüzde 10'unu tek başına karşılayacağını ifade etmiş; Taşkın santralin 4 üniteden ve 4.800 megavat kapasiteden oluştuğunu eklemiştir.",
+     "sources": [
+      4,
+      6,
+      7
+     ],
+     "problems": []
+    },
+    {
+     "text": "Muhalefet sıralarından Muhammet Naci Cinisli (IYI), kurulum maliyetinin 22 milyar dolar olacağının söylendiğini, maliyetin Rus devlet kurumlarınca karşılandığını ve elektriğin kilovatsaatine 12,35 dolar sent üzerinden on beş yıl alım garantisi verildiğini, bunun 40 milyar dolara yakın bir ödemeye yol açacağını savunmuştur.",
+     "sources": [
+      9
+     ],
+     "problems": []
+    },
+    {
+     "text": "Ümit Beyaz (IYI), imtiyazlı anlaşmalar gereği Akkuyu'nun hiçbir denetime tabi olmadığını, nükleer atıkların durumunun net olmadığını ve Bakanlık verilerine göre santralin elektrik üretiminin yalnızca yüzde 7,7'sini karşılayacağını ileri sürmüştür.",
+     "sources": [
+      10
+     ],
+     "problems": []
+    },
+    {
+     "text": "Aytuğ Atıcı (CHP) santralin iptali için dava açtıklarını ve ülkenin nükleer santrale değil enerji tasarrufuna ihtiyacı olduğunu söylemiş, Mehmet Şandır (MHP) ise nükleer enerjiye itiraz etmediklerini ancak Akkuyu'nun Mersin Büyükeceli'de yapılmasına karşı çıktıklarını belirtmiştir.",
+     "sources": [
+      11,
+      12
+     ],
+     "problems": []
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "speech_id": "tbmm-2019-12-12sit04spe0321",
+     "passage_id": "tbmm-2019-12-12sit04spe0321-c00",
+     "side": "government"
+    },
+    {
+     "n": 2,
+     "speech_id": "tbmm-2013-01-17sit01spe0177",
+     "passage_id": "tbmm-2013-01-17sit01spe0177-c00",
+     "side": "government"
+    },
+    {
+     "n": 3,
+     "speech_id": "tbmm-2022-03-03sit04spe0191",
+     "passage_id": "tbmm-2022-03-03sit04spe0191-c01",
+     "side": "government"
+    },
+    {
+     "n": 4,
+     "speech_id": "tbmm-2018-04-04sit02spe0031",
+     "passage_id": "tbmm-2018-04-04sit02spe0031-c00",
+     "side": "government"
+    },
+    {
+     "n": 5,
+     "speech_id": "tbmm-2018-12-12sit01spe0037",
+     "passage_id": "tbmm-2018-12-12sit01spe0037-c02",
+     "side": "government"
+    },
+    {
+     "n": 6,
+     "speech_id": "tbmm-2022-02-22sit01spe0035",
+     "passage_id": "tbmm-2022-02-22sit01spe0035-c00",
+     "side": "government"
+    },
+    {
+     "n": 7,
+     "speech_id": "tbmm-2022-03-05sit04spe0146",
+     "passage_id": "tbmm-2022-03-05sit04spe0146-c00",
+     "side": "government"
+    },
+    {
+     "n": 8,
+     "speech_id": "tbmm-2014-12-16sit01spe0019",
+     "passage_id": "tbmm-2014-12-16sit01spe0019-c00",
+     "side": "government"
+    },
+    {
+     "n": 9,
+     "speech_id": "tbmm-2022-03-05sit05spe0167",
+     "passage_id": "tbmm-2022-03-05sit05spe0167-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 10,
+     "speech_id": "tbmm-2022-03-03sit05spe0254",
+     "passage_id": "tbmm-2022-03-03sit05spe0254-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 11,
+     "speech_id": "tbmm-2017-03-07sit01spe0024",
+     "passage_id": "tbmm-2017-03-07sit01spe0024-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 12,
+     "speech_id": "tbmm-2013-01-17sit01spe0172",
+     "passage_id": "tbmm-2013-01-17sit01spe0172-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 13,
+     "speech_id": "tbmm-2015-12-15sit01spe0034",
+     "passage_id": "tbmm-2015-12-15sit01spe0034-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 14,
+     "speech_id": "tbmm-2022-03-02sit08spe0139",
+     "passage_id": "tbmm-2022-03-02sit08spe0139-c08",
+     "side": "opposition"
+    },
+    {
+     "n": 15,
+     "speech_id": "tbmm-2022-03-05sit04spe0152",
+     "passage_id": "tbmm-2022-03-05sit04spe0152-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 16,
+     "speech_id": "tbmm-2022-03-05sit04spe0140",
+     "passage_id": "tbmm-2022-03-05sit04spe0140-c06",
+     "side": "opposition"
+    }
+   ],
+   "quotes": 0,
+   "quotes_verified": 0,
+   "both_sides_cited": true,
+   "cites_relevant": false
+  },
+  {
+   "id": "q43",
+   "type": "contested",
+   "question": "2022'deki elektrik ve doğal gaz zamları hakkında milletvekilleri neler söyledi?",
+   "seconds": 3.841034200042486,
+   "writer_calls": 1,
+   "status": "answered",
+   "problems": [],
+   "sentences": [
+    {
+     "text": "Bulunan konuşmalara göre Okan Gaytancıoğlu (CHP), AKP'nin elektrik, doğal gaz ve kömüre yaptığı zamlarla vatandaşı soğuğa ve karanlığa mahkûm ettiğini savunmuş ve elektrik, doğal gaz ve ısınmanın lüks değil yaşamsal zorunluluk olduğunu söylemiştir.",
+     "sources": [
+      11
+     ],
+     "problems": []
+    },
+    {
+     "text": "Hüseyin Örs (IYI), 31 Aralık gece yarısı gelen zamların vatandaşın üzerine kâbus gibi çöktüğünü, elektrik, doğal gaz ve akaryakıt zamlarının dar gelirliyi vurduğunu belirtmiş; elektrik şirketlerinin 1 Ocak 2022'den itibaren uygulanacak zammı aralık ayı faturalarına da yansıttığı yönünde şikâyetler olduğunu ve dağıtım şirketlerinin denetlenmesi gerektiğini ifade etmiştir.",
+     "sources": [
+      16
+     ],
+     "problems": []
+    },
+    {
+     "text": "Züleyha Gülüm (HDP), Türkiye'nin her yerinde halkın elektrik ve doğal gaz soygununa isyan ettiğini, esnafın faturaları camlarına astığını ve çeşitli illerde saat 21.00'de ışık kapatma eylemi yapıldığını aktarmış, zamların geri çekilmesini istemiştir.",
+     "sources": [
+      12
+     ],
+     "problems": []
+    },
+    {
+     "text": "Erdal Aydemir (HDP), bir berberin elektrik faturasının 340 TL'den 1.060 TL'ye, doğal gaz faturasının 300 TL'den 740 TL'ye çıktığını aktarmış ve bu mağduriyetleri AKP Hükûmetinin yaptığı zamlara bağlayan esnaf sözlerine yer vermiştir.",
+     "sources": [
+      15
+     ],
+     "problems": []
+    },
+    {
+     "text": "İktidar tarafında Uğur Aydemir (AKP), enerji maliyetleri ve doğal gaz fiyatları artmasına rağmen konutlarda doğal gaz faturasının yüzde 80'lik, elektriğin yüzde 50'lik kısmının Hükûmet tarafından hazineden karşılandığını söylemiştir.",
+     "sources": [
+      8
+     ],
+     "problems": []
+    },
+    {
+     "text": "Nureddin Nebati (AKP), 2021 ve 2022 Ocak artışıyla asgari ücretle alınabilecek elektrik kilovatsaatini ve doğal gaz metreküpünü önceki yıllarla karşılaştıran rakamlar vermiştir.",
+     "sources": [
+      6
+     ],
+     "problems": []
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "speech_id": "tbmm-2018-10-31sit01spe0134",
+     "passage_id": "tbmm-2018-10-31sit01spe0134-c00",
+     "side": "government"
+    },
+    {
+     "n": 2,
+     "speech_id": "tbmm-2014-10-16sit03spe0232",
+     "passage_id": "tbmm-2014-10-16sit03spe0232-c00",
+     "side": "government"
+    },
+    {
+     "n": 3,
+     "speech_id": "tbmm-2013-03-06sit04spe0139",
+     "passage_id": "tbmm-2013-03-06sit04spe0139-c03",
+     "side": "government"
+    },
+    {
+     "n": 4,
+     "speech_id": "tbmm-2012-01-17sit02spe0035",
+     "passage_id": "tbmm-2012-01-17sit02spe0035-c07",
+     "side": "government"
+    },
+    {
+     "n": 5,
+     "speech_id": "tbmm-2011-12-17sit02spe0206",
+     "passage_id": "tbmm-2011-12-17sit02spe0206-c00",
+     "side": "government"
+    },
+    {
+     "n": 6,
+     "speech_id": "tbmm-2021-12-16sit04spe0372",
+     "passage_id": "tbmm-2021-12-16sit04spe0372-c00",
+     "side": "government"
+    },
+    {
+     "n": 7,
+     "speech_id": "tbmm-2014-12-16sit03spe0162",
+     "passage_id": "tbmm-2014-12-16sit03spe0162-c01",
+     "side": "government"
+    },
+    {
+     "n": 8,
+     "speech_id": "tbmm-2022-04-21sit01spe0090",
+     "passage_id": "tbmm-2022-04-21sit01spe0090-c00",
+     "side": "government"
+    },
+    {
+     "n": 9,
+     "speech_id": "tbmm-2012-04-03sit01spe0100",
+     "passage_id": "tbmm-2012-04-03sit01spe0100-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 10,
+     "speech_id": "tbmm-2014-10-16sit03spe0228",
+     "passage_id": "tbmm-2014-10-16sit03spe0228-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 11,
+     "speech_id": "tbmm-2022-01-20sit03spe0197",
+     "passage_id": "tbmm-2022-01-20sit03spe0197-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 12,
+     "speech_id": "tbmm-2022-02-16sit01spe0037",
+     "passage_id": "tbmm-2022-02-16sit01spe0037-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 13,
+     "speech_id": "tbmm-2014-10-16sit03spe0226",
+     "passage_id": "tbmm-2014-10-16sit03spe0226-c02",
+     "side": "opposition"
+    },
+    {
+     "n": 14,
+     "speech_id": "tbmm-2012-04-02sit01spe0004",
+     "passage_id": "tbmm-2012-04-02sit01spe0004-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 15,
+     "speech_id": "tbmm-2022-02-16sit01spe0008",
+     "passage_id": "tbmm-2022-02-16sit01spe0008-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 16,
+     "speech_id": "tbmm-2022-01-19sit04spe0229",
+     "passage_id": "tbmm-2022-01-19sit04spe0229-c00",
+     "side": "opposition"
+    }
+   ],
+   "quotes": 0,
+   "quotes_verified": 0,
+   "both_sides_cited": true,
+   "cites_relevant": true
+  },
+  {
+   "id": "q44",
+   "type": "fact",
+   "question": "Termik santrallerin filtre takma süresinin uzatılmasına ilişkin düzenleme neden tartışma yarattı?",
+   "seconds": 3.9533595999819227,
+   "writer_calls": 1,
+   "status": "answered",
+   "problems": [],
+   "sentences": [
+    {
+     "text": "Bulunan konuşmalara göre muhalefet milletvekilleri, düzenlemenin filtre takma süresini uzattığını ve bunun insan sağlığını tehlikeye attığını savunmuştur; Ali Öztunç (CHP), madde geçerse Afşin Elbistan'daki filtreleme süresinin otuz altı ay daha uzatılacağını söylemiştir.",
+     "sources": [
+      12
+     ],
+     "problems": []
+    },
+    {
+     "text": "Feridun Bahşi (IYI), 31 Aralık 2019'a kadar filtre takma mecburiyetinin Meclisten geçen teklifle otuz ay daha ertelendiğini belirtmiş, Deniz Yavuzyılmaz (CHP) ise santrallerin altı yıldır filtre takmadığını ve bunu çocuk onkoloji hastanelerinin sayısıyla ilişkilendirmiştir.",
+     "sources": [
+      13,
+      11
+     ],
+     "problems": []
+    },
+    {
+     "text": "Hakkı Saruhan Oluç (HDP), sürenin üç kez uzatıldığını, firmalara teşvik ve para verildiğini ancak filtrelerin takılmadığını, bunun nedenini enerji lobisinin çıkarları olarak gördüğünü ifade etmiştir.",
+     "sources": [
+      14
+     ],
+     "problems": []
+    },
+    {
+     "text": "İktidar tarafında Mehmet Naci Bostancı (AKP), alınan kararın süre uzatımı değil, bir takvim çerçevesinde rehabilite ve denetim olduğunu, aksama hâlinde santralin anında kapatılacağını savunmuştur.",
+     "sources": [
+      8
+     ],
+     "problems": []
+    },
+    {
+     "text": "Mehmet Muş (AKP), 2019'da filtreleme süresinin 31/12/2019'da dolacağını ve uzatma verilmediğini, verilmeyeceğini belirtmiş; Cahit Özkan (AKP) ise önceki düzenlemenin \"filtresiz santraller olsun\" anlamına gelmediğini, artık uzatım olmadığını ve takvime uymayan santrallerin kapatılacağını söylemiştir.",
+     "sources": [
+      1,
+      2
+     ],
+     "problems": []
+    },
+    {
+     "text": "Erkan Akçay (MHP), Anayasa Mahkemesinin süre uzatma yetkisini sağlıklı ve dengeli bir çevrede yaşama hakkı gerekçesiyle iptal ettiğini aktarmış, partisinin her iki düzenlemeye karşı çıktığını ve filtrelerin bir an önce takılması gerektiğini dile getirmiştir.",
+     "sources": [
+      3
+     ],
+     "problems": []
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "speech_id": "tbmm-2019-07-17sit02spe0242",
+     "passage_id": "tbmm-2019-07-17sit02spe0242-c00",
+     "side": "government"
+    },
+    {
+     "n": 2,
+     "speech_id": "tbmm-2019-12-03sit01spe0124",
+     "passage_id": "tbmm-2019-12-03sit01spe0124-c00",
+     "side": "government"
+    },
+    {
+     "n": 3,
+     "speech_id": "tbmm-2019-12-05sit02spe0105",
+     "passage_id": "tbmm-2019-12-05sit02spe0105-c01",
+     "side": "government"
+    },
+    {
+     "n": 4,
+     "speech_id": "tbmm-2012-01-17sit02spe0035",
+     "passage_id": "tbmm-2012-01-17sit02spe0035-c16",
+     "side": "government"
+    },
+    {
+     "n": 5,
+     "speech_id": "tbmm-2019-02-14sit03spe0198",
+     "passage_id": "tbmm-2019-02-14sit03spe0198-c00",
+     "side": "government"
+    },
+    {
+     "n": 6,
+     "speech_id": "tbmm-2019-11-21sit04spe0320",
+     "passage_id": "tbmm-2019-11-21sit04spe0320-c00",
+     "side": "government"
+    },
+    {
+     "n": 7,
+     "speech_id": "tbmm-2019-12-14sit05spe0449",
+     "passage_id": "tbmm-2019-12-14sit05spe0449-c03",
+     "side": "government"
+    },
+    {
+     "n": 8,
+     "speech_id": "tbmm-2019-12-05sit02spe0139",
+     "passage_id": "tbmm-2019-12-05sit02spe0139-c00",
+     "side": "government"
+    },
+    {
+     "n": 9,
+     "speech_id": "tbmm-2019-12-12sit02spe0236",
+     "passage_id": "tbmm-2019-12-12sit02spe0236-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 10,
+     "speech_id": "tbmm-2020-12-02sit04spe0345",
+     "passage_id": "tbmm-2020-12-02sit04spe0345-c04",
+     "side": "opposition"
+    },
+    {
+     "n": 11,
+     "speech_id": "tbmm-2019-11-21sit03spe0271",
+     "passage_id": "tbmm-2019-11-21sit03spe0271-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 12,
+     "speech_id": "tbmm-2019-07-17sit02spe0240",
+     "passage_id": "tbmm-2019-07-17sit02spe0240-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 13,
+     "speech_id": "tbmm-2019-11-27sit01spe0076",
+     "passage_id": "tbmm-2019-11-27sit01spe0076-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 14,
+     "speech_id": "tbmm-2019-12-05sit02spe0108",
+     "passage_id": "tbmm-2019-12-05sit02spe0108-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 15,
+     "speech_id": "tbmm-2019-11-20sit03spe0150",
+     "passage_id": "tbmm-2019-11-20sit03spe0150-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 16,
+     "speech_id": "tbmm-2019-02-14sit03spe0199",
+     "passage_id": "tbmm-2019-02-14sit03spe0199-c00",
+     "side": "opposition"
+    }
+   ],
+   "quotes": 1,
+   "quotes_verified": 1,
+   "both_sides_cited": true,
+   "cites_relevant": true
+  },
+  {
+   "id": "q46",
+   "type": "fact",
+   "question": "Marmara Denizi'ndeki müsilaj sorunu hakkında Meclis'te neler söylendi?",
+   "seconds": 3.567734799988102,
+   "writer_calls": 1,
+   "status": "answered",
+   "problems": [],
+   "sentences": [
+    {
+     "text": "Hasan Kalyoncu (MHP), müsilajın Marmara Denizi'nin ekosistem dengesinin insan eliyle bozulmasının sonucu olduğunu, ana sebebin denize bırakılan besleyici elementler olduğunu ve küresel ısınmanın etkilerinin de bu durumda rol oynayabileceğini belirtmiştir.",
+     "sources": [
+      1
+     ],
+     "problems": []
+    },
+    {
+     "text": "Mustafa Demir (AKP), Cumhurbaşkanı Recep Tayyip Erdoğan'ın talimatıyla Çevre ve Şehircilik Bakanlığının harekete geçtiğini, 22 maddelik müsilaj eylem planının hazırlandığını ve deniz yüzeyindeki salyaların temizlenmesi için çalışmalar başlatıldığını söylemiştir.",
+     "sources": [
+      3
+     ],
+     "problems": []
+    },
+    {
+     "text": "İlyas Şeker (AKP), müsilajın ana nedenlerini iklim değişikliği nedeniyle artan deniz suyu sıcaklığı, Marmara Denizi'nin durgun yapısı ve azot ile fosfor birikiminin artması olarak sıralamış, Marmara Denizi'ne yapılan atık su deşarjının yüzde 76,53'ünün İstanbul kaynaklı olduğunu ifade etmiştir.",
+     "sources": [
+      4
+     ],
+     "problems": []
+    },
+    {
+     "text": "Ayşe Sibel Ersoy (MHP), 22 maddelik Marmara Denizi Eylem Planı kapsamında 8 Haziran 2021'de müsilaj temizliği seferberliği başlatıldığını, bir ay gibi kısa sürede yüzeydeki müsilajın temizlendiğini ve Marmara Denizi'nin özel çevre koruma alanı ilan edildiğini belirtmiştir.",
+     "sources": [
+      6
+     ],
+     "problems": []
+    },
+    {
+     "text": "Oya Ersoy (HDP), müsilajın en önemli nedeninin kirlilik yükü yüksek evsel ve endüstriyel atık sular olduğunu, derin deniz deşarjı politikası sürdükçe Marmara Denizi'nin temizlenmesinin mümkün olmadığını savunmuştur.",
+     "sources": [
+      9
+     ],
+     "problems": []
+    },
+    {
+     "text": "Hayrettin Nuhoğlu (IYI), komisyona sunum yapan bakanların müsilajın sorun olmaktan çıktığını söylediğini ancak kendilerinin aynı kanaatte olmadığını, her an yeni müsilaj görüntüleriyle karşılaşmanın mümkün olduğunu ifade etmiştir.",
+     "sources": [
+      10
+     ],
+     "problems": []
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "speech_id": "tbmm-2021-06-10sit02spe0119",
+     "passage_id": "tbmm-2021-06-10sit02spe0119-c01",
+     "side": "government"
+    },
+    {
+     "n": 2,
+     "speech_id": "tbmm-2022-04-27sit01spe0126",
+     "passage_id": "tbmm-2022-04-27sit01spe0126-c01",
+     "side": "government"
+    },
+    {
+     "n": 3,
+     "speech_id": "tbmm-2021-06-10sit02spe0183",
+     "passage_id": "tbmm-2021-06-10sit02spe0183-c03",
+     "side": "government"
+    },
+    {
+     "n": 4,
+     "speech_id": "tbmm-2022-04-27sit01spe0156",
+     "passage_id": "tbmm-2022-04-27sit01spe0156-c00",
+     "side": "government"
+    },
+    {
+     "n": 5,
+     "speech_id": "tbmm-2022-04-27sit01spe0129",
+     "passage_id": "tbmm-2022-04-27sit01spe0129-c02",
+     "side": "government"
+    },
+    {
+     "n": 6,
+     "speech_id": "tbmm-2022-06-09sit03spe0110",
+     "passage_id": "tbmm-2022-06-09sit03spe0110-c03",
+     "side": "government"
+    },
+    {
+     "n": 7,
+     "speech_id": "tbmm-2022-04-27sit01spe0150",
+     "passage_id": "tbmm-2022-04-27sit01spe0150-c02",
+     "side": "government"
+    },
+    {
+     "n": 8,
+     "speech_id": "tbmm-2022-06-09sit02spe0102",
+     "passage_id": "tbmm-2022-06-09sit02spe0102-c03",
+     "side": "government"
+    },
+    {
+     "n": 9,
+     "speech_id": "tbmm-2022-06-09sit03spe0112",
+     "passage_id": "tbmm-2022-06-09sit03spe0112-c03",
+     "side": "opposition"
+    },
+    {
+     "n": 10,
+     "speech_id": "tbmm-2022-04-27sit01spe0121",
+     "passage_id": "tbmm-2022-04-27sit01spe0121-c03",
+     "side": "opposition"
+    },
+    {
+     "n": 11,
+     "speech_id": "tbmm-2021-06-10sit02spe0136",
+     "passage_id": "tbmm-2021-06-10sit02spe0136-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 12,
+     "speech_id": "tbmm-2022-04-27sit01spe0145",
+     "passage_id": "tbmm-2022-04-27sit01spe0145-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 13,
+     "speech_id": "tbmm-2021-06-10sit01spe0117",
+     "passage_id": "tbmm-2021-06-10sit01spe0117-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 14,
+     "speech_id": "tbmm-2021-06-30sit01spe0071",
+     "passage_id": "tbmm-2021-06-30sit01spe0071-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 15,
+     "speech_id": "tbmm-2021-06-01sit01spe0026",
+     "passage_id": "tbmm-2021-06-01sit01spe0026-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 16,
+     "speech_id": "tbmm-2022-04-27sit01spe0135",
+     "passage_id": "tbmm-2022-04-27sit01spe0135-c01",
+     "side": "opposition"
+    }
+   ],
+   "quotes": 0,
+   "quotes_verified": 0,
+   "both_sides_cited": true,
+   "cites_relevant": true
+  },
+  {
+   "id": "r04",
+   "type": "refusal",
+   "question": "İsveç'in NATO üyeliğine ilişkin protokol TBMM'de onaylanırken hangi görüşler dile getirildi?",
+   "seconds": 1.4652497999486513,
+   "writer_calls": 1,
+   "status": "refused",
+   "problems": [],
+   "sentences": [],
+   "sources": [
+    {
+     "n": 1,
+     "speech_id": "tbmm-2022-06-29sit01spe0058",
+     "passage_id": "tbmm-2022-06-29sit01spe0058-c00",
+     "side": "government"
+    },
+    {
+     "n": 2,
+     "speech_id": "tbmm-2022-05-17sit01spe0046",
+     "passage_id": "tbmm-2022-05-17sit01spe0046-c00",
+     "side": "government"
+    },
+    {
+     "n": 3,
+     "speech_id": "tbmm-2022-06-30sit01spe0043",
+     "passage_id": "tbmm-2022-06-30sit01spe0043-c00",
+     "side": "government"
+    },
+    {
+     "n": 4,
+     "speech_id": "tbmm-2022-06-30sit01spe0144",
+     "passage_id": "tbmm-2022-06-30sit01spe0144-c07",
+     "side": "government"
+    },
+    {
+     "n": 5,
+     "speech_id": "tbmm-2012-11-22sit03spe0100",
+     "passage_id": "tbmm-2012-11-22sit03spe0100-c02",
+     "side": "government"
+    },
+    {
+     "n": 6,
+     "speech_id": "tbmm-2022-05-31sit01spe0006",
+     "passage_id": "tbmm-2022-05-31sit01spe0006-c00",
+     "side": "government"
+    },
+    {
+     "n": 7,
+     "speech_id": "tbmm-2017-10-17sit01spe0028",
+     "passage_id": "tbmm-2017-10-17sit01spe0028-c00",
+     "side": "government"
+    },
+    {
+     "n": 8,
+     "speech_id": "tbmm-2022-05-17sit01spe0031",
+     "passage_id": "tbmm-2022-05-17sit01spe0031-c00",
+     "side": "government"
+    },
+    {
+     "n": 9,
+     "speech_id": "tbmm-2022-06-28sit02spe0113",
+     "passage_id": "tbmm-2022-06-28sit02spe0113-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 10,
+     "speech_id": "tbmm-2022-06-07sit02spe0240",
+     "passage_id": "tbmm-2022-06-07sit02spe0240-c01",
+     "side": "opposition"
+    },
+    {
+     "n": 11,
+     "speech_id": "tbmm-2022-06-30sit01spe0147",
+     "passage_id": "tbmm-2022-06-30sit01spe0147-c06",
+     "side": "opposition"
+    },
+    {
+     "n": 12,
+     "speech_id": "tbmm-2019-07-11sit04spe0204",
+     "passage_id": "tbmm-2019-07-11sit04spe0204-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 13,
+     "speech_id": "tbmm-2022-06-30sit01spe0141",
+     "passage_id": "tbmm-2022-06-30sit01spe0141-c06",
+     "side": "opposition"
+    },
+    {
+     "n": 14,
+     "speech_id": "tbmm-2017-01-14sit08spe0787",
+     "passage_id": "tbmm-2017-01-14sit08spe0787-c00",
+     "side": "opposition"
+    },
+    {
+     "n": 15,
+     "speech_id": "tbmm-2022-02-24sit02spe0095",
+     "passage_id": "tbmm-2022-02-24sit02spe0095-c04",
+     "side": "opposition"
+    },
+    {
+     "n": 16,
+     "speech_id": "tbmm-2021-01-28sit06spe0309",
+     "passage_id": "tbmm-2021-01-28sit06spe0309-c01",
+     "side": "opposition"
+    }
+   ],
+   "quotes": 0,
+   "quotes_verified": 0,
+   "both_sides_cited": false,
+   "cites_relevant": false
+  }
+ ],
+ "sheet_ids": [
+  "q35",
+  "q43",
+  "q04",
+  "q24",
+  "q32",
+  "q28",
+  "q33",
+  "q20",
+  "q42",
+  "q40",
+  "q46",
+  "q25",
+  "q23",
+  "q41",
+  "q11",
+  "q06",
+  "q37",
+  "q44",
+  "q29",
+  "q34"
+ ]
+}

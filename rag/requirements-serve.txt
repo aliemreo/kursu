@@ -1,0 +1,11 @@
+# The study room's search in bm25 mode (RAG_MODE=bm25, app/api.py): no torch, no sentence-transformers, no Gradio.
+# Used by the Dockerfile. Versions are those of requirements.txt, pinned 2026-12-13.
+numpy==2.5.4
+pandas==3.1.0
+pyarrow==26.0.0
+pyyaml==6.0.3
+bm25s==0.3.15
+fastapi==0.162.0
+starlette==1.10.0
+pydantic==2.14.1
+uvicorn==0.54.0

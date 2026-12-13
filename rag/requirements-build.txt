@@ -1,0 +1,5 @@
+# Building the serve bundle from the raw corpus on a CPU (scripts/build_serve.sh): the serving set, plus SciPy for
+# building the BM25 index and tabulate for the step reports.
+-r requirements-serve.txt
+scipy==1.18.1
+tabulate==0.10.0

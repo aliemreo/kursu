@@ -1,0 +1,141 @@
+# Step 4 gold-question specs. Candidates for each question are found by `scripts/04_gold_candidates.py`:
+# speeches (Regular, >= 80 words) in [from, to] whose normalised text (Turkish lowercase, â/î/û folded) matches
+# every `must` regex and at least one `any` regex (if given). This is independent of the retrievers under test.
+# A few dense-search hits are added as extra candidates. Relevance is then judged by reading the text.
+# type: fact = one specific answer exists in the corpus; contested = both sides argued, balance is checked.
+questions:
+# ---------------------------------------------------------------- Çalışma
+- {id: q01, topic: Çalışma, type: fact, from: 2015-12-01, to: 2016-12-31, must: ["asgari ücret", "1\\.?300"],
+   question: "2016 başında asgari ücret net kaç liraya yükseltildi ve bu artış nasıl gerekçelendirildi?"}
+- {id: q02, topic: Çalışma, type: contested, from: 2012-01-01, to: 2022-11-30, must: ["kıdem tazminat"], any: ["fon"],
+   question: "Kıdem tazminatının bir fona devredilmesi önerisine partiler nasıl yaklaştı?"}
+- {id: q03, topic: Çalışma, type: contested, from: 2017-06-01, to: 2018-12-31, must: ["taşeron"], any: ["kadro", "696"],
+   question: "Taşeron işçilerin kamuda kadroya alınması düzenlemesi Meclis'te nasıl değerlendirildi?"}
+- {id: q04, topic: Çalışma, type: contested, from: 2016-01-01, to: 2022-11-30, must: ["emeklilikte yaşa takılan|\\beyt\\b"],
+   question: "Emeklilikte yaşa takılanların talepleri karşısında iktidar ve muhalefet ne söyledi?"}
+- {id: q05, topic: Çalışma, type: contested, from: 2014-05-13, to: 2015-06-30, must: ["soma"], any: ["maden", "iş güvenliği", "iş kazası"],
+   question: "Soma maden faciasından sonra iş güvenliği konusunda Meclis'te hangi görüşler dile getirildi?"}
+- {id: q06, topic: Çalışma, type: fact, from: 2022-05-01, to: 2022-08-31, must: ["asgari ücret"], any: ["ara zam", "temmuz"],
+   question: "2022 yazında asgari ücrete yapılan ara zam ne kadardı ve nasıl karşılandı?"}
+# ---------------------------------------------------------------- Makro Ekonomi
+- {id: q07, topic: Makro Ekonomi, type: contested, from: 2016-07-01, to: 2017-12-31, must: ["varlık fonu"],
+   question: "Türkiye Varlık Fonu'nun kurulması hangi gerekçelerle savunuldu ve eleştirildi?"}
+- {id: q08, topic: Makro Ekonomi, type: contested, from: 2018-08-01, to: 2018-12-31, must: ["dolar|döviz|\\bkur\\b|\\bkurd(a|u)\\b"], any: ["kriz", "saldırı", "operasyon", "ekonomik savaş"],
+   question: "Ağustos 2018'deki kur şoku Meclis'te nasıl yorumlandı?"}
+- {id: q09, topic: Makro Ekonomi, type: contested, from: 2018-01-01, to: 2022-11-30, must: ["faiz"], any: ["faiz sebep", "\\bnas\\b", "faiz lobisi"],
+   question: "Faizin enflasyonun sebebi olduğu görüşü Meclis'te nasıl tartışıldı?"}
+- {id: q10, topic: Makro Ekonomi, type: fact, from: 2020-06-01, to: 2022-11-30, must: ["128 milyar"],
+   question: "Merkez Bankası rezervleriyle ilgili '128 milyar dolar' tartışması neyle ilgiliydi?"}
+- {id: q11, topic: Makro Ekonomi, type: fact, from: 2022-01-01, to: 2022-11-30, must: ["enflasyon"], any: ["tüik", "yüzde 8\\d"],
+   question: "2022'de açıklanan resmî enflasyon oranları ve TÜİK verileri hakkında hangi rakamlar dile getirildi?"}
+# ---------------------------------------------------------------- Hukuk ve Suç
+- {id: q12, topic: Hukuk ve Suç, type: contested, from: 2020-03-01, to: 2020-06-30, must: ["infaz"], any: ["salgın", "korona", "covid", "tahliye"],
+   question: "Salgın döneminde çıkarılan infaz düzenlemesi hangi gerekçelerle savunuldu ve eleştirildi?"}
+- {id: q13, topic: Hukuk ve Suç, type: contested, from: 2016-09-01, to: 2018-12-31, must: ["khk|kanun hükmünde kararname"], any: ["ihraç"],
+   question: "Olağanüstü hal kararnameleriyle yapılan kamu görevinden ihraçlar nasıl tartışıldı?"}
+- {id: q14, topic: Hukuk ve Suç, type: contested, from: 2016-07-16, to: 2016-08-31, must: ["olağanüstü hal"], any: ["15 temmuz", "darbe"],
+   question: "15 Temmuz darbe girişiminin ardından ilan edilen olağanüstü hal Meclis'te nasıl değerlendirildi?"}
+- {id: q15, topic: Hukuk ve Suç, type: contested, from: 2016-11-01, to: 2017-03-31, must: ["istismar"], any: ["evlen", "evlilik"],
+   question: "Cinsel istismar suçlarında failin mağdurla evlenmesi hâlinde cezanın ertelenmesini öngören önerge nasıl karşılandı?"}
+- {id: q16, topic: Sağlık, type: contested, from: 2011-06-01, to: 2022-11-30, must: ["sağlık çalışan|sağlıkçı|doktor|hekim"], any: ["şiddet"],
+   question: "Sağlık çalışanlarına yönelik şiddeti önlemek için Meclis'te hangi önlemler önerildi?"}
+# ---------------------------------------------------------------- Vatandaşlık Hakları
+- {id: q17, topic: Vatandaşlık Hakları, type: contested, from: 2021-03-20, to: 2021-12-31, must: ["istanbul sözleşme"], any: ["çekil", "fesh"],
+   question: "İstanbul Sözleşmesi'nden çekilme kararı hakkında partiler ne söyledi?"}
+- {id: q18, topic: Vatandaşlık Hakları, type: contested, from: 2016-04-01, to: 2016-06-30, must: ["dokunulmazlı"],
+   question: "2016'da milletvekili dokunulmazlıklarının kaldırılması hangi gerekçelerle desteklendi ve eleştirildi?"}
+- {id: q19, topic: Vatandaşlık Hakları, type: contested, from: 2013-05-28, to: 2013-12-31, must: ["gezi"],
+   question: "Gezi Parkı protestoları Meclis'te nasıl değerlendirildi?"}
+- {id: q20, topic: Vatandaşlık Hakları, type: contested, from: 2020-07-01, to: 2020-08-31, must: ["sosyal medya"], any: ["ifade özgürlüğü", "sansür", "temsilci"],
+   question: "2020'deki sosyal medya düzenlemesi ifade özgürlüğü açısından nasıl tartışıldı?"}
+- {id: q21, topic: Vatandaşlık Hakları, type: contested, from: 2022-05-01, to: 2022-11-30, must: ["dezenformasyon"],
+   question: "Dezenformasyon düzenlemesi olarak bilinen 2022 tarihli yasaya hangi itirazlar ve savunmalar yapıldı?"}
+- {id: q22, topic: Vatandaşlık Hakları, type: contested, from: 2013-09-15, to: 2014-03-31, must: ["başörtü"], any: ["yasak", "kamu"],
+   question: "Kamuda başörtüsü yasağının kaldırılması Meclis'te nasıl yorumlandı?"}
+- {id: q23, topic: Vatandaşlık Hakları, type: fact, from: 2012-01-01, to: 2022-11-30, must: ["6284"],
+   question: "Ailenin korunması ve kadına karşı şiddetin önlenmesine dair 6284 sayılı Kanun'un uygulanmasıyla ilgili hangi sorunlar dile getirildi?"}
+# ---------------------------------------------------------------- Göç
+- {id: q24, topic: Göç, type: contested, from: 2019-01-01, to: 2022-11-30, must: ["suriyeli"], any: ["geri dön", "gönder"],
+   question: "Suriyeli sığınmacıların ülkelerine geri dönmesi konusunda partilerin görüşleri nelerdi?"}
+- {id: q25, topic: Göç, type: fact, from: 2016-03-01, to: 2016-12-31, must: ["geri kabul"], any: ["avrupa birliği", "\\bab\\b", "vize"],
+   question: "Avrupa Birliği ile 2016'da varılan geri kabul ve vize serbestisi mutabakatı hakkında neler söylendi?"}
+- {id: q26, topic: Göç, type: contested, from: 2021-07-01, to: 2021-12-31, must: ["afgan"], any: ["göç", "sığınmacı", "mülteci", "sınır"],
+   question: "2021 yazında Afganistan'dan gelen düzensiz göç dalgası karşısında hangi uyarılar yapıldı?"}
+# ---------------------------------------------------------------- Dışişleri
+- {id: q27, topic: Dışişleri, type: contested, from: 2019-10-01, to: 2019-12-31, must: ["barış pınarı"],
+   question: "Barış Pınarı Harekâtı Meclis'te nasıl ele alındı?"}
+- {id: q28, topic: Dışişleri, type: contested, from: 2019-12-15, to: 2020-01-31, must: ["libya"], any: ["tezkere", "asker"],
+   question: "Libya'ya asker gönderilmesine izin veren tezkere hangi gerekçelerle desteklendi ve eleştirildi?"}
+- {id: q29, topic: Dışişleri, type: fact, from: 2015-11-24, to: 2016-07-31, must: ["uçağ|uçak"], any: ["rus"],
+   question: "Kasım 2015'te Rus savaş uçağının düşürülmesinin ardından Rusya ile ilişkiler hakkında neler söylendi?"}
+- {id: q30, topic: Dışişleri, type: contested, from: 2016-06-01, to: 2016-09-30, must: ["mavi marmara"], any: ["tazminat", "anlaşma", "israil"],
+   question: "Mavi Marmara saldırısının ardından İsrail ile 2016'da yapılan tazminat anlaşması nasıl değerlendirildi?"}
+- {id: q31, topic: Dışişleri, type: fact, from: 2019-01-01, to: 2021-12-31, must: ["doğu akdeniz"], any: ["sondaj", "hidrokarbon", "oruç reis"],
+   question: "Doğu Akdeniz'deki sondaj ve hidrokarbon arama faaliyetleri hakkında Meclis'te neler söylendi?"}
+# ---------------------------------------------------------------- Savunma
+- {id: q32, topic: Savunma, type: contested, from: 2018-06-01, to: 2019-07-31, must: ["bedelli"],
+   question: "Bedelli askerliğin kalıcı hâle getirilmesi nasıl tartışıldı?"}
+- {id: q33, topic: Savunma, type: contested, from: 2017-01-01, to: 2021-12-31, must: ["s-?400"],
+   question: "S-400 hava savunma sisteminin satın alınması hakkında milletvekilleri ne söyledi?"}
+- {id: q34, topic: Savunma, type: fact, from: 2016-08-24, to: 2017-06-30, must: ["fırat kalkanı"],
+   question: "Fırat Kalkanı Harekâtı hakkında Meclis'te yapılan değerlendirmeler nelerdir?"}
+# ---------------------------------------------------------------- Eğitim
+- {id: q35, topic: Eğitim, type: contested, from: 2012-02-01, to: 2012-06-30, must: ["4\\+4\\+4|kesintili"],
+   question: "Zorunlu eğitimi 4+4+4 olarak kesintili hâle getiren değişiklik hangi gerekçelerle savunuldu ve eleştirildi?"}
+- {id: q36, topic: Eğitim, type: contested, from: 2013-11-01, to: 2014-04-30, must: ["dershane"], any: ["kapat", "dönüştür"],
+   question: "Dershanelerin kapatılması Meclis'te nasıl tartışıldı?"}
+- {id: q37, topic: Eğitim, type: fact, from: 2020-03-15, to: 2021-12-31, must: ["uzaktan eğitim"], any: ["tablet", "internet", "\\beba\\b"],
+   question: "Salgın döneminde uzaktan eğitimde öğrencilerin internet ve tablet erişimi sorunu hakkında neler söylendi?"}
+- {id: q38, topic: Eğitim, type: contested, from: 2016-01-01, to: 2022-11-30, must: ["öğretmen"], any: ["mülakat"],
+   question: "Öğretmen atamalarında mülakat uygulaması hangi açılardan eleştirildi ve savunuldu?"}
+# ---------------------------------------------------------------- Sağlık
+- {id: q39, topic: Sağlık, type: contested, from: 2015-01-01, to: 2022-11-30, must: ["şehir hastane"],
+   question: "Şehir hastaneleri modeli Meclis'te nasıl savunuldu ve eleştirildi?"}
+- {id: q40, topic: Sağlık, type: contested, from: 2020-03-10, to: 2020-06-30, must: ["korona|covid|salgın"], any: ["hastane", "test", "maske"],
+   question: "Covid-19 salgınının ilk aylarında sağlık sisteminin hazırlığı Meclis'te nasıl değerlendirildi?"}
+- {id: q41, topic: Sağlık, type: fact, from: 2021-01-01, to: 2022-11-30, must: ["hekim|doktor"], any: ["yurt ?dışına", "göç"],
+   question: "Hekimlerin yurt dışına gitmesi konusunda Meclis'te hangi rakamlar ve nedenler dile getirildi?"}
+# ---------------------------------------------------------------- Enerji
+- {id: q42, topic: Enerji, type: contested, from: 2011-06-01, to: 2022-11-30, must: ["akkuyu"],
+   question: "Akkuyu Nükleer Santrali hakkında Meclis'te hangi görüşler dile getirildi?"}
+- {id: q43, topic: Enerji, type: contested, from: 2022-01-01, to: 2022-11-30, must: ["elektrik"], any: ["zam"],
+   question: "2022'deki elektrik ve doğal gaz zamları hakkında milletvekilleri neler söyledi?"}
+- {id: q44, topic: Enerji, type: fact, from: 2019-10-01, to: 2020-06-30, must: ["filtre"], any: ["termik", "santral"],
+   question: "Termik santrallerin filtre takma süresinin uzatılmasına ilişkin düzenleme neden tartışma yarattı?"}
+# ---------------------------------------------------------------- Çevre
+- {id: q45, topic: Çevre, type: contested, from: 2019-07-01, to: 2020-06-30, must: ["kaz dağ"],
+   question: "Kaz Dağları'ndaki maden projesi ve ağaç kesimleri Meclis'te nasıl gündeme geldi?"}
+- {id: q46, topic: Çevre, type: fact, from: 2021-05-01, to: 2021-12-31, must: ["müsilaj|deniz salyası"],
+   question: "Marmara Denizi'ndeki müsilaj sorunu hakkında Meclis'te neler söylendi?"}
+- {id: q47, topic: Çevre, type: contested, from: 2021-07-28, to: 2021-12-31, must: ["yangın"], any: ["uçak", "\\bthk\\b"],
+   question: "2021 orman yangınları sırasında yangın söndürme uçağı eksikliği hakkında neler söylendi?"}
+# ---------------------------------------------------------------- Tarım
+- {id: q48, topic: Tarım, type: contested, from: 2017-10-01, to: 2018-06-30, must: ["şeker fabrika"], any: ["özelleştir", "satış"],
+   question: "Şeker fabrikalarının özelleştirilmesi hakkında partilerin tutumu neydi?"}
+- {id: q49, topic: Tarım, type: fact, from: 2011-06-01, to: 2022-11-30, must: ["fındık"], any: ["fiyat", "taban"],
+   question: "Fındık üreticilerinin fiyat sorunları Meclis'te nasıl dile getirildi?"}
+- {id: q50, topic: Tarım, type: fact, from: 2021-06-01, to: 2022-11-30, must: ["gübre"], any: ["mazot", "maliyet", "fiyat"],
+   question: "Çiftçilerin mazot ve gübre maliyetlerindeki artış hakkında Meclis'te hangi rakamlar verildi?"}
+# ---------------------------------------------------------------- Ulaşım, Barınma, Kamu Arazileri
+- {id: q51, topic: Ulaşım, type: contested, from: 2011-06-01, to: 2022-11-30, must: ["kanal istanbul"],
+   question: "Kanal İstanbul projesi hangi gerekçelerle savunuldu ve eleştirildi?"}
+- {id: q52, topic: Ulaşım, type: contested, from: 2016-01-01, to: 2022-11-30, must: ["garanti"], any: ["köprü", "otoyol"],
+   question: "Köprü ve otoyollar için verilen araç geçiş garantileri hakkında hangi eleştiriler ve savunmalar yapıldı?"}
+- {id: q53, topic: Barınma, type: contested, from: 2018-04-01, to: 2020-06-30, must: ["imar barışı"],
+   question: "İmar barışı düzenlemesi hangi gerekçelerle savunuldu ve eleştirildi?"}
+- {id: q54, topic: Barınma, type: contested, from: 2012-01-01, to: 2013-12-31, must: ["kentsel dönüşüm"], any: ["6306", "afet risk"],
+   question: "Afet riski altındaki alanların dönüştürülmesine dair kentsel dönüşüm yasası nasıl tartışıldı?"}
+- {id: q55, topic: Kamu Arazileri, type: contested, from: 2011-06-01, to: 2013-12-31, must: ["2/?b"], any: ["arazi", "orman"],
+   question: "2/B arazilerinin satışına ilişkin düzenleme hakkında hangi görüşler dile getirildi?"}
+# ---------------------------------------------------------------- Hükümet İşleyişi
+- {id: q56, topic: Hükümet İşleyişi, type: contested, from: 2016-12-01, to: 2017-01-31, must: ["anayasa"], any: ["başkanlık", "cumhurbaşkanlığı hükümet sistemi"],
+   question: "Cumhurbaşkanlığı hükümet sistemine geçişi öngören 2017 anayasa değişikliği Meclis'te nasıl tartışıldı?"}
+- {id: q57, topic: Hükümet İşleyişi, type: contested, from: 2022-02-01, to: 2022-04-30, must: ["seçim"], any: ["yüzde 7", "baraj"],
+   question: "2022'deki seçim kanunu değişikliği ve seçim barajının düşürülmesi nasıl değerlendirildi?"}
+- {id: q58, topic: Hükümet İşleyişi, type: contested, from: 2017-06-01, to: 2017-08-31, must: ["iç ?tüzük"],
+   question: "2017'deki Meclis İçtüzüğü değişikliği muhalefetin söz hakkı açısından nasıl tartışıldı?"}
+# ---------------------------------------------------------------- Teknoloji, Sosyal Refah
+- {id: q59, topic: Teknoloji, type: contested, from: 2014-01-01, to: 2015-06-30, must: ["5651|internet"], any: ["erişim engel", "yasak"],
+   question: "İnternet yasasında yapılan değişiklikler ve erişim engelleri hakkında neler söylendi?"}
+- {id: q60, topic: Sosyal Refah, type: fact, from: 2011-06-01, to: 2022-11-30, must: ["engelli"], any: ["istihdam", "evde bakım"],
+   question: "Engelli bireylerin istihdamı ve evde bakım maaşı konusunda Meclis'te hangi talepler dile getirildi?"}

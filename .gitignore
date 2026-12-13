@@ -58,6 +58,16 @@ models/
 *.safetensors
 *.tgz
 finetune/outputs/
+rag/index/
+# rag/data and rag/index may be symbolic links to a copy outside the repository; git sees a
+# link as a file, which the folder patterns above do not match.
+/rag/data
+/rag/index
+# The serve bundle (rag/scripts/05_pack_serve.py): ParlaMint-TR text and index, rebuilt, never committed.
+/rag/serve/
+/rag/build/
+# Rating sheets for people (rag/review/): they hold corpus text.
+/rag/review/
 unsloth_compiled_cache/
 
 # ===== Editors and IDEs =====
