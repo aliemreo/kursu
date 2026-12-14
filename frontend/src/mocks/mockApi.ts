@@ -13,6 +13,7 @@ import type {
   Session,
   Side,
   Speaker,
+  Topic,
   Turn,
   User,
   Verdict,
@@ -327,6 +328,23 @@ function shuffled<T>(items: readonly T[]): T[] {
   return copy;
 }
 
+/** Backend'deki gibi: oyuncunun en az oynadığı konular (tarafı seçilmiş oturumlar), rastgele sırayla. */
+function leastPlayed(ownerId: string, count: number): Topic[] {
+  const played = new Map<string, number>();
+  for (const entry of Object.values(state.games)) {
+    if (entry.ownerId !== ownerId) continue;
+    for (const session of entry.game.sessions) {
+      if (session.player_side === null) continue;
+      played.set(session.topic.id, (played.get(session.topic.id) ?? 0) + 1);
+    }
+  }
+  // Array.sort kararlıdır: aynı sayıda oynanan konular karışık sırada kalır.
+  const ordered = shuffled(MOCK_TOPICS).sort(
+    (a, b) => (played.get(a.id) ?? 0) - (played.get(b.id) ?? 0),
+  );
+  return shuffled(ordered.slice(0, count));
+}
+
 /** Tutanak bölümleri ayrı dosyada; yalnızca ilk aramada yüklenir. */
 async function researchPassages(): Promise<ResearchHit[]> {
   const { RESEARCH_PASSAGES } = await import('./researchPassages');
@@ -481,6 +499,17 @@ export const mockApi: KursuApi = {
     if (!Number.isInteger(count) || count < min_sessions || count > max_sessions) {
       fail(422, 'INVALID_SESSION_COUNT');
     }
+    const byId = new Map(MOCK_TOPICS.map((topic) => [topic.id, topic]));
+    const chosen = payload.topic_ids;
+    if (
+      chosen != null &&
+      (chosen.length !== count ||
+        new Set(chosen).size !== chosen.length ||
+        chosen.some((id) => !byId.has(id)))
+    ) {
+      fail(422, 'INVALID_TOPICS');
+    }
+    const topics = chosen != null ? chosen.map((id) => byId.get(id)!) : leastPlayed(user.id, count);
 
     const game: Game = {
       id: newUuid(),
@@ -493,20 +522,18 @@ export const mockApi: KursuApi = {
       finished_at: null,
       catalog_version,
       metrics: MOCK_METRICS.map((m) => ({ id: m.id, name: m.name, value: m.initial, min: m.min, max: m.max })),
-      sessions: shuffled(MOCK_TOPICS)
-        .slice(0, count)
-        .map((topic, index) => ({
-          session_no: index + 1,
-          topic,
-          player_side: null,
-          status: index === 0 ? 'choosing_side' : 'pending',
-          next_speaker: null,
-          rounds_played: 0,
-          max_rounds: rounds_per_session,
-          turns: [],
-          verdict_available: false,
-          adopted_side: null,
-        })),
+      sessions: topics.map((topic, index) => ({
+        session_no: index + 1,
+        topic,
+        player_side: null,
+        status: index === 0 ? 'choosing_side' : 'pending',
+        next_speaker: null,
+        rounds_played: 0,
+        max_rounds: rounds_per_session,
+        turns: [],
+        verdict_available: false,
+        adopted_side: null,
+      })),
     };
 
     state.games[game.id] = { ownerId: user.id, game, verdicts: {}, clientTurns: {} };

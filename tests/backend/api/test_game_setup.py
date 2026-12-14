@@ -82,6 +82,98 @@ def test_session_count_must_be_an_integer(client: TestClient, player: Headers, v
     assert client.get("/api/v1/games", headers=player).json() == []
 
 
+def test_the_player_chooses_the_topic_of_every_session(client: TestClient, player: Headers) -> None:
+    chosen = list(content.TOPICS)[:3][::-1]
+
+    response = client.post(
+        "/api/v1/games", json={"session_count": 3, "topic_ids": chosen}, headers=player
+    )
+
+    assert response.status_code == 201
+    assert [s["topic"]["id"] for s in response.json()["sessions"]] == chosen
+
+
+@pytest.mark.parametrize(
+    "topic_ids",
+    [
+        ["no_such_topic", "B"],
+        ["A", "A"],
+        ["A"],
+        ["A", "B", "C"],
+        [],
+    ],
+    ids=["unknown", "repeated", "too-few", "too-many", "empty"],
+)
+def test_a_bad_topic_list_is_rejected(
+    client: TestClient, player: Headers, topic_ids: list[str]
+) -> None:
+    first, second, third = list(content.TOPICS)[:3]
+    names = {"A": first, "B": second, "C": third}
+    topic_ids = [names.get(topic_id, topic_id) for topic_id in topic_ids]
+
+    response = client.post(
+        "/api/v1/games", json={"session_count": 2, "topic_ids": topic_ids}, headers=player
+    )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "INVALID_TOPICS"
+    assert client.get("/api/v1/games", headers=player).json() == []
+
+
+@pytest.mark.parametrize("value", ["economy", [1, 2], {"id": "x"}])
+def test_topic_ids_must_be_a_list_of_ids(client: TestClient, player: Headers, value) -> None:
+    response = client.post(
+        "/api/v1/games", json={"session_count": 2, "topic_ids": value}, headers=player
+    )
+
+    assert response.status_code == 422
+    assert client.get("/api/v1/games", headers=player).json() == []
+
+
+def test_the_session_count_is_checked_before_the_topics(
+    client: TestClient, player: Headers
+) -> None:
+    count = game_config().max_sessions + 1
+
+    response = client.post(
+        "/api/v1/games",
+        json={"session_count": count, "topic_ids": list(content.TOPICS)[:count]},
+        headers=player,
+    )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "INVALID_SESSION_COUNT"
+
+
+def test_random_games_bring_the_topics_the_player_has_played_least(
+    client: TestClient, player: Headers, register: Callable[[str], Headers]
+) -> None:
+    first, *others = list(content.TOPICS)
+    # The player debates only the first topic of a chosen game; the others are given but never
+    # debated, so they do not count.
+    chosen = client.post(
+        "/api/v1/games",
+        json={"session_count": 3, "topic_ids": [first, *others[:2]]},
+        headers=player,
+    ).json()
+    assert choose(client, player, chosen["id"], 1, "for").status_code == 200
+    # Another player's games do not count either.
+    rival = register("rakip")
+    for topic_id in others[:3]:
+        game = client.post(
+            "/api/v1/games", json={"session_count": 1, "topic_ids": [topic_id]}, headers=rival
+        ).json()
+        assert choose(client, rival, game["id"], 1, "for").status_code == 200
+
+    seen = []
+    for _ in others:
+        game = create(client, player, 1).json()
+        seen.append(game["sessions"][0]["topic"]["id"])
+        assert choose(client, player, game["id"], 1, "for").status_code == 200
+
+    assert sorted(seen) == sorted(others)
+
+
 def test_first_session_shows_the_topic_and_waits_for_a_side(
     start_game: Callable[..., dict],
 ) -> None:

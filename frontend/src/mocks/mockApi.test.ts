@@ -11,6 +11,17 @@ async function loginDemo() {
   return result;
 }
 
+/** A new verified player with no games, logged in. */
+async function loginNewPlayer() {
+  const id = newUuid().slice(0, 8);
+  const account = { email: `oyuncu-${id}@kursu.test`, password: newUuid() };
+  await mockApi.register({ ...account, username: `oyuncu_${id}` });
+  const link = mockVerificationLink(account.email);
+  await mockApi.verifyEmail(new URLSearchParams(link?.split('?')[1]).get('token') ?? '');
+  const result = await mockApi.login(account);
+  tokenStorage.set(result.access_token);
+}
+
 const turn = (text: string) => ({ text, client_turn_id: newUuid() });
 
 describe('mockApi (contract v0.3 game flow)', () => {
@@ -106,6 +117,41 @@ describe('mockApi (contract v0.3 game flow)', () => {
     await expect(
       mockApi.createGame({ session_count: config.max_sessions + 1 }),
     ).rejects.toMatchObject({ code: 'INVALID_SESSION_COUNT' });
+  });
+
+  it('starts a game with the chosen topics in their order (contract 0.8.0)', async () => {
+    await loginDemo();
+    const topics = await mockApi.listTopics();
+    const chosen = [topics[2].id, topics[0].id];
+
+    const game = await mockApi.createGame({ session_count: 2, topic_ids: chosen });
+
+    expect(game.sessions.map((s) => s.topic.id)).toEqual(chosen);
+  });
+
+  it('rejects a topic list that does not give one different topic per session', async () => {
+    await loginDemo();
+    const [a, b] = (await mockApi.listTopics()).map((t) => t.id);
+
+    for (const topic_ids of [['yok', a], [a, a], [a], [a, b, 'x']]) {
+      await expect(mockApi.createGame({ session_count: 2, topic_ids })).rejects.toMatchObject({
+        code: 'INVALID_TOPICS',
+      });
+    }
+  });
+
+  it('brings a topic again only after every topic has been played', async () => {
+    await loginNewPlayer();
+    const topics = await mockApi.listTopics();
+
+    const seen = new Set<string>();
+    for (let i = 0; i < topics.length; i += 1) {
+      const game = await mockApi.createGame({ session_count: 1 });
+      await mockApi.chooseSide(game.id, 1, 'for');
+      seen.add(game.sessions[0].topic.id);
+    }
+
+    expect(seen.size).toBe(topics.length);
   });
 
   it('invalidates every token on logout', async () => {

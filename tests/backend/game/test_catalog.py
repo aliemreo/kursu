@@ -155,14 +155,46 @@ def test_validator_reports_broken_catalogs(catalog: tuple, problem: str) -> None
 
 @pytest.mark.parametrize("count", range(1, len(CATALOG) + 1))
 def test_picked_topics_never_repeat_and_come_from_the_catalog(count: int) -> None:
-    picked = pick_topics(count, random.Random(count))
+    picked = pick_topics(count, rng=random.Random(count))
 
     assert len(picked) == len(set(picked)) == count
     assert set(picked) <= set(content.TOPICS)
 
 
 def test_the_same_seed_picks_the_same_topics() -> None:
-    assert pick_topics(3, random.Random(7)) == pick_topics(3, random.Random(7))
+    played = {topic_id: 1 for topic_id in list(content.TOPICS)[:4]}
+
+    assert pick_topics(3, played, rng=random.Random(7)) == pick_topics(
+        3, played, rng=random.Random(7)
+    )
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_the_least_played_topics_come_first(seed: int) -> None:
+    topic_ids = list(content.TOPICS)
+    # Every topic played twice, except three played once and two never played.
+    played = {topic_id: 2 for topic_id in topic_ids[5:]} | dict.fromkeys(topic_ids[2:5], 1)
+
+    picked = pick_topics(4, played, rng=random.Random(seed))
+
+    assert set(topic_ids[:2]) <= set(picked)
+    assert len(set(picked) & set(topic_ids[2:5])) == 2
+
+
+def test_topics_played_equally_often_come_in_random_order() -> None:
+    picks = {tuple(pick_topics(2, rng=random.Random(seed))) for seed in range(30)}
+
+    assert len(picks) > 10
+
+
+def test_every_topic_comes_before_any_topic_comes_again() -> None:
+    played = dict.fromkeys(content.TOPICS, 0)
+    rng = random.Random(3)
+
+    for _ in range(2 * len(content.TOPICS)):  # games of three sessions
+        for topic_id in pick_topics(3, played, rng=rng):
+            played[topic_id] += 1
+        assert max(played.values()) - min(played.values()) <= 1
 
 
 def test_session_range_follows_the_catalog(monkeypatch: pytest.MonkeyPatch) -> None:
