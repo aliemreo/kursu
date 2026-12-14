@@ -53,4 +53,8 @@ against an opponent who cites figures. Every evaluation costs two or three paid 
   reviewed them; a review by the rubric owner would make them more independent.
 - The first real run (2026-12-14, `deepseek-flash`, prompt `4-draft`, bonus 2) met 12 of the 13
   thresholds. Close debates went to the player in 67% of the runs, below the 70% asked for. It is
-  the baseline for a change of the rubric (issue #47) or of the bonus.
+  the baseline for a change of the rubric (issue #47).
+- Ömer then raised the bonus from 2 to 4. Calculated from the scores of that run, 3 and 4 meet all 13
+  thresholds. From 5 on, the player starts to win a debate that the label gives to the opponent,
+  and 8 misses the role swap threshold. This rests on two close debates and the same scores that
+  suggested the change, so the play-test has to confirm it.

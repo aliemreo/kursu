@@ -29,7 +29,7 @@ wants a close debate to go to the player, without making the judge itself partia
   to 10 on reasoning, support, rebuttal and clarity, names the side with the higher total (on
   equal totals, the side it judges better) and writes the verdict for it; a winner with the
   lower total is rejected and retried with the reason. The code then adds
-  `JUDGE_PLAYER_BONUS` points (default 2 of 40) to the player's total, and the player wins when
+  `JUDGE_PLAYER_BONUS` points (default 4 of 40; 2 until 2026-12-14, see ADR 0018) to the player's total, and the player wins when
   `player + bonus >= opponent`, so also every tie. The victory strength is computed from that
   lead: narrow up to 4 points, clear up to 10, decisive above. The stage's output schema
   (`JudgeQualitative`) does not change.
@@ -50,7 +50,7 @@ wants a close debate to go to the player, without making the judge itself partia
   it counts in debate performance. The `policy` text is logged, not stored, and
   `JudgeQuantitative` does not change.
 - **Versions.** Every verdict stores the model name, `PROMPT_VERSION` (now `4-draft`) and the
-  bonus, e.g. `deepseek-flash (prompt 4-draft, bonus 2)` (FR-18).
+  bonus, e.g. `deepseek-flash (prompt 4-draft, bonus 4)` (FR-18).
 
 ## Alternatives
 
