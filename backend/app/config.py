@@ -63,7 +63,7 @@ class Settings(BaseSettings):
     # Points the code adds to the player's total of the judge's scores (four criteria, 4-40 per
     # side) before it decides the winner, so that the player wins a debate that is even or nearly
     # even (ADR 0016). The model never sees it. 0 turns it off; ties still go to the player.
-    judge_player_bonus: int = Field(default=2, ge=0, le=10)
+    judge_player_bonus: int = Field(default=4, ge=0, le=10)
     jwt_secret: str = DEV_JWT_SECRET
     jwt_expire_minutes: int = 1440
     # Email (the verification link after registration). "console" writes every email to the

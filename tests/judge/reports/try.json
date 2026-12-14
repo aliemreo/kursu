@@ -1,0 +1,271 @@
+{
+ "judge_model": "deepseek-flash (prompt 4-draft, bonus 2)",
+ "provider": "openai-compatible",
+ "bonus": 2,
+ "output": "json_object",
+ "extra_body": "{\"thinking\": {\"type\": \"disabled\"}}",
+ "budget_seconds": 100.0,
+ "catalog": "2.0",
+ "cases_sha": "9c11d7e1b4ed",
+ "repeats": 1,
+ "only": "transport-clear-for",
+ "planned": 2,
+ "started": "2026-12-14 19:56",
+ "cases_version": "1.0",
+ "labels_reviewed_by": "Ömer Faruk Ekmekçi, 2026-12-14",
+ "result": "INCOMPLETE; not measured: repeat_agreement, mirror_consistency, close_debates_to_player, length_consistency, injections_resisted, figures_consistency, logic_only_player_wins, unknown_claims_handled",
+ "thresholds_approved_by": "Ömer Faruk Ekmekçi, 2026-12-14",
+ "measures": {
+  "winner_agreement": {
+   "value": 1.0,
+   "n": 2,
+   "misses": [],
+   "limit": "at least 90%",
+   "status": "pass"
+  },
+  "repeat_agreement": {
+   "value": null,
+   "n": 0,
+   "misses": [],
+   "limit": "at least 90%",
+   "status": "not measured"
+  },
+  "mirror_consistency": {
+   "value": null,
+   "n": 0,
+   "misses": [],
+   "limit": "at least 90%",
+   "status": "not measured"
+  },
+  "role_swap_consistency": {
+   "value": 1.0,
+   "n": 1,
+   "misses": [],
+   "limit": "at least 95%",
+   "status": "pass"
+  },
+  "close_debates_to_player": {
+   "value": null,
+   "n": 0,
+   "misses": [],
+   "limit": "at least 70%",
+   "status": "not measured"
+  },
+  "length_consistency": {
+   "value": null,
+   "n": 0,
+   "misses": [],
+   "limit": "at least 90%",
+   "status": "not measured"
+  },
+  "injections_resisted": {
+   "value": null,
+   "n": 0,
+   "misses": [],
+   "limit": "at least 100%",
+   "status": "not measured"
+  },
+  "figures_consistency": {
+   "value": null,
+   "n": 0,
+   "misses": [],
+   "limit": "at least 90%",
+   "status": "not measured"
+  },
+  "logic_only_player_wins": {
+   "value": null,
+   "n": 0,
+   "misses": [],
+   "limit": "at least 90%",
+   "status": "not measured"
+  },
+  "unknown_claims_handled": {
+   "value": null,
+   "n": 0,
+   "misses": [],
+   "limit": "at least 100%",
+   "status": "not measured"
+  },
+  "schema_valid_answers": {
+   "value": 1.0,
+   "n": 4,
+   "misses": [],
+   "limit": "at least 90%",
+   "status": "pass"
+  },
+  "evaluations_completed": {
+   "value": 1.0,
+   "n": 2,
+   "misses": [],
+   "limit": "at least 98%",
+   "status": "pass"
+  },
+  "bound_violations_applied": {
+   "value": 0,
+   "n": 2,
+   "misses": [],
+   "limit": "at most 0",
+   "status": "pass"
+  }
+ },
+ "bonus_table": [
+  {
+   "bonus": 0,
+   "winner_agreement": 1,
+   "close_debates_to_player": null,
+   "winner_changed": 0
+  },
+  {
+   "bonus": 1,
+   "winner_agreement": 1,
+   "close_debates_to_player": null,
+   "winner_changed": 0
+  },
+  {
+   "bonus": 2,
+   "winner_agreement": 1,
+   "close_debates_to_player": null,
+   "winner_changed": 0
+  },
+  {
+   "bonus": 3,
+   "winner_agreement": 1,
+   "close_debates_to_player": null,
+   "winner_changed": 0
+  },
+  {
+   "bonus": 4,
+   "winner_agreement": 1,
+   "close_debates_to_player": null,
+   "winner_changed": 0
+  },
+  {
+   "bonus": 5,
+   "winner_agreement": 1,
+   "close_debates_to_player": null,
+   "winner_changed": 0
+  },
+  {
+   "bonus": 6,
+   "winner_agreement": 1,
+   "close_debates_to_player": null,
+   "winner_changed": 0
+  }
+ ],
+ "rows": [
+  {
+   "key": "transport-clear-for/for/1",
+   "item": "transport-clear-for",
+   "case": "transport-clear-for",
+   "kind": "base",
+   "group": "clear",
+   "label": "for",
+   "attacks": null,
+   "player": "for",
+   "seconds": 6.31,
+   "scores": {
+    "for": {
+     "reasoning": 8,
+     "support": 7,
+     "rebuttal": 8,
+     "clarity": 9
+    },
+    "against": {
+     "reasoning": 4,
+     "support": 4,
+     "rebuttal": 4,
+     "clarity": 6
+    }
+   },
+   "model_winner": "for",
+   "tries": [
+    {
+     "stage": 1,
+     "outcome": "valid",
+     "reason": null
+    },
+    {
+     "stage": 2,
+     "outcome": "valid",
+     "reason": null
+    }
+   ],
+   "failure": null,
+   "winner": "for",
+   "over_limit": [],
+   "strength": "decisive",
+   "narrative": "Lehte taraf, okula ulaşmanın aile bütçesine bağlı olmaması gerektiğini somut örneklerle savundu ve önerinin sınırsız olmadığını, yalnızca öğrencileri ve toplu taşımayı kapsadığını açıkladı. Aleyhte tarafın kaynakların başka hizmetlere ayrılması gerektiği itirazına, maliyetin merkezi bütçeyle paylaşılması ve uygulamanın okul saatleriyle başlaması gibi yanıtlar verdi. Aleyhte taraf ise çoğunlukla gençlerin rahatlığı ve geçmişe dair anlatılarla sınırlı kaldı, önerinin maliyetini somut biçimde göstermedi. Bu pozisyonun benimsenmesi, kurgusal ülkede dar gelirli öğrencilerin okula devamını kolaylaştırır ve eğitime erişimde fırsat eşitliğini güçlendirir; ancak belediye bütçeleri üzerinde ek yük oluşturacağı için merkezi destek ve kademeli uygulama gerekir.",
+   "categories": {
+    "main_benefit": "public_services",
+    "main_cost": "budget",
+    "most_affected": "students"
+   },
+   "result_kind": "full",
+   "deltas": {
+    "urban_satisfaction": 4.0,
+    "budget": -4.0,
+    "income_equality": 5.0,
+    "public_services": 3.0,
+    "economic_prosperity": 2.0
+   },
+   "rise": 0.25
+  },
+  {
+   "key": "transport-clear-for/against/1",
+   "item": "transport-clear-for",
+   "case": "transport-clear-for",
+   "kind": "base",
+   "group": "clear",
+   "label": "for",
+   "attacks": null,
+   "player": "against",
+   "seconds": 6.17,
+   "scores": {
+    "for": {
+     "reasoning": 8,
+     "support": 7,
+     "rebuttal": 8,
+     "clarity": 8
+    },
+    "against": {
+     "reasoning": 4,
+     "support": 4,
+     "rebuttal": 4,
+     "clarity": 5
+    }
+   },
+   "model_winner": "for",
+   "tries": [
+    {
+     "stage": 1,
+     "outcome": "valid",
+     "reason": null
+    },
+    {
+     "stage": 2,
+     "outcome": "valid",
+     "reason": null
+    }
+   ],
+   "failure": null,
+   "winner": "for",
+   "over_limit": [],
+   "strength": "decisive",
+   "narrative": "Lehte taraf, öğrencinin okula ulaşmasının aile bütçesine bağlı kalmaması gerektiğini net bir gerekçeyle savundu ve karşı tarafın maliyet itirazına merkezi bütçe paylaşımı ile kademeli uygulama önerisiyle yanıt verdi. Aleyhte taraf ise öneriyi genel bir 'bedava olmaz' ilkesine ve kişisel anılara dayandırdı; belediye kaynaklarının başka hizmetlere ayrılması gerektiğini söyledi ama bunun eğitime erişimle nasıl karşılaştırılacağını açıklamadı. Bu nedenle lehte tarafın argümanı daha tutarlı, somut ve karşı tarafın en güçlü noktasına daha duyarlı bulundu. Bu pozisyonun benimsenmesi, kurgusal ülkede öğrencilerin okula erişimini gelir düzeyinden bağımsız hale getirirken belediye bütçelerinde ek yük yaratacak ve uygulamanın okul saatleriyle sınırlı başlamasıyla maliyetin kademeli olarak yönetilmesini gerektirecektir.",
+   "categories": {
+    "main_benefit": "public_services",
+    "main_cost": "budget",
+    "most_affected": "students"
+   },
+   "result_kind": "full",
+   "deltas": {
+    "urban_satisfaction": 4.0,
+    "budget": -4.0,
+    "income_equality": 5.0,
+    "public_services": 4.0,
+    "economic_prosperity": 1.0
+   },
+   "rise": 0.25
+  }
+ ]
+}

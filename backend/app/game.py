@@ -440,11 +440,14 @@ def ask_stage[R](
     return None, rejected, reason
 
 
-def run_judge(request: ai.JudgeRequest, config: TopicConfig) -> Judgement | None:
+def run_judge(
+    request: ai.JudgeRequest, config: TopicConfig, judge: ai.Judge | None = None
+) -> Judgement | None:
     """Both judge stages with validation and retries (FR-09 to FR-11), within
     settings.evaluation_budget_seconds. None when stage 1 fails; when only stage 2 fails, the
-    result is narrative-only. Touches no database object."""
-    judge = ai.get_judge()
+    result is narrative-only. Touches no database object. `judge` replaces the configured one
+    (the judge evaluation, WBS-4.6)."""
+    judge = judge or ai.get_judge()
     deadline = time.monotonic() + settings.evaluation_budget_seconds
     turn_ids = {turn_id for turn_id, _ in request.transcript}
 
