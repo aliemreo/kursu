@@ -13,6 +13,7 @@ prompt or an answer schema does (FR-18).
 
 import json
 import logging
+from collections.abc import Callable
 from typing import Any
 
 from langchain_core.language_models import BaseChatModel
@@ -309,6 +310,9 @@ class LLMJudge:
         self.player_bonus = player_bonus
         suffix = f" (prompt {PROMPT_VERSION}, bonus {player_bonus})"
         self.model_name = model[: 128 - len(suffix)] + suffix  # verdicts.judge_model holds 128
+        # Called with the model's own scores and winner, before the bonus. The verdict does not
+        # hold them; the judge evaluation reads them here (WBS-4.6). The game leaves it unset.
+        self.on_scores: Callable[[SideScores, Side], None] | None = None
 
     @classmethod
     def from_settings(cls) -> "LLMJudge":
@@ -333,6 +337,8 @@ class LLMJudge:
             STAGE_1_PROMPT, data, stage_1_schema(request, list(turns)), request.feedback
         )
         answer = Stage1Answer.model_validate_json(content, context=texts)
+        if self.on_scores:
+            self.on_scores(answer.scores, answer.winner)
 
         # The player's advantage is applied here, where the model cannot see it (ADR 0016).
         player = request.player_side

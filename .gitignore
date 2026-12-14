@@ -66,6 +66,8 @@ rag/index/
 # The serve bundle (rag/scripts/05_pack_serve.py): ParlaMint-TR text and index, rebuilt, never committed.
 /rag/serve/
 /rag/build/
+# Saved evaluations of the judge (backend/scripts/judge_eval.py); the reports are committed.
+/tests/judge/runs/
 # Rating sheets for people (rag/review/): they hold corpus text.
 /rag/review/
 unsloth_compiled_cache/
