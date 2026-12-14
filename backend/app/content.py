@@ -6,7 +6,7 @@ category and choice id needs a Turkish label in frontend/src/lib/labels.ts; test
 """
 
 import random
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Literal, get_args
 
@@ -415,10 +415,22 @@ def game_config() -> GameConfig:
 _rng = random.Random()
 
 
-def pick_topics(count: int, rng: random.Random | None = None) -> list[str]:
-    """`count` different topic ids in random order, one per session."""
-    # Sorted first, so that a seeded generator always gives the same topics.
-    return (rng or _rng).sample(sorted(TOPICS), count)
+def pick_topics(
+    count: int, played: Mapping[str, int] | None = None, *, rng: random.Random | None = None
+) -> list[str]:
+    """`count` different topic ids in random order, one per session: the topics the player has
+    played least (`played` counts sessions per topic), so that every topic comes before any
+    topic comes again."""
+    rng = rng or _rng
+    played = played or {}
+    # Sorted first, so that a seeded generator always gives the same topics; shuffled, so that
+    # topics played equally often come in random order (sort is stable).
+    topic_ids = sorted(TOPICS)
+    rng.shuffle(topic_ids)
+    topic_ids.sort(key=lambda topic_id: played.get(topic_id, 0))
+    picked = topic_ids[:count]
+    rng.shuffle(picked)
+    return picked
 
 
 def validate_catalog(

@@ -20,6 +20,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   GAME_NOT_FOUND: 'Oyun bulunamadı.',
   SESSION_NOT_FOUND: 'Oturum bulunamadı.',
   INVALID_SESSION_COUNT: 'Oturum sayısı izin verilen aralığın dışında.',
+  INVALID_TOPICS: 'Her oturum için katalogdan farklı bir konu seçin.',
   SIDE_ALREADY_CHOSEN: 'Bu oturum için taraf zaten seçilmiş.',
   NOT_YOUR_TURN: 'Şu anda söz sırası sizde değil.',
   SESSION_NOT_ACTIVE: 'Bu oturum şu anda bu işleme açık değil.',

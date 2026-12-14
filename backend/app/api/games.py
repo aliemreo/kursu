@@ -5,7 +5,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, HTTPException, Path, Response, status
 from fastapi.responses import StreamingResponse
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from app import ai, models
@@ -139,10 +139,24 @@ def list_games(db: DbSession, user: CurrentUser) -> list[GameSummary]:
     return [to_summary(g) for g in games]
 
 
+def played_topics(db: DbSession, user: models.User) -> dict[str, int]:
+    """How many sessions of each topic the player has played: those with a chosen side, so a
+    topic that was given but never debated does not count."""
+    rows = db.execute(
+        select(models.DebateSession.topic_id, func.count())
+        .join(models.Game)
+        .where(models.Game.owner_id == user.id, models.DebateSession.player_side.is_not(None))
+        .group_by(models.DebateSession.topic_id)
+    )
+    return {topic_id: count for topic_id, count in rows}
+
+
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=Game)
 def create_game(body: CreateGameRequest, db: DbSession, user: CurrentUser) -> Game:
-    """Start a game; an unfinished earlier game stays saved."""
-    game = rules.create_game(user, body.session_count)
+    """Start a game with the player's topics or their least played ones; an unfinished earlier
+    game stays saved."""
+    played = played_topics(db, user) if body.topic_ids is None else None
+    game = rules.create_game(user, body.session_count, body.topic_ids, played)
     db.add(game)
     db.commit()
     wake_opponent()  # the first opponent turn is a few screens away

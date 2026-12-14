@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Kürsü API
-  version: 0.7.1
+  version: 0.8.0
   description: >
     Contract for WBS-1.2, aligned with the Requirements Specification v1.0. Any change is
     made here first, in the same pull request as the code. Game metrics are a configurable
@@ -17,7 +17,9 @@ info:
     access token.
 
 
-    **Game flow.** A game has one or more sessions, each debating one catalog topic. When a
+    **Game flow.** A game has one or more sessions, each debating one catalog topic. The player
+    chooses the topics, or leaves the choice to the system, which picks the topics the player
+    has played least (since 0.8.0). When a
     session opens, the player sees the topic and both positions and chooses a side; the
     opponent takes the other one. The `for` side always speaks first, so a player who
     chooses `against` waits for the opponent's opening. Each side speaks `max_rounds` times,
@@ -187,9 +189,10 @@ paths:
     post:
       summary: Start a new game
       description: >
-        The system assigns a different catalog topic to each session and sets every metric to
-        its initial value. Session 1 opens in `choosing_side`; an unfinished earlier game stays
-        saved.
+        Every session gets a different catalog topic: the player's `topic_ids` in their order,
+        or, without them, the topics the player has played least, in random order. Every metric
+        starts at its initial value. Session 1 opens in `choosing_side`; an unfinished earlier
+        game stays saved.
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
@@ -204,7 +207,9 @@ paths:
               schema: { $ref: "#/components/schemas/Game" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "422":
-          description: "`INVALID_SESSION_COUNT`: outside the range in /game-config"
+          description: >
+            `INVALID_SESSION_COUNT`: outside the range in /game-config. `INVALID_TOPICS`:
+            `topic_ids` has an unknown or repeated topic, or not `session_count` topics.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -634,6 +639,7 @@ components:
             - GAME_NOT_FOUND
             - SESSION_NOT_FOUND
             - INVALID_SESSION_COUNT
+            - INVALID_TOPICS
             - SIDE_ALREADY_CHOSEN
             - NOT_YOUR_TURN
             - SESSION_NOT_ACTIVE
@@ -754,6 +760,13 @@ components:
           type: integer
           minimum: 1
           description: Must be within min_sessions..max_sessions of /game-config
+        topic_ids:
+          type: [array, "null"]
+          items: { type: string }
+          description: >
+            The topics the player chose, one per session in session order: `session_count`
+            different ids from /topics. Null or left out: the system picks the topics the
+            player has played least (sessions with a chosen side), in random order.
     GameStatus:
       type: string
       enum: [active, finished]
