@@ -13,7 +13,7 @@ from typing import Literal, get_args
 from app.schemas import MAX_TURN_LENGTH, GameConfig, Positions, Topic
 
 # Stored with every game, so it is known which catalog its topics came from (FR-17).
-CATALOG_VERSION = "2.0"
+CATALOG_VERSION = "3.0"
 MIN_TOPICS = 5
 # The sum of a topic's max_delta. Every topic puts the same total at stake in a session; a topic
 # only spreads it over the metrics it affects, by relevance.
@@ -68,9 +68,15 @@ METRICS: tuple[MetricDefinition, ...] = (
         "income_equality", "Gelir eşitliği", "how evenly income and opportunities are shared"
     ),
     MetricDefinition(
-        "economic_prosperity",
-        "Ekonomik refah",
-        "the wealth of households and businesses, jobs and growth",
+        "public_welfare",
+        "Halk refahı",
+        "the living standard of households: their income, purchasing power and jobs",
+    ),
+    MetricDefinition(
+        "business_satisfaction",
+        "İş dünyası memnuniyeti",
+        "how satisfied businesses, from small shops to large employers, are with their costs, "
+        "obligations and room to run and grow",
     ),
     MetricDefinition(
         "public_services",
@@ -172,7 +178,7 @@ CATALOG: tuple[TopicConfig, ...] = (
             "budget": 10,
             "income_equality": 8,
             "public_services": 6,
-            "economic_prosperity": 6,
+            "public_welfare": 6,
         },
         affected=("students", "low_income", "public_budget", "city_residents"),
     ),
@@ -183,11 +189,11 @@ CATALOG: tuple[TopicConfig, ...] = (
         "Yenilenebilir enerji dışa bağımlılığı azaltır.",
         "Kota yerine maliyet ve arz güvenliği esas alınmalıdır.",
         limits={
-            "economic_prosperity": 10,
+            "public_welfare": 8,
+            "business_satisfaction": 8,
             "budget": 8,
             "public_services": 8,
             "rural_satisfaction": 8,
-            "urban_satisfaction": 6,
         },
         affected=("consumers", "future_generations", "public_budget"),
     ),
@@ -200,7 +206,7 @@ CATALOG: tuple[TopicConfig, ...] = (
         limits={
             "public_services": 10,
             "urban_satisfaction": 10,
-            "economic_prosperity": 8,
+            "public_welfare": 8,
             "budget": 6,
             "social_peace": 6,
         },
@@ -229,7 +235,7 @@ CATALOG: tuple[TopicConfig, ...] = (
         "Konut arzı ve arsa maliyetleri öncelikli tutulmalıdır.",
         limits={
             "urban_satisfaction": 10,
-            "economic_prosperity": 8,
+            "public_welfare": 8,
             "income_equality": 8,
             "public_services": 8,
             "social_peace": 6,
@@ -243,8 +249,8 @@ CATALOG: tuple[TopicConfig, ...] = (
         "Yasak, doğaya ve denizlere karışan plastik atığı kaynağında durdurur.",
         "Ücretlendirme, depozito ve geri dönüşümle kademeli azaltım sürdürülmelidir.",
         limits={
-            "economic_prosperity": 10,
-            "public_services": 8,
+            "business_satisfaction": 10,
+            "public_welfare": 8,
             "urban_satisfaction": 8,
             "rural_satisfaction": 8,
             "freedoms": 6,
@@ -259,11 +265,11 @@ CATALOG: tuple[TopicConfig, ...] = (
         "İşyeri kreşi kadınların çalışma hayatında kalmasını kolaylaştırır.",
         "Kreş işverene yük olmamalı; kamu kreşleri ve kreş desteği yaygınlaştırılmalıdır.",
         limits={
+            "business_satisfaction": 10,
             "income_equality": 10,
-            "economic_prosperity": 10,
-            "public_services": 8,
+            "public_welfare": 8,
+            "public_services": 6,
             "budget": 6,
-            "urban_satisfaction": 6,
         },
         affected=("women_workers", "children", "employers", "public_budget"),
     ),
@@ -309,11 +315,11 @@ CATALOG: tuple[TopicConfig, ...] = (
         "Zorunlu bağış israfı azaltır ve gıdayı ihtiyaç sahiplerine ulaştırır.",
         "Bağış gönüllü ve vergi teşvikli kalmalı; israfla mücadele hanelerden başlamalıdır.",
         limits={
+            "business_satisfaction": 10,
             "income_equality": 10,
-            "economic_prosperity": 10,
             "social_peace": 8,
+            "public_welfare": 6,
             "public_services": 6,
-            "urban_satisfaction": 6,
         },
         affected=("low_income", "businesses", "consumers", "public_budget"),
     ),
@@ -325,10 +331,11 @@ CATALOG: tuple[TopicConfig, ...] = (
         "Stajyer ucuz iş gücü olarak kullanılmamalı, emeğinin karşılığını almalıdır.",
         "Ücret yükü staj yerlerini azaltır; staj bir eğitim süreci olarak kalmalıdır.",
         limits={
+            "business_satisfaction": 10,
             "income_equality": 10,
-            "economic_prosperity": 10,
-            "budget": 10,
-            "social_peace": 10,
+            "public_welfare": 8,
+            "social_peace": 6,
+            "budget": 6,
         },
         affected=("students", "employers", "public_budget"),
     ),
@@ -342,8 +349,8 @@ CATALOG: tuple[TopicConfig, ...] = (
         "Ürün ve fiyat kısıtlaması kantin esnafını zorlar, öğrenciler okul dışından alır; "
         "denetim ve beslenme eğitimi yeterlidir.",
         limits={
+            "business_satisfaction": 10,
             "public_services": 10,
-            "economic_prosperity": 10,
             "freedoms": 10,
             "income_equality": 10,
         },
@@ -357,7 +364,7 @@ CATALOG: tuple[TopicConfig, ...] = (
         "Tek saat uygulaması enerji tasarrufu sağlar ve yılda iki kez saat değiştirmeyi önler.",
         limits={
             "public_security": 10,
-            "economic_prosperity": 10,
+            "public_welfare": 10,
             "rural_satisfaction": 10,
             "urban_satisfaction": 10,
         },
@@ -390,7 +397,7 @@ CATALOG: tuple[TopicConfig, ...] = (
         limits={
             "income_equality": 10,
             "budget": 10,
-            "economic_prosperity": 8,
+            "business_satisfaction": 8,
             "urban_satisfaction": 6,
             "public_services": 6,
         },

@@ -197,7 +197,7 @@ def test_a_short_password_is_rejected_and_the_link_still_works(
     forgot(client)
     token = reset_token(outbox)
 
-    assert reset(client, token, "kisa").status_code == 422
+    assert reset(client, token, NEW_PASSWORD[:4]).status_code == 422
     assert reset(client, token).status_code == 204
 
 
@@ -207,5 +207,5 @@ def test_a_new_password_without_a_digit_is_rejected_and_the_link_still_works(
     forgot(client)
     token = reset_token(outbox)
 
-    assert reset(client, token, "rakamsizsifre").status_code == 422
+    assert reset(client, token, "x" * 10).status_code == 422  # long enough, no digit
     assert reset(client, token).status_code == 204

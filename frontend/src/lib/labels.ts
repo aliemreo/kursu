@@ -71,7 +71,8 @@ export const CHOICE_LABELS: Record<string, string> = {
   freedoms: 'Özgürlükler',
   public_security: 'Kamu güvenliği',
   income_equality: 'Gelir eşitliği',
-  economic_prosperity: 'Ekonomik refah',
+  public_welfare: 'Halk refahı',
+  business_satisfaction: 'İş dünyası memnuniyeti',
   public_services: 'Kamu hizmetleri',
   // En çok etkilenen kesim.
   businesses: 'İşletmeler',

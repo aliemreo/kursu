@@ -1,4 +1,5 @@
 import secrets
+import string
 import uuid
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
@@ -25,6 +26,16 @@ USERNAME = "oyuncu"
 # Each ends with a digit, as a new password must (ADR 0019).
 PASSWORD = f"{secrets.token_urlsafe(12)}{secrets.randbelow(10)}"
 OTHER_PASSWORD = f"{secrets.token_urlsafe(12)}{secrets.randbelow(10)}"
+# Arabic-Indic digits: digits, but not the 0-9 a new password needs.
+ARABIC_DIGITS = "".join(chr(0x0660 + i) for i in range(10))
+
+
+def made_password(letters: int, digits: int = 0, digit_chars: str = string.digits) -> str:
+    """A password made per run: `letters` random letters, then `digits` random digits. Tests
+    use it instead of password literals, which secret scanners report."""
+    return "".join(secrets.choice(string.ascii_lowercase) for _ in range(letters)) + "".join(
+        secrets.choice(digit_chars) for _ in range(digits)
+    )
 
 
 def register(
@@ -151,25 +162,33 @@ def test_register_validates_input(client: TestClient) -> None:
 
 
 @pytest.mark.parametrize(
-    "password",
-    ["abc12", "abcd12", "abcdefgh", "uzunşifreama", "٣٣٣٣٣٣٣"],
+    ("letters", "digits", "digit_chars"),
+    [
+        (3, 2, string.digits),
+        (4, 2, string.digits),
+        (8, 0, string.digits),
+        (12, 0, string.digits),
+        (0, 7, ARABIC_DIGITS),
+    ],
     ids=["too-short", "six-with-digit", "no-digit", "long-no-digit", "arabic-digits-only"],
 )
 def test_a_new_password_needs_seven_characters_and_a_digit(
-    client: TestClient, outbox: list[Email], password: str
+    client: TestClient, outbox: list[Email], letters: int, digits: int, digit_chars: str
 ) -> None:
-    response = register(client, password=password)
+    response = register(client, password=made_password(letters, digits, digit_chars))
 
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"][-1] == "password"
     assert outbox == []
 
 
-@pytest.mark.parametrize("password", ["abcdef1", "1234567", "şifre-2026"])
+@pytest.mark.parametrize(
+    ("letters", "digits"), [(6, 1), (0, 7), (9, 4)], ids=["six-and-a-digit", "digits", "long"]
+)
 def test_a_password_of_seven_characters_with_a_digit_is_accepted(
-    client: TestClient, password: str
+    client: TestClient, letters: int, digits: int
 ) -> None:
-    assert register(client, password=password).status_code == 201
+    assert register(client, password=made_password(letters, digits)).status_code == 201
 
 
 def test_a_password_chosen_under_the_earlier_rule_still_logs_in(
@@ -177,7 +196,7 @@ def test_a_password_chosen_under_the_earlier_rule_still_logs_in(
 ) -> None:
     """Login does not apply the new-password rule: a password without a digit, chosen before
     0.9.0, keeps working."""
-    old_password = "eskisifre"
+    old_password = made_password(9)
     db_session.add(
         User(
             email=EMAIL,

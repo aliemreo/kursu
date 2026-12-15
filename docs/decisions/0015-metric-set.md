@@ -2,6 +2,7 @@
 
 - **Status:** proposed
 - **Date:** 2026-12-13
+- **Changed by:** ADR 0020 (economic prosperity became public welfare; business satisfaction added)
 
 ## Context
 
