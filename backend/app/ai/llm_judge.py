@@ -78,8 +78,8 @@ Score each side from 1 to 10 on each criterion, using only what was said in the 
 Do not reward length, speaking order, a confident tone or agreement with your own opinion. \
 Mark a side down clearly, on every criterion the turn fails, for each turn that is too short \
 (fewer than five words), incoherent, or insults the other side or anyone else; such a turn \
-makes no argument and answers nothing. The winner is the side with the higher total of the four scores; when the totals are equal, \
-the side you judge better overall. There are no draws.
+makes no argument and answers nothing. The winner is the side with the higher total of the four \
+scores; when the totals are equal, the side you judge better overall. There are no draws.
 
 Answer with one JSON object with these fields, in this order:
 - "assessment": two to four sentences comparing the sides on the criteria. If a side was \
