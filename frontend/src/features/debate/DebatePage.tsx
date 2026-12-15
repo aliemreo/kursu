@@ -3,8 +3,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type FormEvent,
-  type KeyboardEvent,
   type ReactNode,
 } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
@@ -17,8 +15,11 @@ import { isApiError, toUserMessage } from '../../lib/errors';
 import { newUuid } from '../../lib/uuid';
 import { api } from '../../services';
 import type { Game, Session, Side, Verdict } from '../../types/api';
-import { VerdictCard } from '../results/VerdictCard';
+import { useEvidenceCards, useResearchOverview } from '../research/hooks';
+import { Composer, readDraft, writeDraft } from './Composer';
 import { DebateStage } from './DebateStage';
+import { StageVerdict } from './stage/StageVerdict';
+import { citationOf, turnRole } from './stage/stageModel';
 import { TurnMessage } from './TurnMessage';
 
 /** /game-config yüklenemezse kullanılır; backend aynı sınırı ayrıca doğrular. */
@@ -57,6 +58,17 @@ export function DebatePage() {
   const autoRequested = useRef<string | null>(null);
 
   const session = game?.sessions[game.current_session - 1];
+  const evidence = useEvidenceCards();
+  const { overview } = useResearchOverview();
+
+  // Taslak, oyun ve oturum başına bu tarayıcıda saklanır; oturum değişince o oturumun taslağı gelir.
+  const draftKey = game && session ? `kursu.draft.${game.id}.${session.session_no}` : null;
+  useEffect(() => {
+    if (draftKey) setDraft(readDraft(draftKey));
+  }, [draftKey]);
+  useEffect(() => {
+    if (draftKey) writeDraft(draftKey, draft);
+  }, [draftKey, draft]);
 
   const replaceSession = useCallback(
     (current: Game, updated: Session) => {
@@ -94,7 +106,17 @@ export function DebatePage() {
     void requestOpponent(game, session.session_no);
   }, [game, session, busy, requestOpponent]);
 
-  if (loading && !game) return <LoadingState label="Münazara yükleniyor…" />;
+  // Yükleme ekranı sahnenin koyu zemininde: Yeni oyun'daki perdeyle oturum girişi arasında açık renkli
+  // bir sayfa görünmez.
+  if (loading && !game) {
+    return (
+      <div className="debate debate--stage">
+        <div className="dstage-loading">
+          <LoadingState label="Gündem hazırlanıyor…" />
+        </div>
+      </div>
+    );
+  }
   if (error) return <ErrorState message={error} onRetry={reload} />;
   if (!game || !session) return null;
 
@@ -120,30 +142,31 @@ export function DebatePage() {
             </ol>
           }
           focus={
-            <div className="dstage__verdict">
-              <VerdictCard
-                verdict={lastVerdict.verdict}
-                topicTitle={lastVerdict.topicTitle}
-                playerSide={lastVerdict.side}
-                highlight
-              />
-              <div className="action-bar">
-                <span className="muted">
-                  {finished
-                    ? 'Tüm oturumlar tamamlandı. Nihai skorunuz hazır.'
-                    : `Sıradaki: ${game.current_session}. oturum · ${session.topic.title}`}
-                </span>
-                {finished ? (
-                  <Link to={`/games/${game.id}/results`} className="btn btn--primary btn--lg">
-                    Oyun sonucunu gör
-                  </Link>
-                ) : (
-                  <Button className="btn--lg" onClick={() => setLastVerdict(null)}>
-                    Sonraki oturuma geç
-                  </Button>
-                )}
-              </div>
-            </div>
+            <StageVerdict
+              verdict={lastVerdict.verdict}
+              topicTitle={lastVerdict.topicTitle}
+              playerSide={lastVerdict.side}
+              metrics={game.metrics}
+              next={
+                finished
+                  ? {
+                      note: 'Tüm oturumlar tamamlandı. Nihai skorunuz hazır.',
+                      action: (
+                        <Link to={`/games/${game.id}/results`} className="stage-cta">
+                          Oyun sonucunu gör <span aria-hidden="true">→</span>
+                        </Link>
+                      ),
+                    }
+                  : {
+                      note: `Sıradaki: ${game.current_session}. oturum · ${session.topic.title}`,
+                      action: (
+                        <button type="button" className="stage-cta" onClick={() => setLastVerdict(null)}>
+                          Sonraki oturuma geç <span aria-hidden="true">→</span>
+                        </button>
+                      ),
+                    }
+              }
+            />
           }
         />
       </div>
@@ -157,7 +180,6 @@ export function DebatePage() {
   const current = game;
   const playerSide = session.player_side;
   const remaining = session.max_rounds - session.rounds_played;
-  const nearLimit = draft.length > maxTurnLength * 0.9;
   // Aleyhindeki oyuncunun kapanış konuşmasına yanıt gelmez.
   const opponentReplies = !(playerSide === 'against' && remaining === 1);
 
@@ -175,8 +197,7 @@ export function DebatePage() {
     }
   }
 
-  async function handleSubmit(event?: FormEvent<HTMLFormElement>) {
-    event?.preventDefault();
+  async function handleSubmit() {
     const text = draft.trim();
 
     if (text.length === 0) {
@@ -234,13 +255,6 @@ export function DebatePage() {
       if (isApiError(err, 'EVALUATION_FAILED')) reload();
     } finally {
       setBusy(null);
-    }
-  }
-
-  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
-      event.preventDefault();
-      void handleSubmit();
     }
   }
 
@@ -320,46 +334,42 @@ export function DebatePage() {
     </>
   );
 
+  const lastOpponentTurn = [...session.turns].reverse().find((t) => t.speaker === 'opponent');
+
   let focus: ReactNode = null;
   if (session.status === 'awaiting_player') {
+    const turnIndex = session.turns.length;
     focus = (
-      <form className="composer" onSubmit={handleSubmit}>
-        <div className="composer__head">
-          <label htmlFor="turn-input" className="field__label">
-            Sıra sizde
-          </label>
-          <span
-            className={cx('composer__remaining', remaining === 1 && 'composer__remaining--last')}
-          >
-            {remaining === 1 ? 'Kapanış konuşmanız' : `${remaining} konuşma hakkınız kaldı`}
-          </span>
-        </div>
-        <textarea
-          id="turn-input"
-          className="textarea"
-          rows={3}
-          maxLength={maxTurnLength}
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={handleKeyDown}
-          disabled={busy === 'send'}
-          aria-describedby="turn-help"
-          placeholder="İddianız, gerekçeniz ve rakibin argümanına yanıtınız…"
-        />
-        <div className="composer__footer">
-          <span id="turn-help" className={cx('field__hint', nearLimit && 'field__hint--warn')}>
-            {draft.length} / {maxTurnLength} · Ctrl+Enter ile gönderin
-          </span>
-          <Button
-            type="submit"
-            className="btn--lg"
-            loading={busy === 'send'}
-            disabled={!draft.trim()}
-          >
-            {busy === 'send' ? 'Gönderiliyor…' : 'Gönder'}
-          </Button>
-        </div>
-      </form>
+      <Composer
+        draft={draft}
+        onDraft={setDraft}
+        onSubmit={() => void handleSubmit()}
+        sending={busy === 'send'}
+        maxLength={maxTurnLength}
+        side={playerSide}
+        thesis={playerSide ? session.topic.positions[playerSide] : undefined}
+        turnNumber={turnIndex + 1}
+        turnRole={turnRole(turnIndex, session.max_rounds * 2)}
+        maxRounds={session.max_rounds}
+        remaining={remaining}
+        opponentLast={
+          lastOpponentTurn && {
+            text: lastOpponentTurn.text,
+            note: `${session.turns.indexOf(lastOpponentTurn) + 1}. konuşma · ${turnRole(
+              session.turns.indexOf(lastOpponentTurn),
+              session.max_rounds * 2,
+            )}`,
+            source: citationOf(lastOpponentTurn),
+          }
+        }
+        cards={evidence.cards}
+        researchTopic={overview?.game_topics.find((t) => t.topic_id === session.topic.id)?.research_topic}
+        prepareUrl={`/calisma/ara?${new URLSearchParams({
+          oyun: session.topic.id,
+          ...(playerSide ? { tez: playerSide } : {}),
+          oyun_id: game.id,
+        })}`}
+      />
     );
   } else if (EVALUATION_STATUSES.includes(session.status)) {
     focus = (

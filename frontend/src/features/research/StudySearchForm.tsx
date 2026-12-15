@@ -84,7 +84,7 @@ export function StudySearchForm({
           aria-invalid={Boolean(error)}
           onChange={(event) => setText(event.target.value)}
         />
-        <button type="submit" className={cx('btn', variant === 'hero' ? 'btn--gold btn--lg' : 'btn--primary')}>
+        <button type="submit" className={cx('stage-cta', variant === 'bar' && 'stage-cta--sm')}>
           {user ? 'Sor' : 'Giriş yap ve sor'}
         </button>
       </form>

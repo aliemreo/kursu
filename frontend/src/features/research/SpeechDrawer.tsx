@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { ErrorState } from '../../components/ui/StateViews';
 import { cx } from '../../lib/cx';
 import { toUserMessage } from '../../lib/errors';
-import { highlight, longDate, SOURCE_LINE, speakerLabel } from '../../lib/research';
+import { PARLIAMENT_SIDE_LABELS, highlight, longDate, SOURCE_LINE, speakerLabel } from '../../lib/research';
 import { api, isMockMode } from '../../services';
 import type { ResearchHit, ResearchSpeech } from '../../types/api';
 
@@ -93,12 +93,13 @@ export function SpeechDrawer({ hit, query, topicLabel, onClose }: SpeechDrawerPr
           <div>
             <p className="eyebrow">Konuşmanın tamamı</p>
             <h2 id="speech-drawer-title">{speakerLabel(hit)}</h2>
+            <span className={`side-pill is-${hit.side}`}>{PARLIAMENT_SIDE_LABELS[hit.side]}</span>
             <p className="muted">
               TBMM Genel Kurulu · {longDate(hit.date)}
               {topicLabel && ` · ${topicLabel}`}
             </p>
           </div>
-          <button ref={closeRef} type="button" className="btn btn--ghost btn--sm" onClick={onClose}>
+          <button ref={closeRef} type="button" className="pill-btn pill-btn--on-dark" onClick={onClose}>
             Kapat <span aria-hidden="true">✕</span>
           </button>
         </header>

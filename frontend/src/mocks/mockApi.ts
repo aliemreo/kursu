@@ -294,7 +294,7 @@ function judge(session: Session, metrics: Metric[]): Verdict {
       narrative: `${narrative} Bu değerlendirme yalnızca oyun içi bir sonuçtur. (Mock hakem kararı)`,
       categories,
       evidence: winningTurn
-        ? [{ turn_id: winningTurn.id, quote: winningTurn.text.slice(0, 140) }]
+        ? [{ turn_id: winningTurn.id, quote: winningTurn.text.slice(0, 140).replace(/\s+\S*$/, '') }]
         : [],
     },
     quantitative: { metric_deltas: deltas },

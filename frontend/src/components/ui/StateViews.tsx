@@ -1,11 +1,11 @@
 import { Alert } from './Alert';
 import { Button } from './Button';
-import { Spinner } from './Spinner';
+import { LogoMark } from './KursuLogo';
 
 export function LoadingState({ label }: { label: string }) {
   return (
     <div className="state state--loading" role="status">
-      <Spinner />
+      <LogoMark className="state__mark" motion="loop" />
       <span>{label}</span>
     </div>
   );

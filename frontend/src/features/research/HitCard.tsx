@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { Icon } from '../../components/ui/Icon';
 import { cx } from '../../lib/cx';
 import { toUserMessage } from '../../lib/errors';
-import { citationText, highlight, longDate, speakerLabel } from '../../lib/research';
+import { PARLIAMENT_SIDE_LABELS, citationText, highlight, longDate, speakerLabel } from '../../lib/research';
 import type { ResearchHit } from '../../types/api';
 
 interface HitCardProps {
@@ -55,6 +56,7 @@ export function HitCard({ hit, query, topicLabel, saved, onSave, onRemove, onOpe
   return (
     <article className={cx('hit', `hit--${hit.side}`)} aria-label={`${speakerLabel(hit)}, ${longDate(hit.date)}`}>
       <header className="hit__meta">
+        <span className={`side-pill is-${hit.side}`}>{PARLIAMENT_SIDE_LABELS[hit.side]}</span>
         <time dateTime={hit.date}>{longDate(hit.date)}</time>
         {topicLabel && <span className="hit__topic">{topicLabel}</span>}
       </header>
@@ -71,27 +73,48 @@ export function HitCard({ hit, query, topicLabel, saved, onSave, onRemove, onOpe
       </blockquote>
       {foundWith && <p className="hit__found">Arama: “{foundWith}”</p>}
       <div className="hit__actions">
-        <button type="button" className="btn btn--ghost btn--sm" onClick={(e) => onOpen(e.currentTarget)}>
-          Tamamını gör
+        {/* Ana eylem metinli; aç, kopyala ve kaldır ikonlu (adları ekran okuyucuya ve ipucuna gider). */}
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Tamamını gör"
+          title="Tamamını gör"
+          onClick={(e) => onOpen(e.currentTarget)}
+        >
+          <Icon name="open" />
         </button>
         {onSave && (
           <button
             type="button"
-            className={cx('btn btn--sm', saved ? 'btn--ghost is-saved' : 'btn--secondary')}
+            className={cx('pill-btn', saved ? 'is-saved' : 'pill-btn--gold')}
             onClick={() => run(onSave)}
             disabled={saved || busy}
             aria-pressed={saved}
           >
-            {saved ? '✓ Kartlarımda' : 'Kartlarıma ekle'}
+            <Icon name={saved ? 'check' : 'bookmark'} />
+            {saved ? 'Kartlarımda' : 'Kartlarıma ekle'}
           </button>
         )}
         {onRemove && (
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => run(onRemove)} disabled={busy}>
-            Kaldır
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Kaldır"
+            title="Kaldır"
+            onClick={() => run(onRemove)}
+            disabled={busy}
+          >
+            <Icon name="close" />
           </button>
         )}
-        <button type="button" className="btn btn--ghost btn--sm" onClick={copy}>
-          {copied ? '✓ Kopyalandı' : 'Alıntıyı kopyala'}
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Alıntıyı kopyala"
+          title={copied ? 'Kopyalandı' : 'Alıntıyı kaynağıyla kopyala'}
+          onClick={copy}
+        >
+          <Icon name={copied ? 'check' : 'copy'} />
         </button>
       </div>
       <p className="hit__status" role="status" aria-live="polite">

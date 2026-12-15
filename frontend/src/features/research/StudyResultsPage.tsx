@@ -115,7 +115,7 @@ export function StudyResultsPage() {
   if (query.q.length < 3) {
     return (
       <div className="page study">
-        <section className="study-bar bleed surface-dark">
+        <section className="study-bar bleed surface-dark chamber-band chamber-band--record">
           <div className="container">
             <StudySearchForm autoFocus examples={overview?.examples.slice(0, 3)} />
           </div>
@@ -127,13 +127,13 @@ export function StudyResultsPage() {
 
   return (
     <div className="page study study--results">
-      <section className="study-bar bleed surface-dark" aria-label="Arama">
+      <section className="study-bar bleed surface-dark chamber-band chamber-band--record" aria-label="Arama">
         <div className="container study-bar__inner">
           <Link to="/calisma" className="eyebrow eyebrow--gold study-bar__home">
             Çalışma Salonu
           </Link>
           <StudySearchForm initial={query.q} base={{ ...query }} />
-          <Link to="/calisma/kartlar" className="btn btn--on-dark btn--sm">
+          <Link to="/calisma/kartlar" className="pill-btn pill-btn--on-dark">
             Kartlarım{cards.cards.length > 0 && ` (${cards.cards.length})`}
           </Link>
         </div>
@@ -279,6 +279,28 @@ function summary(data: ResearchResults, sides: ParliamentSide[]): string {
 
 /* ---------- Filtreler ---------- */
 
+/**
+ * TBMM yasama dönemleri (açılış tarihleriyle); kayıt kapsamına göre kırpılır. Tutanaklar dönem
+ * dönem okunduğu için gün seçmekten daha anlamlı bir süzgeç.
+ */
+const TERMS = [
+  { label: '24. Dönem', from: '2011-06-28', to: '2015-06-22' },
+  { label: '25. Dönem', from: '2015-06-23', to: '2015-11-16' },
+  { label: '26. Dönem', from: '2015-11-17', to: '2018-07-06' },
+  { label: '27. Dönem', from: '2018-07-07', to: '2023-04-30' },
+];
+
+const SIDE_OPTIONS: { value: ParliamentSide | undefined; label: string }[] = [
+  { value: undefined, label: 'Her ikisi' },
+  { value: 'government', label: 'İktidar' },
+  { value: 'opposition', label: 'Muhalefet' },
+  { value: 'other', label: 'Diğer' },
+];
+
+const yearOf = (date: string) => Number(date.slice(0, 4));
+const clampDate = (date: string, min: string, max: string) =>
+  date < min ? min : date > max ? max : date;
+
 function Filters({
   query,
   overview,
@@ -290,22 +312,29 @@ function Filters({
 }) {
   const min = overview?.coverage.date_from ?? '2011-06-28';
   const max = overview?.coverage.date_to ?? '2022-11-17';
-  const sideOptions: { value: ParliamentSide | undefined; label: string }[] = [
-    { value: undefined, label: 'Her ikisi' },
-    { value: 'government', label: 'İktidar' },
-    { value: 'opposition', label: 'Muhalefet' },
-    { value: 'other', label: 'Diğer' },
-  ];
+  const years = Array.from({ length: yearOf(max) - yearOf(min) + 1 }, (_, i) => yearOf(min) + i);
+  const terms = TERMS.map((t) => ({ ...t, from: clampDate(t.from, min, max), to: clampDate(t.to, min, max) }));
+  const activeTerm = terms.find((t) => t.from === query.from && t.to === query.to);
+  const fromYear = query.from ? yearOf(query.from) : yearOf(min);
+  const toYear = query.to ? yearOf(query.to) : yearOf(max);
+  const active = [query.topic, query.side, query.from || query.to].filter(Boolean).length;
+
+  function setYears(from: number, to: number) {
+    const [a, b] = from <= to ? [from, to] : [to, from];
+    const start = clampDate(`${a}-01-01`, min, max);
+    const end = clampDate(`${b}-12-31`, min, max);
+    onChange({ from: start === min ? undefined : start, to: end === max ? undefined : end });
+  }
 
   return (
     <form className="study-filters" aria-label="Filtreler" onSubmit={(e) => e.preventDefault()}>
-      <div className="field">
-        <label className="field__label" htmlFor="filter-topic">
+      <div className="study-filter">
+        <label className="study-filter__label" htmlFor="filter-topic">
           Konu
         </label>
         <select
           id="filter-topic"
-          className="input"
+          className="pill-select"
           value={query.topic ?? ''}
           onChange={(e) => onChange({ topic: (e.target.value || undefined) as StudyQuery['topic'] })}
         >
@@ -317,44 +346,17 @@ function Filters({
           ))}
         </select>
       </div>
-      <div className="field">
-        <label className="field__label" htmlFor="filter-from">
-          Başlangıç
-        </label>
-        <input
-          id="filter-from"
-          className="input"
-          type="date"
-          min={min}
-          max={max}
-          value={query.from ?? ''}
-          onChange={(e) => onChange({ from: e.target.value || undefined })}
-        />
-      </div>
-      <div className="field">
-        <label className="field__label" htmlFor="filter-to">
-          Bitiş
-        </label>
-        <input
-          id="filter-to"
-          className="input"
-          type="date"
-          min={query.from ?? min}
-          max={max}
-          value={query.to ?? ''}
-          onChange={(e) => onChange({ to: e.target.value || undefined })}
-        />
-      </div>
-      <div className="field study-seg" role="group" aria-labelledby="filter-side">
-        <span id="filter-side" className="field__label">
+
+      <div className="study-filter" role="group" aria-labelledby="filter-side">
+        <span id="filter-side" className="study-filter__label">
           Taraf
         </span>
-        <div className="study-seg__options">
-          {sideOptions.map((option) => (
+        <div className="seg-pills">
+          {SIDE_OPTIONS.map((option) => (
             <button
               key={option.label}
               type="button"
-              className="study-seg__option"
+              className="seg-pills__option"
               aria-pressed={query.side === option.value}
               onClick={() => onChange({ side: option.value })}
             >
@@ -363,6 +365,85 @@ function Filters({
           ))}
         </div>
       </div>
+
+      <div className="study-filter study-filter--wide" role="group" aria-labelledby="filter-term">
+        <span id="filter-term" className="study-filter__label">
+          Dönem
+        </span>
+        <div className="study-filter__period">
+          <div className="seg-pills seg-pills--wrap">
+            <button
+              type="button"
+              className="seg-pills__option"
+              aria-pressed={!query.from && !query.to}
+              onClick={() => onChange({ from: undefined, to: undefined })}
+            >
+              Tümü
+            </button>
+            {terms.map((term) => (
+              <button
+                key={term.label}
+                type="button"
+                className="seg-pills__option"
+                aria-pressed={activeTerm?.label === term.label}
+                title={`${longDate(term.from)} – ${longDate(term.to)}`}
+                onClick={() => onChange({ from: term.from, to: term.to })}
+              >
+                {term.label}
+                <small>
+                  {yearOf(term.from) === yearOf(term.to)
+                    ? yearOf(term.from)
+                    : `${yearOf(term.from)}–${String(yearOf(term.to)).slice(2)}`}
+                </small>
+              </button>
+            ))}
+          </div>
+          <div className="study-filter__years">
+            <span aria-hidden="true">ya da</span>
+            <select
+              className="pill-select pill-select--sm"
+              aria-label="Başlangıç yılı"
+              value={fromYear}
+              onChange={(e) => setYears(Number(e.target.value), toYear)}
+            >
+              {years.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
+            <span aria-hidden="true">–</span>
+            <select
+              className="pill-select pill-select--sm"
+              aria-label="Bitiş yılı"
+              value={toYear}
+              onChange={(e) => setYears(fromYear, Number(e.target.value))}
+            >
+              {years.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {active > 0 && (
+        <p className="study-filters__active" aria-live="polite">
+          {active} filtre açık
+          {(query.from || query.to) && !activeTerm && (
+            <> · {longDate(query.from ?? min)} – {longDate(query.to ?? max)}</>
+          )}
+          <button
+            type="button"
+            className="study-filters__clear"
+            onClick={() => onChange({ topic: undefined, side: undefined, from: undefined, to: undefined })}
+          >
+            Temizle
+          </button>
+        </p>
+      )}
     </form>
   );
 }
@@ -406,7 +487,7 @@ function GamePrep({
           </p>
         </div>
         {gameId && (
-          <Link to={`/games/${gameId}`} className="btn btn--primary">
+          <Link to={`/games/${gameId}`} className="stage-cta stage-cta--sm">
             Oyuna dön
           </Link>
         )}
