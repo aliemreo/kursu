@@ -648,3 +648,114 @@ def test_metric_set_migration_deletes_the_games_of_the_old_metrics(alembic_confi
 
     assert games == [new_game]
     assert count == {"users": 1, "games": 1, "debate_sessions": 1, "turns": 1, "verdicts": 1}
+
+
+def test_business_metric_migration_renames_the_old_metric_and_adds_the_new_one(
+    alembic_config: Config,
+) -> None:
+    """0011: economic_prosperity becomes public_welfare in games and verdicts, and every game
+    with metrics gets business_satisfaction at 50; the downgrade reverses both."""
+    command.upgrade(alembic_config, "0010")
+    engine = create_engine(alembic_config.get_main_option("sqlalchemy.url"))
+    user_id, game_id, empty_game, session_id = (uuid.uuid4() for _ in range(4))
+    old = "economic_prosperity"
+    qualitative = {
+        "winner": "player",
+        "categories": [{"category_id": "main_benefit", "choice_id": old, "explanation": None}],
+        "narrative": f"Metin {old} kelimesini içerir ama alan değildir.",
+    }
+    quantitative = {"metric_deltas": [{"metric_id": old, "delta": 4}]}
+    changes = [{"metric_id": old, "before": 50, "after": 54, "delta": 4}]
+    try:
+        with engine.begin() as connection:
+            insert(
+                connection,
+                "users",
+                id=user_id,
+                email="a@example.com",
+                username="a",
+                password_hash="h",
+            )
+            for game, metrics in ((game_id, {"budget": 50, old: 54}), (empty_game, {})):
+                insert(
+                    connection,
+                    "games",
+                    id=game,
+                    owner_id=user_id,
+                    status="active",
+                    current_session=1,
+                    catalog_version="2.0",
+                    metrics=json.dumps(metrics),
+                )
+            insert(
+                connection,
+                "debate_sessions",
+                id=session_id,
+                game_id=game_id,
+                session_no=1,
+                topic_id="workplace-childcare",
+                topic="{}",
+                player_side="for",
+                status="evaluated",
+                max_rounds=3,
+            )
+            insert(
+                connection,
+                "verdicts",
+                session_id=session_id,
+                result_kind="full",
+                qualitative=json.dumps(qualitative),
+                quantitative=json.dumps(quantitative),
+                adopted_side="for",
+                metric_changes=json.dumps(changes),
+                judge_model="mock-judge",
+            )
+
+        def stored() -> tuple[dict, dict, dict, dict, list]:
+            with engine.connect() as connection:
+                metrics = {
+                    game: json.loads(
+                        connection.execute(
+                            text("SELECT metrics FROM games WHERE id = :id").bindparams(
+                                bindparam("id", type_=Uuid())
+                            ),
+                            {"id": game},
+                        ).scalar_one()
+                    )
+                    for game in (game_id, empty_game)
+                }
+                row = connection.execute(
+                    text("SELECT qualitative, quantitative, metric_changes FROM verdicts")
+                ).one()
+            return (metrics[game_id], metrics[empty_game], *(json.loads(value) for value in row))
+
+        command.upgrade(alembic_config, "head")
+        metrics, empty, qual, quant, metric_changes = stored()
+
+        assert metrics == {"budget": 50, "public_welfare": 54, "business_satisfaction": 50}
+        assert empty == {}
+        assert qual["categories"][0]["choice_id"] == "public_welfare"
+        assert qual["narrative"] == qualitative["narrative"]
+        assert quant == {"metric_deltas": [{"metric_id": "public_welfare", "delta": 4}]}
+        assert [c["metric_id"] for c in metric_changes] == ["public_welfare"]
+
+        # A verdict of catalog 3.0 also changes the new metric; the downgrade drops it.
+        with engine.begin() as connection:
+            added = {"metric_id": "business_satisfaction", "before": 50, "after": 44, "delta": -6}
+            connection.execute(
+                text("UPDATE verdicts SET metric_changes = :changes, quantitative = :quant"),
+                {
+                    "changes": json.dumps([*metric_changes, added]),
+                    "quant": json.dumps({"metric_deltas": [*quant["metric_deltas"], added]}),
+                },
+            )
+        command.downgrade(alembic_config, "0010")
+        metrics, empty, qual, quant, metric_changes = stored()
+    finally:
+        engine.dispose()
+
+    assert metrics == {"budget": 50, old: 54}
+    assert empty == {}
+    assert qual["categories"][0]["choice_id"] == old
+    assert [d["metric_id"] for d in quant["metric_deltas"]] == [old]
+    assert [c["metric_id"] for c in metric_changes] == [old]

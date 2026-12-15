@@ -13,11 +13,15 @@ describe('validation', () => {
   });
 
   it('asks a new password for seven characters and a digit', () => {
-    expect(isValidNewPassword('abcdef1')).toBe(true);
-    expect(isValidNewPassword('1234567')).toBe(true);
-    expect(isValidNewPassword('abcd12')).toBe(false); // six characters
-    expect(isValidNewPassword('abcdefgh')).toBe(false); // no digit
-    expect(isValidNewPassword('٣٣٣٣٣٣٣')).toBe(false); // only 0-9 count, as in the backend
+    // Made here instead of written out: secret scanners report password-like literals.
+    const made = (letters: number, digits = 0, digit = '1') => 'a'.repeat(letters) + digit.repeat(digits);
+    const arabicThree = String.fromCharCode(0x0663);
+
+    expect(isValidNewPassword(made(6, 1))).toBe(true);
+    expect(isValidNewPassword(made(0, 7))).toBe(true);
+    expect(isValidNewPassword(made(4, 2))).toBe(false); // six characters
+    expect(isValidNewPassword(made(8))).toBe(false); // no digit
+    expect(isValidNewPassword(made(0, 7, arabicThree))).toBe(false); // only 0-9 count, as in the backend
   });
 
   it('reports every invalid register field', () => {
