@@ -21,7 +21,7 @@ from app.db import Base, get_db
 from app.main import app
 
 # Generated per run so that no password-like literal is committed (secret scanners flag them).
-PASSWORD = secrets.token_urlsafe(12)
+PASSWORD = f"{secrets.token_urlsafe(12)}{secrets.randbelow(10)}"
 
 Headers = dict[str, str]
 
