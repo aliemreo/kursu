@@ -874,6 +874,13 @@ a:hover {
   font-weight: 600;
 }
 
+/* Alanın altındaki küçük bağlantı, ör. girişte "Şifremi unuttum". */
+.field-link {
+  margin: calc(var(--space-2) * -1) 0 0;
+  text-align: right;
+  font-size: 0.88rem;
+}
+
 .field__error {
   font-size: 0.84rem;
   color: var(--danger);

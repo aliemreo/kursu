@@ -81,6 +81,7 @@ class Settings(BaseSettings):
     # Where the web client runs; the verification link opens it at /verify-email.
     frontend_base_url: str = "http://localhost:5173"
     email_verification_expire_hours: PositiveInt = 24
+    password_reset_expire_minutes: PositiveInt = 30
     # AI calls: an adapter gives up on one try after ai_timeout_seconds, and a failed opponent
     # reply is tried opponent_retries more times. Together they stay below the frontend's
     # 120 s request timeout (45 s x 2 tries = 90 s).

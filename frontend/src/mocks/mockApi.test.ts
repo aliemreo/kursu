@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { ApiError } from '../lib/errors';
 import { tokenStorage } from '../lib/tokenStorage';
 import { newUuid } from '../lib/uuid';
-import { mockApi, mockVerificationLink } from './mockApi';
+import { mockApi, mockResetLink, mockVerificationLink } from './mockApi';
 import { DEMO_USER } from './mockData';
 
 async function loginDemo() {
@@ -199,5 +199,53 @@ describe('mockApi email verification (contract 0.7.0)', () => {
     await expect(mockApi.resendVerification('kimse@kursu.test')).resolves.toBeUndefined();
     await expect(mockApi.resendVerification(DEMO_USER.email)).resolves.toBeUndefined();
     expect(mockVerificationLink(DEMO_USER.email)).toBeUndefined();
+  });
+});
+
+describe('mockApi password reset (contract 0.9.0)', () => {
+  beforeEach(() => tokenStorage.clear());
+
+  async function newAccount() {
+    const id = newUuid().slice(0, 8);
+    const account = { email: `sifre-${id}@kursu.test`, password: newUuid() };
+    await mockApi.register({ ...account, username: `sifre_${id}` });
+    return account;
+  }
+
+  const tokenOf = (link: string | undefined) =>
+    new URLSearchParams(link?.split('?')[1]).get('token') ?? '';
+
+  it('sets a new password once with the link, and verifies the account', async () => {
+    const account = await newAccount();
+    await mockApi.forgotPassword(account.email.toUpperCase());
+    const token = tokenOf(mockResetLink(account.email));
+    const password = newUuid();
+
+    await mockApi.resetPassword({ token, password });
+
+    await expect(mockApi.login(account)).rejects.toMatchObject({ status: 401 });
+    expect((await mockApi.login({ email: account.email, password })).user.email).toBe(
+      account.email,
+    );
+    await expect(mockApi.resetPassword({ token, password: newUuid() })).rejects.toMatchObject({
+      code: 'INVALID_RESET_TOKEN',
+    });
+  });
+
+  it('answers the same for unknown accounts and sends at most one link a minute', async () => {
+    const account = await newAccount();
+
+    await expect(mockApi.forgotPassword('kimse@kursu.test')).resolves.toBeUndefined();
+    expect(mockResetLink('kimse@kursu.test')).toBeUndefined();
+    await mockApi.forgotPassword(account.email);
+    const first = mockResetLink(account.email);
+    await mockApi.forgotPassword(account.email);
+    expect(mockResetLink(account.email)).toBe(first);
+  });
+
+  it('rejects an unknown token', async () => {
+    await expect(
+      mockApi.resetPassword({ token: 'mock-reset-yok', password: newUuid() }),
+    ).rejects.toMatchObject({ status: 400, code: 'INVALID_RESET_TOKEN' });
   });
 });

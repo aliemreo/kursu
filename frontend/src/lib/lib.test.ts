@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ERROR_MESSAGES, messageFor } from './errors';
 import { DEBATE_PERFORMANCE, finalScore } from './score';
 import { newUuid } from './uuid';
-import { isValidUsername, validateRegister } from './validation';
+import { isValidNewPassword, isValidUsername, validateRegister } from './validation';
 
 describe('validation', () => {
   it('follows the contract username rule', () => {
@@ -10,6 +10,14 @@ describe('validation', () => {
     expect(isValidUsername('ab')).toBe(false);
     expect(isValidUsername('çağrı')).toBe(false);
     expect(isValidUsername('a'.repeat(31))).toBe(false);
+  });
+
+  it('asks a new password for seven characters and a digit', () => {
+    expect(isValidNewPassword('abcdef1')).toBe(true);
+    expect(isValidNewPassword('1234567')).toBe(true);
+    expect(isValidNewPassword('abcd12')).toBe(false); // six characters
+    expect(isValidNewPassword('abcdefgh')).toBe(false); // no digit
+    expect(isValidNewPassword('٣٣٣٣٣٣٣')).toBe(false); // only 0-9 count, as in the backend
   });
 
   it('reports every invalid register field', () => {

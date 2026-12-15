@@ -62,7 +62,7 @@ committed. Start from `backend/.env.example`; the staging values:
 | `DATABASE_URL` | Neon. A separate Neon branch for staging keeps demo games out of development data. |
 | `JWT_SECRET` | A new value: `python3 -c "import secrets; print(secrets.token_urlsafe(48))"` |
 | `MAIL_BACKEND` | `smtp`, with `SMTP_*` and `MAIL_FROM`. The backend does not start with `console` outside development. |
-| `FRONTEND_BASE_URL` | `http://<server>`, so that the verification link opens staging |
+| `FRONTEND_BASE_URL` | `http://<server>`, so that the verification and password reset links open staging |
 | `OPPONENT_*` | The Modal v8 deployment (see the comments in `backend/.env.example`) |
 | `JUDGE_PROVIDER`, `LLM_BASE_URL`, `LLM_API_KEY`, `JUDGE_MODEL` | Gemini |
 | `RESEARCH_PROVIDER`, `RESEARCH_BASE_URL` | `http` and `http://kursu-research:8092` once the bundle is in `rag/serve`; `mock` until then |
