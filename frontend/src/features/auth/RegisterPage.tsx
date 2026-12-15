@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { toUserMessage } from '../../lib/errors';
 import {
+  PASSWORD_HINT,
   validateRegister,
   type FieldErrors,
   type RegisterField,
@@ -127,7 +128,7 @@ export function RegisterPage() {
           label="Şifre"
           type="password"
           autoComplete="new-password"
-          hint="En az 8 karakter."
+          hint={PASSWORD_HINT}
           value={values.password}
           onChange={updateField('password')}
           error={fieldErrors.password}

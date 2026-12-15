@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Kürsü API
-  version: 0.8.0
+  version: 0.9.0
   description: >
     Contract for WBS-1.2, aligned with the Requirements Specification v1.0. Any change is
     made here first, in the same pull request as the code. Game metrics are a configurable
@@ -14,7 +14,8 @@ info:
 
     **Accounts.** Registering sends an email with a verification link; the account can log in
     only after the link is opened. Since 0.7.0 (breaking) registration returns the user and no
-    access token.
+    access token. Since 0.9.0 a player who forgot the password asks for a reset link by email,
+    and a new password needs at least 7 characters and a digit (`NewPassword`).
 
 
     **Game flow.** A game has one or more sessions, each debating one catalog topic. The player
@@ -108,6 +109,42 @@ paths:
             schema: { $ref: "#/components/schemas/VerificationResend" }
       responses:
         "202": { description: Accepted }
+        "422": { $ref: "#/components/responses/ValidationError" }
+  /auth/forgot-password:
+    post:
+      summary: Send a link to choose a new password
+      description: >
+        Sends a password reset link if the email belongs to an account and no reset email was
+        sent to it in the last minute. The link is valid for a short time (30 minutes by
+        default) and only once. The answer is the same in every case, so it does not tell
+        whether an account exists.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PasswordResetRequest" }
+      responses:
+        "202": { description: Accepted }
+        "422": { $ref: "#/components/responses/ValidationError" }
+  /auth/reset-password:
+    post:
+      summary: Choose a new password with the token from the reset link
+      description: >
+        Sets the new password and logs the account out on all devices; the player then logs
+        in with the new password. The link stops working once used. Opening it also proves the
+        email address, so an account that was not verified yet is verified.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PasswordReset" }
+      responses:
+        "204": { description: Password changed }
+        "400":
+          description: "`INVALID_RESET_TOKEN`: the link is invalid, expired or used already"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
         "422": { $ref: "#/components/responses/ValidationError" }
   /auth/login:
     post:
@@ -654,6 +691,7 @@ components:
             - ANSWER_RATE_LIMITED
             - EMAIL_NOT_VERIFIED
             - INVALID_VERIFICATION_TOKEN
+            - INVALID_RESET_TOKEN
     Health:
       type: object
       required: [status, version]
@@ -671,7 +709,17 @@ components:
       required: [email, password]
       properties:
         email: { type: string, format: email }
-        password: { type: string, minLength: 8 }
+        password:
+          type: string
+          minLength: 1
+          description: >
+            Any password: the rules of `NewPassword` apply only when a password is chosen, so
+            passwords chosen before 0.9.0 still log in.
+    NewPassword:
+      type: string
+      minLength: 7
+      pattern: "[0-9]"
+      description: A password being chosen, at registration or reset; at least one digit (0-9).
     Username:
       type: string
       minLength: 3
@@ -685,7 +733,7 @@ components:
       required: [email, password, username]
       properties:
         email: { type: string, format: email }
-        password: { type: string, minLength: 8 }
+        password: { $ref: "#/components/schemas/NewPassword" }
         username: { $ref: "#/components/schemas/Username" }
     EmailVerification:
       type: object
@@ -697,6 +745,17 @@ components:
       required: [email]
       properties:
         email: { type: string, format: email }
+    PasswordResetRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email }
+    PasswordReset:
+      type: object
+      required: [token, password]
+      properties:
+        token: { type: string, description: The token from the reset link }
+        password: { $ref: "#/components/schemas/NewPassword" }
     AuthResult:
       type: object
       description: Returned by login

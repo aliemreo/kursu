@@ -10,6 +10,7 @@ import type {
   HealthResponse,
   Leaderboard,
   OpponentTurnResult,
+  PasswordReset,
   Registration,
   AnswerRequest,
   ResearchAnswer,
@@ -39,6 +40,10 @@ export interface KursuApi {
   verifyEmail(token: string): Promise<void>;
   /** Doğrulama e-postasını yeniden ister. Hesap olsun olmasın yanıt aynıdır. */
   resendVerification(email: string): Promise<void>;
+  /** Şifre yenileme bağlantısı ister. Hesap olsun olmasın yanıt aynıdır (sözleşme 0.9.0). */
+  forgotPassword(email: string): Promise<void>;
+  /** Bağlantıdaki token ile yeni şifreyi kaydeder; hesap tüm cihazlarda oturumu kapatır. */
+  resetPassword(payload: PasswordReset): Promise<void>;
   login(payload: Credentials): Promise<AuthResult>;
   logout(): Promise<void>;
   me(): Promise<User>;

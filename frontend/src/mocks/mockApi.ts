@@ -24,6 +24,7 @@ import type { KursuApi } from '../services/contracts';
 import { ApiError, ERROR_MESSAGES, messageFor } from '../lib/errors';
 import { tokenStorage } from '../lib/tokenStorage';
 import { newUuid } from '../lib/uuid';
+import { isValidNewPassword } from '../lib/validation';
 import { DEBATE_PERFORMANCE, finalScore, isCountryMetric } from '../lib/score';
 import {
   DEMO_USER,
@@ -70,6 +71,8 @@ interface StoredUser {
   verified?: boolean;
   /** Son doğrulama e-postasının zamanı (ms); backend gibi en fazla dakikada bir gönderilir. */
   verificationSentAt?: number;
+  /** Son şifre yenileme e-postasının zamanı (ms); o da en fazla dakikada bir gönderilir. */
+  resetSentAt?: number;
 }
 
 interface ClientTurn {
@@ -91,6 +94,8 @@ interface MockState {
   games: Record<string, StoredGame>;
   /** Doğrulama bağlantılarındaki token'lar ve hesapları. */
   verificationTokens?: Record<string, string>;
+  /** Şifre yenileme bağlantılarındaki token'lar; hesap ve gönderildiği andaki tokenVersion. */
+  resetTokens?: Record<string, { userId: string; version: number }>;
 }
 
 function loadState(): MockState {
@@ -115,6 +120,7 @@ function persist(): void {
 
 const state: MockState = loadState();
 state.verificationTokens ??= {};
+state.resetTokens ??= {};
 if (state.users.length === 0) {
   state.users.push({
     user: {
@@ -193,6 +199,14 @@ function sendVerification(stored: StoredUser): void {
     email: stored.user.email,
     link: `/verify-email?token=${encodeURIComponent(token)}`,
   });
+}
+
+const resetLinks: { email: string; link: string }[] = [];
+
+/** Mock modda bir adrese gönderilen son şifre yenileme bağlantısı (uygulama içi yol). */
+export function mockResetLink(email: string): string | undefined {
+  const address = email.trim().toLowerCase();
+  return resetLinks.filter((entry) => entry.email === address).at(-1)?.link;
 }
 
 function authResult(stored: StoredUser): AuthResult {
@@ -410,7 +424,7 @@ export const mockApi: KursuApi = {
 
     if (!/^[a-z0-9_.]{3,30}$/.test(username)) invalid(messageFor(422));
     if (!/^\S+@\S+\.\S+$/.test(email)) invalid(messageFor(422));
-    if (payload.password.length < 8) invalid(messageFor(422));
+    if (!isValidNewPassword(payload.password)) invalid(messageFor(422));
     if (state.users.some((u) => u.user.email === email)) {
       throw new ApiError(409, 'REQUEST_FAILED', messageFor(409, undefined, 'Email already registered'));
     }
@@ -445,6 +459,34 @@ export const mockApi: KursuApi = {
     // Backend gibi: yanıt her durumda aynıdır, yalnızca doğrulanmamış hesaba bağlantı gider.
     const due = Date.now() - (stored?.verificationSentAt ?? 0) >= RESEND_INTERVAL_MS;
     if (stored && stored.verified === false && due) sendVerification(stored);
+  },
+
+  async forgotPassword(email) {
+    await wait();
+    const stored = state.users.find((u) => u.user.email === email.trim().toLowerCase());
+    // Backend gibi: yanıt her durumda aynıdır, bağlantı en fazla dakikada bir gönderilir.
+    if (!stored || Date.now() - (stored.resetSentAt ?? 0) < RESEND_INTERVAL_MS) return;
+    stored.resetSentAt = Date.now();
+    const token = `mock-reset-${newUuid()}`;
+    state.resetTokens![token] = { userId: stored.user.id, version: stored.tokenVersion };
+    persist();
+    resetLinks.push({
+      email: stored.user.email,
+      link: `/reset-password?token=${encodeURIComponent(token)}`,
+    });
+  },
+
+  async resetPassword({ token, password }) {
+    await wait();
+    if (!isValidNewPassword(password)) invalid(messageFor(422));
+    const claim = state.resetTokens![token];
+    const stored = state.users.find((u) => u.user.id === claim?.userId);
+    // Bağlantı bir kez çalışır: şifre değişince tokenVersion artar, eski bağlantı eşleşmez.
+    if (!claim || !stored || stored.tokenVersion !== claim.version) fail(400, 'INVALID_RESET_TOKEN');
+    stored.password = password;
+    stored.tokenVersion += 1;
+    stored.verified = true;
+    persist();
   },
 
   async login(payload) {

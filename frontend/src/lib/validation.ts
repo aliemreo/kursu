@@ -9,6 +9,16 @@ export function isValidUsername(value: string): boolean {
   return /^[A-Za-z0-9_.]{3,30}$/.test(value.trim());
 }
 
+/** Yeni şifre kuralı (sözleşmede NewPassword): en az 7 karakter ve en az bir rakam. */
+export const PASSWORD_MIN_LENGTH = 7;
+export const PASSWORD_RULE_MESSAGE = `Şifre en az ${PASSWORD_MIN_LENGTH} karakter olmalı ve en az bir rakam içermelidir.`;
+export const PASSWORD_HINT = `En az ${PASSWORD_MIN_LENGTH} karakter ve en az bir rakam.`;
+
+/** Kayıtta ve şifre yenilemede seçilen şifre. Girişte uygulanmaz: eski şifreler çalışmaya devam eder. */
+export function isValidNewPassword(value: string): boolean {
+  return value.length >= PASSWORD_MIN_LENGTH && /[0-9]/.test(value);
+}
+
 export type LoginField = 'email' | 'password';
 
 export function validateLogin(email: string, password: string): FieldErrors<LoginField> {
@@ -40,10 +50,27 @@ export function validateRegister(values: RegisterValues): FieldErrors<RegisterFi
   if (!isValidEmail(values.email)) {
     errors.email = 'Geçerli bir e-posta adresi girin.';
   }
-  if (values.password.length < 8) {
-    errors.password = 'Şifre en az 8 karakter olmalıdır.';
+  if (!isValidNewPassword(values.password)) {
+    errors.password = PASSWORD_RULE_MESSAGE;
   }
   if (values.passwordRepeat !== values.password) {
+    errors.passwordRepeat = 'Şifreler eşleşmiyor.';
+  }
+  return errors;
+}
+
+export type NewPasswordField = 'password' | 'passwordRepeat';
+
+/** Şifre yenilemede yeni şifre: kayıttaki kural, iki kez aynı yazılmış. */
+export function validateNewPassword(
+  password: string,
+  passwordRepeat: string,
+): FieldErrors<NewPasswordField> {
+  const errors: FieldErrors<NewPasswordField> = {};
+  if (!isValidNewPassword(password)) {
+    errors.password = PASSWORD_RULE_MESSAGE;
+  }
+  if (passwordRepeat !== password) {
     errors.passwordRepeat = 'Şifreler eşleşmiyor.';
   }
   return errors;

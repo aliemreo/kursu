@@ -1,10 +1,11 @@
+import re
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Response, status
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
-from sqlalchemy import or_, select, update
+from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, StringConstraints
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 
 from app import mail
@@ -14,7 +15,9 @@ from app.models import User
 from app.security import (
     InvalidTokenError,
     create_access_token,
+    create_reset_token,
     create_verification_token,
+    decode_reset_token,
     decode_verification_token,
     hash_password,
     verify_password,
@@ -22,14 +25,28 @@ from app.security import (
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-# At most one verification email a minute per account, so the resend button cannot flood a
-# mailbox or the mail server's daily limit.
+# At most one verification email and one password reset email a minute per account, so the
+# buttons cannot flood a mailbox or the mail server's daily limit.
 RESEND_INTERVAL = timedelta(minutes=1)
+
+
+# The rule for a password being chosen (contract NewPassword, ADR 0019). Login does not check
+# it, so passwords chosen under the earlier rule still work.
+PASSWORD_MIN_LENGTH = 7
+
+
+def has_a_digit(password: str) -> str:
+    if not re.search(r"[0-9]", password):
+        raise ValueError("Password must contain a digit")
+    return password
+
+
+NewPassword = Annotated[str, Field(min_length=PASSWORD_MIN_LENGTH), AfterValidator(has_a_digit)]
 
 
 class Credentials(BaseModel):
     email: EmailStr
-    password: str = Field(min_length=8)
+    password: str = Field(min_length=1)
 
 
 # ASCII only: Turkish İ/ı do not round-trip through lower(), which would break uniqueness.
@@ -40,6 +57,7 @@ Username = Annotated[
 
 
 class Registration(Credentials):
+    password: NewPassword
     username: Username
 
 
@@ -66,6 +84,15 @@ class EmailVerification(BaseModel):
 
 class VerificationResend(BaseModel):
     email: EmailStr
+
+
+class PasswordResetRequest(BaseModel):
+    email: EmailStr
+
+
+class PasswordReset(BaseModel):
+    token: str
+    password: NewPassword
 
 
 def auth_result(user: User) -> AuthResult:
@@ -161,6 +188,67 @@ def resend_verification(
     if claimed is not None:
         send_verification(background_tasks, claimed.id, claimed.email, claimed.username)
     return Response(status_code=status.HTTP_202_ACCEPTED)
+
+
+@router.post("/forgot-password", status_code=status.HTTP_202_ACCEPTED, response_class=Response)
+def forgot_password(
+    request: PasswordResetRequest, db: DbSession, background_tasks: BackgroundTasks
+) -> Response:
+    """Send a password reset link. The status code is the same whether the account exists or
+    was sent a reset email less than RESEND_INTERVAL ago."""
+    now = datetime.now(UTC)
+    # One conditional UPDATE claims the sending, as in resend_verification.
+    claimed = db.execute(
+        update(User)
+        .where(
+            User.email == request.email.lower(),
+            or_(
+                User.password_reset_sent_at.is_(None),
+                User.password_reset_sent_at <= now - RESEND_INTERVAL,
+            ),
+        )
+        .values(password_reset_sent_at=now)
+        .returning(User.id, User.email, User.username, User.token_version)
+        .execution_options(synchronize_session=False)
+    ).one_or_none()
+    db.commit()
+    if claimed is not None:
+        token = create_reset_token(claimed.id, claimed.token_version)
+        message = mail.password_reset_email(claimed.email, claimed.username, token)
+        background_tasks.add_task(mail.deliver, message)
+    return Response(status_code=status.HTTP_202_ACCEPTED)
+
+
+@router.post("/reset-password", status_code=status.HTTP_204_NO_CONTENT, response_class=Response)
+def reset_password(reset: PasswordReset, db: DbSession) -> Response:
+    """Set a new password and log the account out on all devices. The UPDATE matches only
+    while the token's version is the account's, so a link works once, also when it is opened
+    twice at the same time. The link was sent to the address, so it also verifies it."""
+    try:
+        claims = decode_reset_token(reset.token)
+    except InvalidTokenError:
+        claims = None
+    changed = 0
+    if claims is not None:
+        now = datetime.now(UTC)
+        changed = db.execute(
+            update(User)
+            .where(User.id == claims.user_id, User.token_version == claims.token_version)
+            .values(
+                password_hash=hash_password(reset.password),
+                token_version=User.token_version + 1,
+                email_verified_at=func.coalesce(User.email_verified_at, now),
+            )
+            .execution_options(synchronize_session=False)
+        ).rowcount
+        db.commit()
+    if not changed:
+        raise ApiError(
+            status.HTTP_400_BAD_REQUEST,
+            "INVALID_RESET_TOKEN",
+            "The password reset link is invalid, expired or used already",
+        )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post("/login", response_model=AuthResult)
