@@ -54,6 +54,9 @@ class Settings(BaseSettings):
     # a hosted server that scales to zero when idle is loading the model before the opponent
     # is needed. For llama-server: the endpoint's /health. Empty: off.
     opponent_warmup_url: str = ""
+    # Ask the judge's model whether each opponent reply argues for the opponent's side, and try
+    # again when it does not (app/ai/side_check.py, ADR 0021). Needs the openai-compatible judge.
+    opponent_side_check: bool = True
     # json_schema makes the server enforce the answer's structure; json_object is for servers
     # or models without it, where the prompt alone describes the structure.
     judge_output: Literal["json_schema", "json_object"] = "json_schema"

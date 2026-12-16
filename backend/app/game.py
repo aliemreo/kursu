@@ -21,6 +21,7 @@ from fastapi import status
 from pydantic import ValidationError
 
 from app import ai, content
+from app.ai import side_check
 from app.config import settings
 from app.content import (
     DEBATE_PERFORMANCE,
@@ -225,10 +226,15 @@ def ask_opponent(request: ai.OpponentRequest) -> ai.OpponentReply:
             continue
         text = reply.text.strip()
         # An empty reply is invalid output and counts as a failed try.
-        if text:
-            _log_try("reply", attempt, tries, started, "ok", chars=len(text))
-            return replace(reply, text=text)
-        _log_try("reply", attempt, tries, started, "empty")
+        if not text:
+            _log_try("reply", attempt, tries, started, "empty")
+            continue
+        # So does a reply for the player's side, except on the last try (ADR 0021).
+        if attempt < tries and not side_check.on_side(request, text):
+            _log_try("reply", attempt, tries, started, "off_side", chars=len(text))
+            continue
+        _log_try("reply", attempt, tries, started, "ok", chars=len(text))
+        return replace(reply, text=text)
     raise ApiError(
         status.HTTP_503_SERVICE_UNAVAILABLE, "OPPONENT_UNAVAILABLE", "The opponent could not reply"
     )
@@ -268,6 +274,9 @@ def stream_opponent(request: ai.OpponentRequest) -> Iterator[OpponentEvent]:
                     text = item.text.strip()
                     if not text:  # an empty reply is invalid output, as in ask_opponent
                         outcome = "empty"
+                        break
+                    if attempt < tries and not side_check.on_side(request, text):
+                        outcome = "off_side"  # the client gets a reset, then the next try
                         break
                     _log_try("stream", attempt, tries, started, "ok", first, len(text))
                     yield ("reply", replace(item, text=text))
