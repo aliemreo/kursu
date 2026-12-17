@@ -759,3 +759,59 @@ def test_business_metric_migration_renames_the_old_metric_and_adds_the_new_one(
     assert qual["categories"][0]["choice_id"] == old
     assert [d["metric_id"] for d in quant["metric_deltas"]] == [old]
     assert [c["metric_id"] for c in metric_changes] == [old]
+
+
+def test_final_score_migration_recomputes_finished_games_with_the_balanced_formula(
+    alembic_config: Config,
+) -> None:
+    """0012: the final score of a finished game follows ADR 0023; an unfinished game keeps no
+    score; the downgrade restores the plain mean."""
+    from app import content
+
+    command.upgrade(alembic_config, "0011")
+    engine = create_engine(alembic_config.get_main_option("sqlalchemy.url"))
+    user_id, finished, unfinished = (uuid.uuid4() for _ in range(3))
+    metrics = {m.id: 50.0 for m in content.GAME_METRICS} | {
+        "budget": 40.0,
+        "freedoms": 60.0,
+        "debate_performance": 80.0,
+    }
+
+    def scores() -> dict:
+        with engine.connect() as connection:
+            rows = connection.execute(text("SELECT id, final_score FROM games")).all()
+        return {uuid.UUID(str(game_id)): score for game_id, score in rows}
+
+    try:
+        with engine.begin() as connection:
+            insert(
+                connection,
+                "users",
+                id=user_id,
+                email="a@example.com",
+                username="a",
+                password_hash="h",
+            )
+            for game, score in ((finished, 59.0), (unfinished, None)):
+                insert(
+                    connection,
+                    "games",
+                    id=game,
+                    owner_id=user_id,
+                    status="finished" if score else "active",
+                    current_session=1,
+                    catalog_version="3.0",
+                    metrics=json.dumps(metrics),
+                    final_score=score,
+                )
+
+        command.upgrade(alembic_config, "0012")
+        # The migration's copy of the formula gives what the app gives.
+        assert scores() == {finished: content.final_score(metrics), unfinished: None}
+        assert scores()[finished] < 59
+
+        command.downgrade(alembic_config, "0011")
+        # 0.7 x 50 (the plain mean) + 0.3 x 80.
+        assert scores() == {finished: 59.0, unfinished: None}
+    finally:
+        engine.dispose()

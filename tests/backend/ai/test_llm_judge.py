@@ -16,7 +16,9 @@ from app.ai.llm_judge import CRITERIA, PROMPT_VERSION
 from app.config import Settings, settings
 from app.content import CATALOG, METRIC_BY_ID, OTHER_CHOICE
 
-CONFIG = CATALOG[0]
+# Without effects, so that these tests check the adapter in either direction; how it passes
+# the directions of ADR 0023 on has its own tests below.
+CONFIG = replace(CATALOG[0], effects={})
 PLAYER_TEXT = "Ücretsiz ulaşım, öğrencilerin okula devamını artırır."
 OPPONENT_TEXT = "Kaynaklar sınırlıdır; önce sefer sayısı artmalıdır."
 REQUEST = ai.JudgeRequest(
@@ -451,3 +453,58 @@ def test_the_app_does_not_start_with_invalid_judge_tuning(
 def test_the_judge_follows_llm_provider_unless_overridden() -> None:
     assert Settings(_env_file=None, judge_provider="").active_judge_provider == "mock"
     assert Settings(_env_file=None, judge_provider="x").active_judge_provider == "x"
+
+
+# The directions of ADR 0023
+
+
+DIRECTED = CATALOG[0]  # public-transport
+DIRECTED_REQUEST = replace(REQUEST, effects=DIRECTED.effects)
+
+
+def test_stage_1_learns_what_each_side_raises_and_lowers(server: FakeServer) -> None:
+    categories = {
+        "main_benefit": {"choice": "income_equality", "explanation": None},
+        "main_cost": {"choice": "budget", "explanation": None},
+    }
+    answer = stage_1()
+    answer["categories"] = answer["categories"] | categories
+    server.answers = [answer, stage_2({m: DIRECTED.effect("for", m) for m in DIRECTED.max_delta})]
+
+    judgement = rules.run_judge(DIRECTED_REQUEST, DIRECTED)
+
+    assert judgement.result_kind == "full"
+    effects = server.data(0)["metric_effects"]
+    assert effects["for"]["-"] == ["budget"]
+    assert set(effects["against"]["-"]) == {"budget", "income_equality"}
+    assert "public_welfare" not in effects["against"]["+"] + effects["against"]["-"]
+
+
+def test_stage_2_gets_the_adopted_sides_direction_and_typical_size(server: FakeServer) -> None:
+    """The opponent won on the "against" side: lines and trips."""
+    lost = stage_1(winner="against")
+    lost["categories"] = lost["categories"] | {
+        "main_benefit": {"choice": "public_services", "explanation": None},
+        "main_cost": {"choice": "budget", "explanation": None},
+    }
+    typical = {m: DIRECTED.effect("against", m) for m in DIRECTED.max_delta}
+    server.answers = [lost | {"winner": "against"}, stage_2(typical)]
+
+    rules.run_judge(DIRECTED_REQUEST, DIRECTED)
+
+    data, schema = server.data(1), server.calls[1]["response_format"]["json_schema"]["schema"]
+    assert data["direction"] == {
+        "urban_satisfaction": "+",
+        "budget": "-",
+        "income_equality": "-",
+        "public_services": "+",
+        "public_welfare": "0",
+    }
+    assert data["typical_change"]["budget"] == 5
+    change = {
+        m: (field["properties"]["change"]["minimum"], field["properties"]["change"]["maximum"])
+        for m, field in schema["properties"]["metrics"]["properties"].items()
+    }
+    assert change["budget"] == (-10, 0)
+    assert change["public_services"] == (0, 6)
+    assert change["public_welfare"] == (0, 0)

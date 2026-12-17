@@ -203,3 +203,57 @@ def test_session_range_follows_the_catalog(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setattr(content, "TOPICS", dict(list(content.TOPICS.items())[:2]))
 
     assert content.game_config().max_sessions == 2
+
+
+# Effects of each side (ADR 0023)
+
+
+@pytest.mark.parametrize(
+    ("effects", "problem"),
+    [
+        pytest.param({"for": {}}, "name the sides 'for' and 'against'", id="one-side"),
+        pytest.param(
+            {"for": {UNUSED_BY_FIRST_TOPIC: 1}, "against": {}},
+            "for effects name a metric that is not in max_delta",
+            id="metric-outside-the-topic",
+        ),
+        pytest.param(
+            {"for": {}, "against": {"budget": -11}},
+            "every against effect must be within max_delta",
+            id="beyond-the-limit",
+        ),
+    ],
+)
+def test_effects_name_both_sides_and_stay_within_the_topics_limits(
+    effects: dict, problem: str
+) -> None:
+    problems = validate_catalog(first_topic_changed(effects=effects), METRICS)
+
+    assert any(problem in found for found in problems), problems
+
+
+def test_every_motion_has_a_cost() -> None:
+    for config in CATALOG:
+        assert min(config.effects["for"].values()) < 0, config.topic.id
+
+
+def test_every_metric_has_a_side_that_raises_it() -> None:
+    """A metric that has fallen can be repaired by choosing sides."""
+    for metric in METRICS:
+        raised_by = [
+            f"{config.topic.id}/{side}"
+            for config in CATALOG
+            for side in ("for", "against")
+            if config.effect(side, metric.id) >= 2
+        ]
+        assert raised_by, metric.id
+
+
+def test_neither_side_is_worth_more_to_the_country_on_average() -> None:
+    """Rejecting a motion is not free, and adopting one is not either."""
+    net = {
+        side: sum(sum(config.effects[side].values()) for config in CATALOG) / len(CATALOG)
+        for side in ("for", "against")
+    }
+
+    assert abs(net["for"] - net["against"]) <= 0.5, net

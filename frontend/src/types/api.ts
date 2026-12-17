@@ -1,5 +1,5 @@
 /*
- * Frontend ile backend arasındaki veri sözleşmesi. contracts/openapi.yaml (v0.9.0) ile birebir
+ * Frontend ile backend arasındaki veri sözleşmesi. contracts/openapi.yaml (v0.9.1) ile birebir
  * aynı alan adlarını kullanır; sözleşme değişirse önce orası, sonra bu dosya güncellenir.
  * Mock ve gerçek API bu tipleri kullanır.
  */

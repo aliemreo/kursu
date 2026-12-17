@@ -19,11 +19,15 @@ from app.content import (
     METRIC_BY_ID,
     METRICS,
     OTHER_CHOICE,
+    TOPICS,
+    country_value,
     final_score,
 )
 from app.schemas import CategoryChoice, Evidence, JudgeQualitative, JudgeQuantitative, MetricDelta
 
-CONFIG = CATALOG[0]
+# Without effects, so that these tests check the rules that hold in either direction; the
+# directions of ADR 0023 have their own tests below, on a topic of the catalog.
+CONFIG = replace(CATALOG[0], effects={})
 TURN_ID = "11111111-1111-1111-1111-111111111111"
 OTHER_TURN_ID = "22222222-2222-2222-2222-222222222222"
 # A metric of the topic; the topic does not change the other metrics.
@@ -66,11 +70,11 @@ def every_metric(delta: float = 1, **overrides: float) -> JudgeQuantitative:
 
 
 def check_stage_1(report: JudgeQualitative) -> str | None:
-    return rules.validate_qualitative(report, CONFIG, {TURN_ID, OTHER_TURN_ID})
+    return rules.validate_qualitative(report, CONFIG, {TURN_ID, OTHER_TURN_ID}, "for")
 
 
 def check_stage_2(report: JudgeQuantitative) -> str | None:
-    return rules.validate_quantitative(report, CONFIG)
+    return rules.validate_quantitative(report, CONFIG, "for")
 
 
 # Stage 1: qualitative report (FR-09)
@@ -226,14 +230,39 @@ def test_debate_performance_follows_the_verdict_and_a_loss_costs_more_than_a_win
 
 
 def test_debate_performance_weighs_a_third_less_than_the_country_in_the_final_score() -> None:
-    country = {m.id: 60.0 for m in METRICS}
+    country = {m.id: 50.0 for m in METRICS}
 
-    assert final_score(country | {DEBATE_PERFORMANCE.id: 60}) == 60
-    # 0.7 * 60 + 0.3 * 20
-    assert final_score(country | {DEBATE_PERFORMANCE.id: 20}) == 48
-    # Only the mean of the country metrics counts, whichever metric moved.
-    uneven = country | {METRICS[0].id: 15, METRICS[1].id: 105, DEBATE_PERFORMANCE.id: 60}
-    assert final_score(uneven) == 60
+    assert final_score(country | {DEBATE_PERFORMANCE.id: 50}) == 50
+    # 0.7 * 50 + 0.3 * 20
+    assert final_score(country | {DEBATE_PERFORMANCE.id: 20}) == 41
+
+
+# A balanced country (ADR 0023)
+
+
+@pytest.mark.parametrize(
+    ("value", "counts"),
+    [(50, 50), (60, 55), (100, 75), (40, 20), (45, 35), (0, -100)],
+)
+def test_a_point_below_the_balance_counts_three_times_and_one_above_it_half(
+    value: float, counts: float
+) -> None:
+    assert country_value(value) == counts
+
+
+def test_a_fallen_metric_costs_more_than_others_that_rose_earn() -> None:
+    balanced = {m.id: 50.0 for m in METRICS} | {DEBATE_PERFORMANCE.id: 50}
+    # One metric 10 below the balance (-30) and six 10 above it (6 x +5) cancel out.
+    uneven = balanced | {METRICS[0].id: 40} | {m.id: 60 for m in METRICS[1:7]}
+
+    assert final_score(uneven) == final_score(balanced) == 50
+    assert final_score(balanced | {METRICS[0].id: 40}) < final_score(balanced)
+
+
+def test_the_final_score_stays_between_0_and_100() -> None:
+    assert final_score({m.id: 0.0 for m in GAME_METRICS}) == 0
+    # Every metric at 100 counts 75: 0.7 * 75 + 0.3 * 100.
+    assert final_score({m.id: 100.0 for m in GAME_METRICS}) == 82.5
 
 
 # The two-stage judge run (FR-11, UC-05)
@@ -415,3 +444,80 @@ def test_no_try_runs_past_the_evaluation_budget(use_judge, monkeypatch: pytest.M
     assert [stage for stage, _ in judge.requests] == ["stage 1", "stage 2"]
     assert judgement.result_kind == "narrative_only"
     assert judgement.rejection_reason == "The evaluation ran out of time"
+
+
+# The direction of the adopted side's policy (ADR 0023)
+
+TRANSPORT = TOPICS["public-transport"]
+DAYLIGHT = TOPICS["daylight-saving"]
+
+
+def changes(config, side: str, **overrides: float) -> JudgeQuantitative:
+    """The typical change of every metric of the topic when `side` is adopted, with overrides."""
+    return deltas(*((m, overrides.get(m, config.effect(side, m))) for m in config.max_delta))
+
+
+def picks(config, benefit: str, cost: str) -> list[CategoryChoice]:
+    chosen = {"main_benefit": benefit, "main_cost": cost}
+    return [
+        CategoryChoice(category_id=c.id, choice_id=chosen.get(c.id, c.choices[0]))
+        for c in config.categories
+    ]
+
+
+def check_picks(config, benefit: str, cost: str, winner: str = "player") -> str | None:
+    report = qualitative(winner=winner, categories=picks(config, benefit, cost))
+    return rules.validate_qualitative(report, config, {TURN_ID, OTHER_TURN_ID}, "for")
+
+
+@pytest.mark.parametrize("side", ["for", "against"])
+def test_typical_changes_and_no_change_at_all_follow_the_direction(side: str) -> None:
+    assert rules.validate_quantitative(changes(TRANSPORT, side), TRANSPORT, side) is None
+    nothing = deltas(*((m, 0) for m in TRANSPORT.max_delta))
+    assert rules.validate_quantitative(nothing, TRANSPORT, side) is None
+
+
+def test_a_change_against_the_direction_is_rejected() -> None:
+    # Free transport for students costs the budget; it cannot raise it.
+    problem = rules.validate_quantitative(changes(TRANSPORT, "for", budget=3), TRANSPORT, "for")
+
+    assert "goes against the 'for' side's policy" in problem
+    assert "propose 0 or less" in problem
+
+
+def test_a_metric_the_policy_does_not_touch_must_not_move() -> None:
+    # More lines and trips leave household welfare as it is.
+    assert TRANSPORT.effect("against", "public_welfare") == 0
+    report = changes(TRANSPORT, "against", public_welfare=1)
+
+    assert "propose 0" in rules.validate_quantitative(report, TRANSPORT, "against")
+
+
+def test_the_main_benefit_and_cost_follow_the_winners_side() -> None:
+    assert check_picks(TRANSPORT, "income_equality", "budget") is None
+    assert "main_benefit" in check_picks(TRANSPORT, "budget", "budget")
+    assert "main_cost" in check_picks(TRANSPORT, "income_equality", "public_services")
+    # The opponent won on the "against" side: lines and trips, which leave students paying.
+    assert check_picks(TRANSPORT, "public_services", "income_equality", "opponent") is None
+    assert "main_cost" in check_picks(TRANSPORT, "public_services", "public_welfare", "opponent")
+
+
+def test_a_side_that_changes_nothing_may_name_any_benefit_and_cost() -> None:
+    # Keeping the single time all year changes nothing.
+    assert DAYLIGHT.effects["against"] == {}
+    assert check_picks(DAYLIGHT, "public_welfare", "public_security", "opponent") is None
+    assert "main_cost" in check_picks(DAYLIGHT, "public_security", "rural_satisfaction")
+
+
+def test_a_change_against_the_direction_is_tried_again_with_the_reason(use_judge) -> None:
+    request = replace(REQUEST, effects=TRANSPORT.effects)
+    report = qualitative(categories=picks(TRANSPORT, "income_equality", "budget"))
+    wrong, right = changes(TRANSPORT, "for", budget=3), changes(TRANSPORT, "for")
+    judge = use_judge(ScriptedJudge([report], [wrong, right]))
+
+    judgement = rules.run_judge(request, TRANSPORT)
+
+    assert judgement.result_kind == "full"
+    assert judgement.deltas["budget"] == TRANSPORT.effect("for", "budget")
+    stage, retried = judge.requests[-1]
+    assert stage == "stage 2" and "'budget'" in retried.feedback

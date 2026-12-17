@@ -35,7 +35,7 @@ from app.schemas import (
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "5-draft"
+PROMPT_VERSION = "6-draft"
 
 CRITERIA = ("reasoning", "support", "rebuttal", "clarity")
 # The winner's lead in points, with the player's bonus counted, up to which a victory is
@@ -60,8 +60,10 @@ words), incoherent or insulting, say in one of these sentences that this counted
 - "categories": an object with every key of "category_options". Each value is an object with \
 "choice", the listed option that best describes the winner's policy as debated, and \
 "explanation". The options of "main_benefit" and "main_cost" are the metrics described in \
-"metrics". Use the choice "{OTHER_CHOICE}" only if no listed option fits, and then explain \
-it in Turkish; otherwise "explanation" is null.
+"metrics". "metric_effects" gives, for each side, the metrics its policy raises ("+") and \
+lowers ("-") in this game: "main_benefit" must be a metric the winner's side raises, and \
+"main_cost" one it lowers, if it lowers any. Use the choice "{OTHER_CHOICE}" only if no listed \
+option fits, and then explain it in Turkish; otherwise "explanation" is null.
 - "evidence": one or two objects with "turn", the id of a turn such as "T1", and "quote", one \
 short passage copied word for word from that turn."""
 
@@ -112,16 +114,19 @@ safeguards or concessions it agreed to are part of the policy. The losing side's
 what the winner had to answer; the losing side's own proposals are not adopted. "verdict" gives \
 the stage 1 judge's reading of the winner's policy.
 
-Then propose how this policy changes each metric of this fictional country:
-- "metrics" says what each metric measures. A metric rises where the policy's benefits are and \
-falls where its costs are; a higher value is always better for the country.
-- The size of a change follows from the policy's content, not from how well it was argued or \
-how close the debate was: a sweeping policy that pursues its goal at any cost moves the metrics \
-it touches by a lot, in both directions; a targeted, limited or carefully safeguarded version \
-of the same policy moves them a little.
-- "max_change" gives the limit per metric: with a limit of 10, a change is between -10 and 10. \
-Use values near a limit only for the most far-reaching version of the policy, and 0 for a \
-metric the policy as defended does not really affect.
+Then propose how this policy changes each metric of this fictional country, measured from the \
+country as it is today. A proposal that is not adopted saves nothing and frees nothing:
+- "metrics" says what each metric measures; a higher value is always better for the country.
+- "direction" is fixed by the game for the adopted side: "+" means a change from 0 up to the \
+limit, "-" a change from minus the limit up to 0, and "0" exactly 0. Do not argue with it; \
+your task is the size.
+- "typical_change" is the usual size of the change for this side's policy, and "max_change" \
+the limit. Go above the typical size for a sweeping version that pursues its goal at any cost, \
+and below it, down to 0, for a targeted, phased or carefully safeguarded version.
+- The size follows from the policy's content, not from how well it was argued or how close the \
+debate was. Only concrete commitments of the winner count: a claim that a cost is small does \
+not make it small. A cost the winner offsets, for example with state support, moves to the \
+metric that pays for it, such as the budget.
 
 Answer with one JSON object with these fields, in this order:
 - "policy": two or three sentences: what the adopted policy commits to as defended, its scope, \
@@ -266,16 +271,43 @@ def metric_meanings(request: JudgeRequest) -> dict[str, str]:
     return {metric_id: METRIC_BY_ID[metric_id].description for metric_id in request.max_delta}
 
 
-def stage_2_schema(request: JudgeRequest) -> dict[str, Any]:
+def _sign(value: float) -> str:
+    return "+" if value > 0 else "-" if value < 0 else "0"
+
+
+def metric_effects(request: JudgeRequest) -> dict[str, dict[str, list[str]]]:
+    """For each side, the metrics its policy raises and lowers (ADR 0023)."""
+    sides: tuple[Side, Side] = ("for", "against")
+    return {
+        side: {
+            sign: [m for m in request.max_delta if _sign(request.effect(side, m)) == sign]
+            for sign in ("+", "-")
+        }
+        for side in sides
+    }
+
+
+def change_range(request: JudgeRequest, adopted: Side, metric_id: str) -> tuple[float, float]:
+    """The changes the adopted side's direction allows for a metric, within its limit. A request
+    without effects allows either direction."""
+    limit = request.max_delta[metric_id]
+    if not request.effects:
+        return -limit, limit
+    effect = request.effect(adopted, metric_id)
+    return (0, limit) if effect > 0 else (-limit, 0) if effect < 0 else (0, 0)
+
+
+def stage_2_schema(request: JudgeRequest, adopted: Side) -> dict[str, Any]:
+    ranges = {m: change_range(request, adopted, m) for m in request.max_delta}
     return _object(
         policy={"type": "string"},
         metrics=_object(
             **{
                 metric_id: _object(
                     reason={"type": "string"},
-                    change={"type": "number", "minimum": -limit, "maximum": limit},
+                    change={"type": "number", "minimum": low, "maximum": high},
                 )
-                for metric_id, limit in request.max_delta.items()
+                for metric_id, (low, high) in ranges.items()
             }
         ),
     )
@@ -335,6 +367,7 @@ class LLMJudge:
             "positions": request.topic.positions.model_dump(),
             "category_options": request.category_options,
             "metrics": metric_meanings(request),
+            "metric_effects": metric_effects(request),
             "debate": [shown for _, shown in turns.values()],
         }
         content = self._ask(
@@ -390,8 +423,7 @@ class LLMJudge:
     def quantitative(
         self, request: JudgeRequest, qualitative: JudgeQualitative
     ) -> JudgeQuantitative:
-        player_won = qualitative.winner == "player"
-        adopted: Side = "for" if player_won == (request.player_side == "for") else "against"
+        adopted = request.adopted_side(qualitative.winner)
         data = {
             "motion": request.topic.motion,
             "adopted_position": request.topic.positions.model_dump()[adopted],
@@ -403,10 +435,16 @@ class LLMJudge:
                 "categories": {c.category_id: c.choice_id for c in qualitative.categories},
             },
             "metrics": metric_meanings(request),
+            "direction": {
+                m: _sign(request.effect(adopted, m)) if request.effects else "any"
+                for m in request.max_delta
+            },
+            "typical_change": {m: abs(request.effect(adopted, m)) for m in request.max_delta},
             "max_change": request.max_delta,
             "debate": [shown for _, shown in _debate(request).values()],
         }
-        content = self._ask(STAGE_2_PROMPT, data, stage_2_schema(request), request.feedback)
+        schema = stage_2_schema(request, adopted)
+        content = self._ask(STAGE_2_PROMPT, data, schema, request.feedback)
         answer = Stage2Answer.model_validate_json(content)
         logger.info("Judge stage 2, adopted policy: %s", answer.policy)
         return JudgeQuantitative(
