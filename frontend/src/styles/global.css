@@ -8394,3 +8394,88 @@ button.answer__cite:hover,
 .dstage.is-verdict .sverdict__col {
   gap: 10px;
 }
+
+/* ---------------------------------------------------------------------------------------------
+ * Sonuç sayfası: her oturumun konuşma metni (#48), oyun ekranındaki konuşma görünümüyle.
+ * ------------------------------------------------------------------------------------------- */
+.transcript {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.transcript__toggle {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  text-align: left;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: box-shadow 0.2s var(--ease);
+}
+
+.transcript__toggle:hover {
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+.transcript__toggle:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.transcript__count {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.transcript__turns {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.transcript__turns[hidden] {
+  display: none;
+}
+
+.transcript__turns .turn {
+  animation: none;
+}
+
+.turn__note {
+  margin: 0;
+  padding: 0 2px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--gold-deep);
+}
+
+@media print {
+  .transcript__toggle {
+    display: none;
+  }
+
+  .transcript__turns[hidden] {
+    display: flex;
+  }
+}
+
+@media (max-width: 600px) {
+  .transcript__count {
+    display: none;
+  }
+}
