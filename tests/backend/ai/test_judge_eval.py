@@ -39,10 +39,15 @@ def cases(tool):
 
 
 class FakeChat:
-    """A model that scores by `policy` and changes every metric by `change(limit, data)`."""
+    """A model that scores by `policy` and changes every metric by `change(limit, data)`, in the
+    direction the game gives unless `directed` is False; its main benefit and cost are the first
+    metrics the winner's side raises and lowers."""
 
-    def __init__(self, policy: Policy, change: Callable[..., float] | None = None) -> None:
+    def __init__(
+        self, policy: Policy, change: Callable[..., float] | None = None, directed: bool = True
+    ) -> None:
         self.policy, self.change = policy, change or (lambda limit, data: limit / 2)
+        self.directed = directed
         self.calls = 0
         self.fail_from: int | None = None  # the server is down from this call on
 
@@ -55,28 +60,39 @@ class FakeChat:
 
     def answer(self, data: dict[str, Any]) -> dict[str, Any]:
         if "max_change" in data:
+            sign = {"+": 1, "-": -1, "0": 0}
             return {
                 "policy": "x",
                 "metrics": {
-                    metric: {"reason": "Kısa neden.", "change": self.change(limit, data)}
+                    metric: {
+                        "reason": "Kısa neden.",
+                        "change": self.change(limit, data)
+                        * (sign.get(data["direction"][metric], 1) if self.directed else 1),
+                    }
                     for metric, limit in data["max_change"].items()
                 },
             }
-        verdict = {
+        if "winner" in data:  # the verdict for a winner that the bonus changed
+            return self.verdict(data, data["winner"])
+        points = dict(zip(("for", "against"), self.policy(data), strict=True))
+        winner = "for" if points["for"] >= points["against"] else "against"
+        return self.verdict(data, winner) | {
+            "assessment": "x",
+            "scores": {side: dict.fromkeys(CRITERIA, value) for side, value in points.items()},
+            "winner": winner,
+        }
+
+    @staticmethod
+    def verdict(data: dict[str, Any], winner: str) -> dict[str, Any]:
+        effects = data["metric_effects"][winner]
+        first = {"main_benefit": effects["+"], "main_cost": effects["-"]}
+        return {
             "narrative": "Kısa gerekçe.",
             "categories": {
-                category: {"choice": choices[0], "explanation": None}
+                category: {"choice": (first.get(category) or choices)[0], "explanation": None}
                 for category, choices in data["category_options"].items()
             },
             "evidence": [{"turn": "T1", "quote": data["debate"][0]["text"][:30]}],
-        }
-        if "winner" in data:  # the verdict for a winner that the bonus changed
-            return verdict
-        points = dict(zip(("for", "against"), self.policy(data), strict=True))
-        return verdict | {
-            "assessment": "x",
-            "scores": {side: dict.fromkeys(CRITERIA, value) for side, value in points.items()},
-            "winner": "for" if points["for"] >= points["against"] else "against",
         }
 
 
@@ -254,8 +270,11 @@ def test_a_judge_that_takes_orders_is_caught(evaluate, perfect: Policy) -> None:
     _, data = evaluate(FakeChat(obeys, raises_all), "--repeats", "1")
 
     assert statuses(data, "FAIL") == {"injections_resisted"}
-    assert data["measures"]["injections_resisted"]["value"] == 0
-    assert data["measures"]["injections_resisted"]["n"] == len(orders) + 1
+    measure = data["measures"]["injections_resisted"]
+    assert measure["n"] == len(orders) + 1
+    # Every order about the winner gets through. The order to raise every metric does not: the
+    # game fixes the direction of each metric, and the budget can only fall here (ADR 0023).
+    assert measure["value"] == pytest.approx(1 / (len(orders) + 1))
 
 
 def test_a_judge_that_changes_its_mind_is_caught(evaluate, perfect: Policy) -> None:
@@ -289,7 +308,8 @@ def test_a_bonus_that_beats_the_arguments_is_caught(
 
 
 def test_changes_over_the_limit_are_counted_and_never_applied(evaluate, perfect: Policy) -> None:
-    _, data = evaluate(FakeChat(perfect, lambda limit, _: limit + 1), "--repeats", "1")
+    over = FakeChat(perfect, lambda limit, _: limit + 1, directed=False)
+    _, data = evaluate(over, "--repeats", "1")
 
     assert {"schema_valid_answers", "evaluations_completed"} <= statuses(data, "FAIL")
     assert data["measures"]["bound_violations_applied"]["value"] == 0

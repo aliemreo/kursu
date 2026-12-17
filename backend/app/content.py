@@ -10,10 +10,10 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Literal, get_args
 
-from app.schemas import MAX_TURN_LENGTH, GameConfig, Positions, Topic
+from app.schemas import MAX_TURN_LENGTH, GameConfig, Positions, Side, Topic
 
 # Stored with every game, so it is known which catalog its topics came from (FR-17).
-CATALOG_VERSION = "3.0"
+CATALOG_VERSION = "4.0"
 MIN_TOPICS = 5
 # The sum of a topic's max_delta. Every topic puts the same total at stake in a session; a topic
 # only spreads it over the metrics it affects, by relevance.
@@ -95,6 +95,12 @@ DEBATE_PERFORMANCE = MetricDefinition(
 GAME_METRICS: tuple[MetricDefinition, ...] = (*METRICS, DEBATE_PERFORMANCE)
 # Share of debate performance in the final score; the country metrics share the rest.
 PERFORMANCE_WEIGHT = 0.3
+# How a country metric counts in the final score (ADR 0023): a point above the balance point
+# counts ABOVE_WEIGHT, a point below it BELOW_WEIGHT, so that a metric that falls costs more
+# than one that rises earns, and a balanced country scores best.
+BALANCE_POINT = 50
+ABOVE_WEIGHT = 0.5
+BELOW_WEIGHT = 3
 # PROVISIONAL until the judge rates the player's arguments itself (ADR 0015): the change of
 # debate performance after a session, by the verdict's winner and victory strength. A loss
 # costs more than a win earns.
@@ -111,8 +117,9 @@ class Category:
     choices: tuple[str, ...]
 
 
-# Ids of the categories every topic offers. Their choices are the metrics the topic affects, so
-# that stage 2 can raise the metric of the main benefit and lower the metric of the main cost.
+# Ids of the categories every topic offers. Their choices are the metrics the topic affects; the
+# main benefit must be a metric the adopted side raises and the main cost one it lowers, when it
+# has such metrics (ADR 0023).
 MAIN_BENEFIT = "main_benefit"
 MAIN_COST = "main_cost"
 
@@ -145,6 +152,15 @@ class TopicConfig:
     # Changes applied under the "neutral" rule; each names a metric of max_delta and stays
     # within its limit. A metric left out does not change.
     neutral_deltas: dict[str, float] = field(default_factory=dict)
+    # What adopting each side's policy typically does to each metric of max_delta, measured from
+    # the country as it is today (ADR 0023). The sign is the only direction stage 2 may move the
+    # metric in, and a metric left out (0) must not move; the judge chooses the size from the
+    # policy as the winner defended it, up to the limit.
+    effects: dict[Side, dict[str, float]] = field(default_factory=dict)
+
+    def effect(self, side: Side, metric_id: str) -> float:
+        """The typical change of `metric_id` when `side` is adopted; 0 when it must not move."""
+        return self.effects.get(side, {}).get(metric_id, 0)
 
 
 def _topic(
@@ -156,13 +172,17 @@ def _topic(
     *,
     limits: dict[str, float],
     affected: tuple[str, ...],
+    for_effects: dict[str, float],
+    against_effects: dict[str, float],
 ) -> TopicConfig:
     """`limits` are the max_delta of the metrics the topic affects, the most affected first;
-    `affected` are the groups of the topic's own category."""
+    `affected` are the groups of the topic's own category; the effects are those of adopting
+    each side, typical values with their direction (ADR 0023)."""
     return TopicConfig(
         Topic(id=id, title=title, motion=motion, positions=Positions(for_=for_, against=against)),
         max_delta=limits,
         categories=(*benefit_and_cost(limits), most_affected(*affected)),
+        effects={"for": for_effects, "against": against_effects},
     )
 
 
@@ -181,6 +201,21 @@ CATALOG: tuple[TopicConfig, ...] = (
             "public_welfare": 6,
         },
         affected=("students", "low_income", "public_budget", "city_residents"),
+        # Students ride free: the fares are lost, more students reach school, the same buses
+        # get fuller. More lines and trips serve everyone, but students keep paying.
+        for_effects={
+            "income_equality": 5,
+            "public_welfare": 3,
+            "urban_satisfaction": 3,
+            "public_services": 2,
+            "budget": -5,
+        },
+        against_effects={
+            "public_services": 5,
+            "urban_satisfaction": 4,
+            "income_equality": -1,
+            "budget": -5,
+        },
     ),
     _topic(
         "renewable-energy",
@@ -196,6 +231,22 @@ CATALOG: tuple[TopicConfig, ...] = (
             "rural_satisfaction": 8,
         },
         affected=("consumers", "future_generations", "public_budget"),
+        # Public services stand for a reliable power supply here. The quota brings land rents
+        # and jobs to villages and steadier prices, for state guarantees and less flexibility;
+        # without it, energy stays cheap and secure but imported.
+        for_effects={
+            "rural_satisfaction": 3,
+            "public_welfare": 3,
+            "budget": -4,
+            "business_satisfaction": -2,
+            "public_services": -2,
+        },
+        against_effects={
+            "business_satisfaction": 3,
+            "public_services": 2,
+            "budget": -1,
+            "public_welfare": -2,
+        },
     ),
     _topic(
         "remote-work",
@@ -211,6 +262,16 @@ CATALOG: tuple[TopicConfig, ...] = (
             "social_peace": 6,
         },
         affected=("public_servants", "city_residents", "families"),
+        # Less traffic and lower office costs; civil servants are harder to reach, and other
+        # workers resent the privilege. Without it, the traffic keeps growing.
+        for_effects={
+            "urban_satisfaction": 4,
+            "public_welfare": 2,
+            "budget": 2,
+            "public_services": -2,
+            "social_peace": -1,
+        },
+        against_effects={"public_services": 1, "urban_satisfaction": -2},
     ),
     _topic(
         "school-meals",
@@ -226,6 +287,20 @@ CATALOG: tuple[TopicConfig, ...] = (
             "urban_satisfaction": 6,
         },
         affected=("children", "families", "low_income", "public_budget"),
+        # A meal for every pupil costs the most; targeted support reaches the poorest for less.
+        for_effects={
+            "income_equality": 5,
+            "public_services": 4,
+            "rural_satisfaction": 2,
+            "urban_satisfaction": 2,
+            "budget": -8,
+        },
+        against_effects={
+            "income_equality": 3,
+            "public_services": 2,
+            "rural_satisfaction": 1,
+            "budget": -3,
+        },
     ),
     _topic(
         "urban-green",
@@ -238,9 +313,23 @@ CATALOG: tuple[TopicConfig, ...] = (
             "public_welfare": 8,
             "income_equality": 8,
             "public_services": 8,
-            "social_peace": 6,
+            "budget": 6,
         },
         affected=("city_residents", "homeowners", "municipalities", "future_generations"),
+        # Parks and gathering places for earthquakes, paid for with expropriations and dearer
+        # housing; putting housing first keeps rents down while the city stays grey.
+        for_effects={
+            "urban_satisfaction": 5,
+            "public_services": 3,
+            "public_welfare": -3,
+            "income_equality": -2,
+            "budget": -4,
+        },
+        against_effects={
+            "public_welfare": 2,
+            "income_equality": 1,
+            "urban_satisfaction": -2,
+        },
     ),
     _topic(
         "single-use-plastics",
@@ -256,6 +345,21 @@ CATALOG: tuple[TopicConfig, ...] = (
             "freedoms": 6,
         },
         affected=("consumers", "small_businesses", "future_generations"),
+        # No metric measures nature: cleaner towns and countryside stand for it. The ban costs
+        # businesses and consumers and removes a choice; fees and deposits cost them a little.
+        for_effects={
+            "urban_satisfaction": 4,
+            "rural_satisfaction": 4,
+            "business_satisfaction": -6,
+            "public_welfare": -2,
+            "freedoms": -2,
+        },
+        against_effects={
+            "urban_satisfaction": 2,
+            "rural_satisfaction": 1,
+            "business_satisfaction": 1,
+            "public_welfare": -1,
+        },
     ),
     _topic(
         "workplace-childcare",
@@ -272,14 +376,28 @@ CATALOG: tuple[TopicConfig, ...] = (
             "budget": 6,
         },
         affected=("women_workers", "children", "employers", "public_budget"),
+        # Mothers stay at work either way; the employer or the state pays for the places.
+        for_effects={
+            "income_equality": 5,
+            "public_welfare": 4,
+            "public_services": 2,
+            "business_satisfaction": -6,
+        },
+        against_effects={
+            "public_services": 4,
+            "income_equality": 3,
+            "public_welfare": 2,
+            "business_satisfaction": 1,
+            "budget": -5,
+        },
     ),
     _topic(
         "street-cameras",
         "Güvenlik kamerası",
         "Büyükşehirlerde her caddeye ve ana sokağa güvenlik kamerası yerleştirilmelidir.",
         "Yaygın kamera ağı suçu caydırır ve faillerin bulunmasını hızlandırır.",
-        "Her yeri izlemek mahremiyeti zedeler ve suçu tek başına azaltmaz; kaynak önleyici "
-        "hizmetlere ayrılmalıdır.",
+        "Her yeri izlemek mahremiyeti zedeler ve suçu tek başına azaltmaz; mevcut kameralara "
+        "kayıt ve erişim sınırı getirilmeli, kaynak önleyici hizmetlere ayrılmalıdır.",
         limits={
             "public_security": 10,
             "freedoms": 10,
@@ -288,6 +406,21 @@ CATALOG: tuple[TopicConfig, ...] = (
             "social_peace": 6,
         },
         affected=("city_residents", "small_businesses", "public_budget"),
+        # Cameras everywhere catch offenders and watch everyone. Prevention works more slowly,
+        # and limits on the cameras there are today protect privacy.
+        for_effects={
+            "public_security": 6,
+            "urban_satisfaction": 2,
+            "freedoms": -6,
+            "budget": -5,
+        },
+        against_effects={
+            "public_security": 2,
+            "social_peace": 2,
+            "freedoms": 2,
+            "urban_satisfaction": 1,
+            "budget": -4,
+        },
     ),
     _topic(
         "exam-support",
@@ -306,6 +439,21 @@ CATALOG: tuple[TopicConfig, ...] = (
             "social_peace": 6,
         },
         affected=("students", "families", "low_income", "public_budget"),
+        # Free books and courses widen the public education service for those who cannot pay;
+        # schools are the slower, broader way, partly paid from the exam support.
+        for_effects={
+            "income_equality": 5,
+            "rural_satisfaction": 3,
+            "public_services": 2,
+            "social_peace": 1,
+            "budget": -5,
+        },
+        against_effects={
+            "public_services": 4,
+            "income_equality": 2,
+            "rural_satisfaction": 2,
+            "budget": -3,
+        },
     ),
     _topic(
         "food-donation",
@@ -319,9 +467,23 @@ CATALOG: tuple[TopicConfig, ...] = (
             "income_equality": 10,
             "social_peace": 8,
             "public_welfare": 6,
-            "public_services": 6,
+            "budget": 6,
         },
         affected=("low_income", "businesses", "consumers", "public_budget"),
+        # Food reaches those in need, and the chains carry the logistics. Tax incentives cost
+        # the state and bring some food; households waste less.
+        for_effects={
+            "income_equality": 4,
+            "public_welfare": 2,
+            "social_peace": 2,
+            "business_satisfaction": -4,
+        },
+        against_effects={
+            "business_satisfaction": 2,
+            "income_equality": 1,
+            "public_welfare": 1,
+            "budget": -2,
+        },
     ),
     _topic(
         "intern-pay",
@@ -338,6 +500,16 @@ CATALOG: tuple[TopicConfig, ...] = (
             "budget": 6,
         },
         affected=("students", "employers", "public_budget"),
+        # Paid interns, employers who pay; public bodies pay their own interns. Unpaid
+        # internships keep shutting out students who cannot afford them.
+        for_effects={
+            "income_equality": 4,
+            "public_welfare": 3,
+            "social_peace": 2,
+            "business_satisfaction": -6,
+            "budget": -1,
+        },
+        against_effects={"business_satisfaction": 2, "income_equality": -1},
     ),
     _topic(
         "school-canteens",
@@ -355,6 +527,20 @@ CATALOG: tuple[TopicConfig, ...] = (
             "income_equality": 10,
         },
         affected=("children", "families", "small_businesses"),
+        # Healthier, cheaper food at school (health counts as a public service), for the
+        # canteens' margins and the pupils' choice. Inspection and lessons help a little, and
+        # prices stay what they are.
+        for_effects={
+            "public_services": 4,
+            "income_equality": 3,
+            "freedoms": -3,
+            "business_satisfaction": -6,
+        },
+        against_effects={
+            "public_services": 2,
+            "business_satisfaction": 2,
+            "income_equality": -1,
+        },
     ),
     _topic(
         "daylight-saving",
@@ -369,6 +555,15 @@ CATALOG: tuple[TopicConfig, ...] = (
             "urban_satisfaction": 10,
         },
         affected=("students", "workers", "consumers"),
+        # Light winter mornings, most of all in villages, for darker evenings and two clock
+        # changes a year. Keeping the single time changes nothing.
+        for_effects={
+            "public_security": 3,
+            "rural_satisfaction": 3,
+            "urban_satisfaction": 1,
+            "public_welfare": -2,
+        },
+        against_effects={},
     ),
     _topic(
         "earthquake-insurance",
@@ -385,6 +580,21 @@ CATALOG: tuple[TopicConfig, ...] = (
             "freedoms": 6,
         },
         affected=("homeowners", "rural_residents", "public_budget"),
+        # Insurance pays for rebuilding, so the state pays less, but it saves no life; the
+        # condition hits villages and the poor. Strengthening saves lives at the state's cost.
+        for_effects={
+            "budget": 5,
+            "public_security": 1,
+            "rural_satisfaction": -4,
+            "income_equality": -2,
+            "freedoms": -3,
+        },
+        against_effects={
+            "public_security": 5,
+            "rural_satisfaction": 1,
+            "income_equality": 1,
+            "budget": -5,
+        },
     ),
     _topic(
         "city-restaurants",
@@ -402,6 +612,21 @@ CATALOG: tuple[TopicConfig, ...] = (
             "public_services": 6,
         },
         affected=("low_income", "small_businesses", "municipalities", "public_budget"),
+        # Cheap meals in every district, paid by the city and felt by nearby eateries; direct
+        # support costs less and is spent in local shops.
+        for_effects={
+            "income_equality": 5,
+            "urban_satisfaction": 3,
+            "public_services": 2,
+            "budget": -5,
+            "business_satisfaction": -3,
+        },
+        against_effects={
+            "income_equality": 4,
+            "urban_satisfaction": 1,
+            "business_satisfaction": 2,
+            "budget": -4,
+        },
     ),
 )
 
@@ -481,6 +706,13 @@ def validate_catalog(
             for metric_id, delta in config.neutral_deltas.items()
         ):
             problems.append(f"{where}: every neutral delta must be within max_delta")
+        if set(config.effects) != {"for", "against"}:
+            problems.append(f"{where}: effects must name the sides 'for' and 'against'")
+        for side, effects in config.effects.items():
+            if not set(effects) <= set(config.max_delta):
+                problems.append(f"{where}: {side} effects name a metric that is not in max_delta")
+            elif any(abs(value) > config.max_delta[m] for m, value in effects.items()):
+                problems.append(f"{where}: every {side} effect must be within max_delta")
         category_ids = [category.id for category in config.categories]
         if not category_ids:
             problems.append(f"{where}: no outcome categories")
@@ -496,12 +728,20 @@ def validate_catalog(
     return problems
 
 
+def country_value(value: float) -> float:
+    """What one country metric counts in the final score: above the balance point each point
+    counts ABOVE_WEIGHT, below it BELOW_WEIGHT (ADR 0023)."""
+    gap = value - BALANCE_POINT
+    return BALANCE_POINT + gap * (ABOVE_WEIGHT if gap >= 0 else BELOW_WEIGHT)
+
+
 def final_score(values: dict[str, float]) -> float:
-    """The final debate performance weighs PERFORMANCE_WEIGHT, the mean of the final country
-    metrics the rest (ADR 0015)."""
-    country = sum(values[metric.id] for metric in METRICS) / len(METRICS)
+    """The final debate performance weighs PERFORMANCE_WEIGHT and the country the rest: the mean
+    of country_value over the final country metrics (ADRs 0015, 0023). Between 0 and 100."""
+    country = sum(country_value(values[metric.id]) for metric in METRICS) / len(METRICS)
     performance = values[DEBATE_PERFORMANCE.id]
-    return round((1 - PERFORMANCE_WEIGHT) * country + PERFORMANCE_WEIGHT * performance, 1)
+    score = (1 - PERFORMANCE_WEIGHT) * country + PERFORMANCE_WEIGHT * performance
+    return round(min(100.0, max(0.0, score)), 1)
 
 
 # A broken catalog stops the app at startup instead of failing during a game.

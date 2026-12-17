@@ -75,8 +75,9 @@ export function ResultsPage() {
               </li>
             </ul>
             <p className="score-hero__note">
-              Nihai skor: ülke metriklerinin ortalaması %{Math.round((1 - PERFORMANCE_WEIGHT) * 100)},
-              münazara performansınız %{Math.round(PERFORMANCE_WEIGHT * 100)} ağırlıkla.
+              Nihai skor: ülke metrikleri %{Math.round((1 - PERFORMANCE_WEIGHT) * 100)},
+              münazara performansınız %{Math.round(PERFORMANCE_WEIGHT * 100)} ağırlıkla. 50'nin
+              altındaki her puan üç kat, üstündeki her puan yarım sayılır: dengeli bir ülke kazanır.
             </p>
             <div className="row">
               <Link to="/games/new" className="btn btn--gold btn--lg">

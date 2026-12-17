@@ -253,14 +253,18 @@ class RecordingJudge:
         return self._try(
             1,
             lambda judge: judge.qualitative(request),
-            lambda report: rules.validate_qualitative(report, self.config, turn_ids),
+            lambda report: rules.validate_qualitative(
+                report, self.config, turn_ids, request.player_side
+            ),
         )
 
     def quantitative(self, request: ai.JudgeRequest, qualitative: Any) -> Any:
         return self._try(
             2,
             lambda judge: judge.quantitative(request, qualitative),
-            lambda report: rules.validate_quantitative(report, self.config),
+            lambda report: rules.validate_quantitative(
+                report, self.config, rules.adopted_side(request.player_side, qualitative.winner)
+            ),
         )
 
 
@@ -302,6 +306,7 @@ def judge_request(item: Item, player: Side) -> ai.JudgeRequest:
         ],
         category_options={c.id: c.choices for c in config.categories},
         max_delta=config.max_delta,
+        effects=config.effects,
     )
 
 

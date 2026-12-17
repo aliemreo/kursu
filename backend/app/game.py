@@ -26,6 +26,8 @@ from app.config import settings
 from app.content import (
     DEBATE_PERFORMANCE,
     GAME_METRICS,
+    MAIN_BENEFIT,
+    MAIN_COST,
     OTHER_CHOICE,
     PERFORMANCE_CHANGE,
     TopicConfig,
@@ -373,8 +375,14 @@ def evaluation_request(session: DebateSession) -> tuple[ai.JudgeRequest, TopicCo
         transcript=[(str(t.id), ai.TranscriptLine(t.speaker, t.text)) for t in session.turns],
         category_options={c.id: c.choices for c in config.categories},
         max_delta=config.max_delta,
+        effects=config.effects,
     )
     return request, config
+
+
+def adopted_side(player_side: Side, winner: str) -> Side:
+    """The side whose policy is adopted: the winner's (FR-12)."""
+    return player_side if winner == "player" else opposite(player_side)
 
 
 @dataclass(frozen=True)
@@ -464,7 +472,7 @@ def run_judge(
         "stage 1",
         judge.qualitative,
         request,
-        lambda report: validate_qualitative(report, config, turn_ids),
+        lambda report: validate_qualitative(report, config, turn_ids, request.player_side),
         deadline,
     )
     if qualitative is None:
@@ -494,7 +502,9 @@ def run_judge(
         "stage 2",
         lambda req: judge.quantitative(req, qualitative),
         request,
-        lambda report: validate_quantitative(report, config),
+        lambda report: validate_quantitative(
+            report, config, adopted_side(request.player_side, qualitative.winner)
+        ),
         deadline,
     )
     if quantitative is None:
@@ -510,9 +520,10 @@ def run_judge(
 
 
 def validate_qualitative(
-    report: JudgeQualitative, config: TopicConfig, turn_ids: set[str]
+    report: JudgeQualitative, config: TopicConfig, turn_ids: set[str], player_side: Side
 ) -> str | None:
-    """Why a stage 1 report cannot be used, or None if it is valid (FR-09, FR-11)."""
+    """Why a stage 1 report cannot be used, or None if it is valid (FR-09, FR-11). The main
+    benefit and cost must agree with the winner's side's effects (ADR 0023)."""
     options = {c.id: c.choices for c in config.categories}
     seen: set[str] = set()
     for choice in report.categories:
@@ -535,11 +546,33 @@ def validate_qualitative(
     for evidence in report.evidence:
         if evidence.turn_id not in turn_ids:
             return f"Evidence cites unknown turn {evidence.turn_id!r}"
+    return benefit_and_cost_problem(report, config, adopted_side(player_side, report.winner))
+
+
+def benefit_and_cost_problem(
+    report: JudgeQualitative, config: TopicConfig, adopted: Side
+) -> str | None:
+    """The main benefit must be a metric the adopted side raises and the main cost one it
+    lowers, when it has such a metric. Named by side, as the judge sees the debate."""
+    if not config.effects:
+        return None
+    chosen = {choice.category_id: choice.choice_id for choice in report.categories}
+    for category_id, wanted, verb in ((MAIN_BENEFIT, 1, "raises"), (MAIN_COST, -1, "lowers")):
+        metrics = [m for m in config.max_delta if config.effect(adopted, m) * wanted > 0]
+        choice = chosen.get(category_id)
+        if metrics and choice not in (*metrics, OTHER_CHOICE, None):
+            return (
+                f"{category_id} must be a metric the {adopted!r} side's policy {verb}: "
+                f"one of {metrics}"
+            )
     return None
 
 
-def validate_quantitative(report: JudgeQuantitative, config: TopicConfig) -> str | None:
-    """Why a stage 2 report cannot be applied, or None if it is valid (FR-10, FR-11)."""
+def validate_quantitative(
+    report: JudgeQuantitative, config: TopicConfig, adopted: Side
+) -> str | None:
+    """Why a stage 2 report cannot be applied, or None if it is valid (FR-10, FR-11). Every
+    change follows the direction of the adopted side's effect (ADR 0023)."""
     seen: set[str] = set()
     for item in report.metric_deltas:
         if item.metric_id not in config.max_delta:
@@ -552,8 +585,29 @@ def validate_quantitative(report: JudgeQuantitative, config: TopicConfig) -> str
             return f"Change for {item.metric_id!r} is not a finite number"
         if abs(item.delta) > config.max_delta[item.metric_id]:
             return f"Change {item.delta} for {item.metric_id!r} exceeds the topic's limit"
+        if problem := direction_problem(item.metric_id, item.delta, config, adopted):
+            return problem
     if missing := [metric_id for metric_id in config.max_delta if metric_id not in seen]:
         return f"No change proposed for the metrics {missing}"
+    return None
+
+
+def direction_problem(
+    metric_id: str, delta: float, config: TopicConfig, adopted: Side
+) -> str | None:
+    """Why a change goes against the adopted side's effect on the metric, or None. A topic
+    without effects allows either direction."""
+    if not config.effects:
+        return None
+    effect = config.effect(adopted, metric_id)
+    if effect == 0 and delta != 0:
+        return f"{metric_id!r} does not change under the {adopted!r} side's policy: propose 0"
+    if effect * delta < 0:
+        allowed = "0 or more" if effect > 0 else "0 or less"
+        return (
+            f"Change {delta} for {metric_id!r} goes against the {adopted!r} side's policy: "
+            f"propose {allowed}"
+        )
     return None
 
 
@@ -603,7 +657,7 @@ def store_verdict(game: Game, session: DebateSession, judgement: Judgement) -> V
         ),
         rejection_reason=judgement.rejection_reason,
         # The winning side's policy is adopted (FR-12).
-        adopted_side=side if winner == "player" else opposite(side),
+        adopted_side=adopted_side(side, winner),
         metric_changes=metric_changes(
             game.metrics,
             judgement.deltas | {DEBATE_PERFORMANCE.id: performance_delta(judgement.qualitative)},

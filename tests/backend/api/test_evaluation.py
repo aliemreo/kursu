@@ -1,6 +1,7 @@
 """Evaluating sessions and applying their results through the API
 (WBS-3.3; FR-09 to FR-13, UC-05, UC-06)."""
 
+import math
 import time
 import uuid
 from collections.abc import Callable
@@ -86,14 +87,23 @@ class DownJudge(ai.MockJudge):
 
 
 class GreedyJudge(ai.MockJudge):
-    """Proposes the same change for every metric."""
+    """The player wins, and every metric changes by `delta` in the adopted side's direction
+    (ADR 0023); a metric the policy does not touch stays."""
 
     def __init__(self, delta: float) -> None:
         self.delta = delta
 
+    def decide(self, request):
+        return "player", "clear"
+
     def quantitative(self, request, qualitative):
+        side = request.adopted_side(qualitative.winner)
         return JudgeQuantitative(
-            metric_deltas=[MetricDelta(metric_id=m, delta=self.delta) for m in request.metric_ids]
+            metric_deltas=[
+                MetricDelta(metric_id=m, delta=math.copysign(self.delta, effect) if effect else 0)
+                for m in request.metric_ids
+                for effect in [request.effect(side, m)]
+            ]
         )
 
 
@@ -208,8 +218,10 @@ def test_a_change_beyond_a_metric_bound_is_capped_and_shown(
 ) -> None:
     game = start_game(side="for")
     game_id = game["id"]
-    # Topics are picked at random: push the first metric of this game's topic.
-    metric = METRIC_BY_ID[next(iter(TOPICS[game["sessions"][0]["topic"]["id"]].max_delta))]
+    # Topics are picked at random: push a metric that this game's topic raises when the player,
+    # on the "for" side, wins.
+    config = TOPICS[game["sessions"][0]["topic"]["id"]]
+    metric = METRIC_BY_ID[next(m for m in config.max_delta if config.effect("for", m) > 0)]
     stored = db_session.get(models.Game, uuid.UUID(game_id))
     stored.metrics = stored.metrics | {metric.id: metric.max - 1}
     db_session.commit()
@@ -386,10 +398,14 @@ def test_a_rejected_stage_2_gives_a_narrative_only_result_and_the_game_goes_on(
     verdict = response.json()["verdict"]
     assert verdict["result_kind"] == "narrative_only"
     assert "limit" in verdict["rejection_reason"]
-    at_stake = TOPICS[game["sessions"][0]["topic"]["id"]].max_delta
+    config = TOPICS[game["sessions"][0]["topic"]["id"]]
     *country, performance = verdict["metric_changes"]
+    # The player won on the "for" side: 999 in that side's direction, 0 where it changes nothing.
     assert [c["proposed_delta"] for c in country] == [
-        999 if m.id in at_stake else None for m in METRICS
+        math.copysign(999, config.effect("for", m.id)) if config.effect("for", m.id) else 0
+        if m.id in config.max_delta
+        else None
+        for m in METRICS
     ]
     assert [c["applied_delta"] for c in country] == [0] * len(METRICS)
     # Stage 1 named a winner, so debate performance changes all the same.

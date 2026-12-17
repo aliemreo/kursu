@@ -2,7 +2,8 @@
 
 - **Status:** proposed
 - **Date:** 2026-12-13
-- **Changed by:** ADR 0020 (economic prosperity became public welfare; business satisfaction added)
+- **Changed by:** ADR 0020 (economic prosperity became public welfare; business satisfaction
+  added), ADR 0023 (directions per side; the final score weighs metrics below 50 more)
 
 ## Context
 
