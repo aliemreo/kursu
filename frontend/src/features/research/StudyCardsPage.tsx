@@ -34,17 +34,18 @@ export function StudyCardsPage() {
 
   return (
     <div className="page study">
-      <header className="study-cards__head">
+      <header className="study-cards__head study-cards__band bleed surface-dark chamber-band chamber-band--evidence">
         <div>
           <p className="eyebrow">Çalışma Salonu</p>
           <h1>
             Kartlarım <span className="section-head__count">{cards.length}</span>
           </h1>
-          <p className="lead lead--ink">
-            Kürsüye çıkarken yanınızda olacak kanıtlar. Kartlar bu tarayıcıda saklanır.
+          <p className="lead">
+            Kürsüye çıkarken yanınızda olacak kanıtlar. Münazarada yazarken "Kanıt ekle" menüsünde de
+            görünürler. Kartlar bu tarayıcıda saklanır.
           </p>
         </div>
-        <Link className="btn btn--primary" to="/calisma">
+        <Link className="stage-cta stage-cta--sm" to="/calisma">
           Salona dön
         </Link>
       </header>

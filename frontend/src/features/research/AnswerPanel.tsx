@@ -192,7 +192,7 @@ export function AnswerPanel({ query, queryKey, onOpenSource }: AnswerPanelProps)
               alıntılar kayıtla karşılaştırıldı. Yine de hata olabilir: önemli bir bilgiyi kullanmadan
               önce kaynağını açın. Bulunan konuşmalar kaydın tamamı değildir.
             </p>
-            <button type="button" className="btn btn--ghost btn--sm" onClick={copy}>
+            <button type="button" className="pill-btn pill-btn--on-dark" onClick={copy}>
               {copied ? '✓ Kopyalandı' : 'Özeti kaynaklarıyla kopyala'}
             </button>
           </div>

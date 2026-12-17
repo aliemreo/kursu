@@ -1,12 +1,51 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import {
+  Component,
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { useParams } from 'react-router-dom';
 import { cx } from '../../lib/cx';
-import { SIDE_LABELS, formatDelta, opposite } from '../../lib/labels';
+import { SIDE_LABELS, opposite } from '../../lib/labels';
 import { isCountryMetric } from '../../lib/score';
-import type { Metric, MetricChange, Session, Side } from '../../types/api';
+import type { Metric, MetricChange, Session, Side, Speaker } from '../../types/api';
+import { CameraMenu } from './stage/CameraMenu';
+import { CaptionPanel } from './stage/CaptionPanel';
+import { DebateThread } from './stage/DebateThread';
+import { FlatScene, type SceneProps } from './stage/FlatScene';
+import { MetricsPanel } from './stage/MetricsPanel';
+import {
+  BRIEFING_BEAT,
+  INTRO_BEATS,
+  INTRO_EXIT_MS,
+  INTRO_SHOTS,
+  SessionIntro,
+  introState,
+  setIntroState,
+} from './stage/SessionIntro';
+import {
+  EVALUATION_STATUSES,
+  citationOf,
+  holdMsFor,
+  metricFill,
+  shotFor,
+  turnRole,
+  turnOrder,
+  type Busy,
+  type CameraShot,
+  type SceneMode,
+  type Shot,
+} from './stage/stageModel';
+import { useStage3D } from './stage/useStage3D';
 
-type Shot = 'wide' | 'player' | 'opponent' | 'judge';
-type Busy = 'side' | 'send' | 'opponent' | 'evaluate' | null;
+/** 3B salon ayrı bir parça olarak, yalnızca gerektiğinde yüklenir. */
+const HallScene3D = lazy(() => import('./stage/HallScene3D'));
 
 interface DebateStageProps {
   session: Session;
@@ -20,7 +59,7 @@ interface DebateStageProps {
   opponentText?: string | null;
   /** 'verdict': karar açıklandı, sahne geniş planda kararı gösterir. */
   mode?: 'live' | 'verdict';
-  /** Karar sonrası koltuk sektörlerinde gösterilecek metrik değişimleri. */
+  /** Karar sonrası metrik değişimleri. */
   metricChanges?: MetricChange[];
   onChooseSide?: (side: Side) => void;
   /** Odak yuvasındaki sayfa içeriği: yazma alanı, hakem paneli veya karar kartı. */
@@ -31,45 +70,13 @@ interface DebateStageProps {
   transcript: ReactNode;
 }
 
-/** Dünya koordinatları: sahne 1600x900'lük bir çizim, kamera bunun üzerinde gezinir. */
-const WORLD_W = 1600;
-const WORLD_H = 900;
-const CAMERAS: Record<Shot, { x: number; y: number; z: number }> = {
-  wide: { x: 800, y: 470, z: 1 },
-  player: { x: 400, y: 520, z: 1.9 },
-  opponent: { x: 1200, y: 520, z: 1.9 },
-  judge: { x: 800, y: 560, z: 1.6 },
-};
-const SHOT_LABELS: Record<Shot, string> = {
-  wide: 'Geniş',
-  player: 'Siz',
-  opponent: 'Rakip',
-  judge: 'Hakem',
-};
-const PODIUM_X: Record<'player' | 'opponent', number> = { player: 400, opponent: 1200 };
-const COLUMNS = [160, 320, 480, 640, 960, 1120, 1280, 1440];
-const CX = 800;
-const CY = 660;
 const SIDES: Side[] = ['for', 'against'];
-const EVALUATION_STATUSES = ['awaiting_evaluation', 'evaluation_failed', 'evaluated'];
-/** Rakibin yeni konuşması geldiğinde kameranın onda kalacağı süre. */
-const OPPONENT_HOLD_MS = 7000;
-
-/** Oturumun durumundan kameranın kime bakacağını çıkarır. */
-function shotFor(session: Session, busy: Busy, pendingText: string | null): Shot {
-  if (session.status === 'choosing_side') return 'wide';
-  if (busy === 'evaluate' || EVALUATION_STATUSES.includes(session.status)) return 'judge';
-  if (pendingText) return 'player';
-  if (busy === 'opponent' || session.status === 'awaiting_opponent') return 'opponent';
-  if (session.status === 'awaiting_player') return 'player';
-  return 'wide';
-}
 
 /**
  * Münazaranın sahne merkezli görünümü: oturum, meclis salonunun içinde geçer.
  * Kamera konuşanı izler; alttaki odak yuvasında aynı anda tek içerik durur (taraf seçimi,
- * altyazı, yazma alanı, hakem ya da karar). Döküm şeridi konuşmaları yeniden oynatır.
- * Görsel bir katmandır: oturum akışı ve API çağrıları DebatePage'de kalır.
+ * konuşma paneli, yazma alanı, hakem ya da karar). Alttaki şerit oturumun akışını gösterir ve
+ * konuşmaları yeniden oynatır. Görsel bir katmandır: oturum akışı ve API çağrıları DebatePage'de kalır.
  */
 export function DebateStage({
   session,
@@ -85,29 +92,78 @@ export function DebateStage({
   notice,
   transcript,
 }: DebateStageProps) {
-  const viewRef = useRef<HTMLDivElement>(null);
   const openDrawerRef = useRef<HTMLButtonElement>(null);
   const closeDrawerRef = useRef<HTMLButtonElement>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
   const [manualShot, setManualShot] = useState<Shot | null>(null);
   const [replay, setReplay] = useState<number | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // Seçilen taraf, kaydedilirken kartında gösterilir; kayıt bitince (ya da hata olursa) sıfırlanır.
+  const [picked, setPicked] = useState<Side | null>(null);
+  const stage3d = useStage3D();
+  const { gameId = '' } = useParams();
+
+  // Oturum girişi: taraf seçilmemiş bir oturum açıldığında bir kez oynar (bu tarayıcıda). Oyuncu
+  // hazırlık kartından Çalışma Salonu'na gidip dönerse sahne yeniden oynamaz, kart açılır.
+  const stored = introState(gameId, session.session_no);
+  const introDue = mode === 'live' && session.status === 'choosing_side' && stored !== 'seen';
+  const firstBeat = stored === 'prep' ? BRIEFING_BEAT : 0;
+  const [intro, setIntro] = useState<{ beat: number; leaving: boolean } | null>(() =>
+    introDue ? { beat: firstBeat, leaving: false } : null,
+  );
+  // Karardan sonraki oturuma geçilince aynı sahne yeni oturumu alır; giriş ilk kareden önce başlar.
+  useLayoutEffect(() => {
+    if (introDue) setIntro((current) => current ?? { beat: firstBeat, leaving: false });
+  }, [introDue, firstBeat, session.session_no]);
+
+  const skipIntro = useCallback(() => {
+    setIntro((current) => (current && current.beat < BRIEFING_BEAT ? { beat: BRIEFING_BEAT, leaving: false } : current));
+  }, []);
+  const finishIntro = useCallback(() => {
+    setIntroState(gameId, session.session_no, 'seen');
+    setIntro((current) => (current && !current.leaving ? { ...current, leaving: true } : current));
+  }, [gameId, session.session_no]);
+  const prepareFromIntro = useCallback(
+    () => setIntroState(gameId, session.session_no, 'prep'),
+    [gameId, session.session_no],
+  );
+
+  useEffect(() => {
+    if (!intro) return;
+    if (intro.leaving) {
+      const timer = window.setTimeout(() => setIntro(null), INTRO_EXIT_MS);
+      return () => window.clearTimeout(timer);
+    }
+    if (intro.beat >= BRIEFING_BEAT) return;
+    const timer = window.setTimeout(
+      () => setIntro({ beat: intro.beat + 1, leaving: false }),
+      INTRO_BEATS[intro.beat],
+    );
+    return () => window.clearTimeout(timer);
+  }, [intro]);
 
   const playerSide = session.player_side;
   const turns = session.turns;
+  const slots = session.max_rounds * 2;
 
-  // Rakibin yeni sözü gelince (sıra hemen oyuncuya geçse bile) kamera kısa süre rakipte kalır.
-  const lastOpponent = [...turns].reverse().find((t) => t.speaker === 'opponent');
+  // Rakibin yeni sözü gelince (sıra hemen oyuncuya geçse bile) kamera onda kalır; süre metnin
+  // uzunluğuna göre uzar, "Söz sizde" ile hemen geçilebilir.
+  const lastOpponentIndex = turns.map((t) => t.speaker).lastIndexOf('opponent');
+  const lastOpponent = lastOpponentIndex >= 0 ? turns[lastOpponentIndex] : undefined;
   const lastOpponentId = lastOpponent?.id;
+  const lastOpponentText = lastOpponent?.text ?? '';
   const [holdOpponentId, setHoldOpponentId] = useState<string | null>(null);
   const seenOpponentId = useRef(lastOpponentId);
   useEffect(() => {
     if (!lastOpponentId || lastOpponentId === seenOpponentId.current) return;
     seenOpponentId.current = lastOpponentId;
     setHoldOpponentId(lastOpponentId);
-    const timer = window.setTimeout(() => setHoldOpponentId(null), OPPONENT_HOLD_MS);
+    const timer = window.setTimeout(() => setHoldOpponentId(null), holdMsFor(lastOpponentText));
     return () => window.clearTimeout(timer);
-  }, [lastOpponentId]);
+  }, [lastOpponentId, lastOpponentText]);
+
+  useEffect(() => {
+    if (busy !== 'side') setPicked(null);
+  }, [busy]);
 
   // Oturum değişince tekrar ve el kamerası sıfırlanır.
   useEffect(() => {
@@ -129,20 +185,9 @@ export function DebateStage({
     busy !== 'evaluate' &&
     (baseShot === 'player' || baseShot === 'judge');
   const replayTurn = replay !== null ? turns[replay] : undefined;
-  const autoShot: Shot = replayTurn
-    ? replayTurn.speaker
-    : holdsOpponent
-      ? 'opponent'
-      : baseShot;
+  const autoShot: Shot = replayTurn ? replayTurn.speaker : holdsOpponent ? 'opponent' : baseShot;
   const shot = manualShot ?? autoShot;
-
-  useEffect(() => {
-    const el = viewRef.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }));
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const cameraShot: CameraShot = intro && !intro.leaving ? INTRO_SHOTS[intro.beat] : shot;
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -166,130 +211,130 @@ export function DebateStage({
     openDrawerRef.current?.focus({ preventScroll: true });
   }
 
-  const transform = useMemo(() => {
-    if (!size.w) return undefined;
-    const cam = CAMERAS[shot];
-    const scale = Math.max(size.w / WORLD_W, size.h / WORLD_H) * cam.z;
-    const tx = Math.min(0, Math.max(size.w - WORLD_W * scale, size.w / 2 - cam.x * scale));
-    const ty = Math.min(0, Math.max(size.h - WORLD_H * scale, size.h / 2 - cam.y * scale));
-    return `translate(${tx}px, ${ty}px) scale(${scale})`;
-  }, [shot, size]);
-
-  // Salonun sektörleri ülkeyi gösterir; münazara performansı yalnızca aşağıdaki listede durur.
-  const sectors = useMemo(() => metrics.filter(isCountryMetric), [metrics]);
-  const sectorCount = Math.max(sectors.length, 1);
-  const seats = useMemo(() => {
-    const list: { x: number; y: number; sector: number; rank: number }[] = [];
-    for (let row = 0; row < 8; row++) {
-      const radius = 250 + row * 40;
-      const n = Math.round(radius / 24);
-      for (let i = 0; i <= n; i++) {
-        const angle = 182 + (176 * i) / n;
-        const rad = (angle * Math.PI) / 180;
-        const sector = Math.min(sectorCount - 1, Math.floor(((angle - 182) / 176) * sectorCount));
-        list.push({
-          x: CX + radius * Math.cos(rad),
-          y: CY + radius * Math.sin(rad) * 0.78,
-          sector,
-          rank: 0,
-        });
-      }
-    }
-    // Her sektörde koltuklar karışık sırayla yanar; dolu oran metrik değerini izler.
-    for (let k = 0; k < sectorCount; k++) {
-      const own = list.filter((s) => s.sector === k);
-      own.forEach((s, i) => (s.rank = ((i * 7919) % own.length) / own.length));
-    }
-    return list;
-  }, [sectorCount]);
-
-  const fill = sectors.map((m) => (m.max > m.min ? (m.value - m.min) / (m.max - m.min) : 0));
+  // Salonun sektörleri ülkeyi gösterir; münazara performansı yalnızca metrik panelinde durur.
+  const fills = useMemo(() => metrics.filter(isCountryMetric).map(metricFill), [metrics]);
+  // Girişin ilk bölümünde salon karanlıktır; önerge gelince koltuklar dalga hâlinde yanar.
+  const sceneFills = useMemo(() => (intro?.beat === 0 && !intro.leaving ? fills.map(() => 0) : fills), [intro, fills]);
   const deltaOf = (id: string) => metricChanges.find((c) => c.metric_id === id)?.applied_delta;
 
   const choosing = mode === 'live' && session.status === 'choosing_side';
   const sideBusy = busy === 'side';
-  const speakerSide: Record<'player' | 'opponent', Side | null> = {
-    player: playerSide,
-    opponent: playerSide ? opposite(playerSide) : null,
+  const sideOf = (speaker: Speaker): Side | null =>
+    speaker === 'player' ? playerSide : playerSide ? opposite(playerSide) : null;
+  const positionOf = (speaker: Speaker) => {
+    const side = sideOf(speaker);
+    return side ? session.topic.positions[side] : undefined;
   };
-
-  const caption =
-    shot === 'judge'
-      ? { name: 'Hakem', role: 'Dökümün tamamı değerlendiriliyor', position: '' }
-      : shot === 'wide'
-        ? null
-        : {
-            name: shot === 'player' ? 'Siz' : 'Yapay zekâ rakibi',
-            role: speakerSide[shot] ? SIDE_LABELS[speakerSide[shot]!] : '',
-            position: speakerSide[shot] ? session.topic.positions[speakerSide[shot]!] : '',
-          };
+  const noteOf = (index: number) => `${index + 1}. konuşma · ${turnRole(index, slots)}`;
 
   // Odak yuvası: aynı anda tek içerik.
   let focusContent: ReactNode;
+  let focusKey: string;
   if (replayTurn && replay !== null) {
+    focusKey = `replay-${replay}`;
     focusContent = (
-      <Subtitle text={replayTurn.text} source={citationOf(replayTurn)}>
-        <small>{replay + 1}. konuşmanın tekrarı</small>
-      </Subtitle>
+      <CaptionPanel
+        speaker={replayTurn.speaker}
+        side={sideOf(replayTurn.speaker)}
+        position={positionOf(replayTurn.speaker)}
+        note={`${noteOf(replay)} · tekrar`}
+        text={replayTurn.text}
+        source={citationOf(replayTurn)}
+        actions={
+          <button type="button" className="btn btn--sm btn--on-dark" onClick={() => setReplay(null)}>
+            Canlıya dön
+          </button>
+        }
+      />
     );
   } else if (mode === 'verdict') {
+    focusKey = 'verdict';
     focusContent = focus;
   } else if (choosing) {
+    focusKey = 'choose';
     focusContent = (
       <>
         {notice}
-        <p className="dstage__subs">
-          Hangi kürsüye çıkacaksınız?
-          <small>
+        <header className="choose__head">
+          <p className="choose__eyebrow">Taraf seçimi</p>
+          <h2 className="choose__title">Hangi kürsüye çıkacaksınız?</h2>
+          <p className="choose__lead">
             {sideBusy
               ? 'Taraf kaydediliyor…'
               : `Tezlerden birini seçin; rakip diğer tarafı savunur. Her taraf ${session.max_rounds} kez konuşur.`}
-          </small>
-        </p>
+          </p>
+        </header>
         <div className="dstage__choices">
           {SIDES.map((side) => (
-            <SideCard key={side} session={session} side={side} disabled={sideBusy} onChoose={onChooseSide} />
+            <SideCard
+              key={side}
+              session={session}
+              side={side}
+              picked={picked}
+              disabled={sideBusy}
+              onChoose={
+                onChooseSide &&
+                ((chosen) => {
+                  setPicked(chosen);
+                  onChooseSide(chosen);
+                })
+              }
+            />
           ))}
         </div>
-        <PrepareLinks topicId={session.topic.id} />
       </>
     );
   } else if (pendingText) {
-    focusContent = <Subtitle text={pendingText} />;
-  } else if (busy === 'opponent' && opponentText) {
-    // Subtitle'dan farklı olarak anahtar yok: metin büyüdükçe altyazı yeniden kurulmaz.
+    focusKey = 'pending';
     focusContent = (
-      <div className="dstage__subs" aria-live="off">
-        <q>
-          {opponentText}
-          <span className="stream-caret" aria-hidden="true" />
-        </q>
-      </div>
+      <CaptionPanel
+        speaker="player"
+        side={playerSide}
+        position={positionOf('player')}
+        note="Gönderiliyor…"
+        text={pendingText}
+      />
     );
   } else if (busy === 'opponent') {
+    focusKey = 'opponent-live';
     focusContent = (
-      <p className="dstage__subs">
-        <span className="typing-dots" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </span>
-        Rakip yanıt hazırlıyor
-      </p>
+      <CaptionPanel
+        speaker="opponent"
+        side={sideOf('opponent')}
+        position={positionOf('opponent')}
+        note={noteOf(turns.length)}
+        text={opponentText ?? undefined}
+        streaming={!!opponentText}
+      >
+        <p className="caption__waiting">
+          <span className="typing-dots" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+          Rakip yanıt hazırlıyor
+        </p>
+      </CaptionPanel>
     );
   } else if (holdsOpponent && lastOpponent) {
+    focusKey = `hold-${lastOpponent.id}`;
     focusContent = (
-      <Subtitle text={lastOpponent.text} source={citationOf(lastOpponent)}>
-        <button
-          type="button"
-          className="btn btn--sm btn--on-dark dstage__skip"
-          onClick={() => setHoldOpponentId(null)}
-        >
-          {baseShot === 'judge' ? 'Hakeme geç' : 'Söz sizde'}
-        </button>
-      </Subtitle>
+      <CaptionPanel
+        speaker="opponent"
+        side={sideOf('opponent')}
+        position={positionOf('opponent')}
+        note={noteOf(lastOpponentIndex)}
+        text={lastOpponent.text}
+        source={citationOf(lastOpponent)}
+        actions={
+          <button type="button" className="btn btn--sm btn--gold" onClick={() => setHoldOpponentId(null)}>
+            {baseShot === 'judge' ? 'Hakeme geç' : 'Söz sizde'}
+          </button>
+        }
+      />
     );
   } else {
+    focusKey = `status-${session.status}`;
     focusContent = (
       <>
         {notice}
@@ -298,98 +343,69 @@ export function DebateStage({
     );
   }
 
-  const slots = session.max_rounds * 2;
-  const order: ('player' | 'opponent')[] = Array.from({ length: slots }, (_, i) =>
-    (playerSide === 'against') === (i % 2 === 0) ? 'opponent' : 'player',
-  );
+  // Oyuncu okurken ve yazarken kamera sabit durur ve odak yuvası yazı masasına döner. Kamerayı
+  // elle seçen oyuncu salona bakmak istiyordur; o zaman kamera serbesttir.
+  const sceneMode: SceneMode =
+    intro || manualShot !== null
+      ? 'cinematic'
+      : replayTurn || (busy === 'opponent' && opponentText) || (holdsOpponent && lastOpponent)
+        ? 'reading'
+        : mode === 'live' && session.status === 'awaiting_player' && !pendingText && busy !== 'send'
+          ? 'writing'
+          : 'cinematic';
+
+  const sceneProps: SceneProps = {
+    shot: cameraShot,
+    fills: sceneFills,
+    speaking: busy === 'opponent',
+    paused: drawerOpen,
+    cinematic: !!intro,
+    still: sceneMode !== 'cinematic',
+    // Söz kimdeyse ışık onda: yazarken oyuncu, okurken konuşan (tekrar edilen konuşmada o konuşmacı).
+    focus: sceneMode === 'writing' ? 'player' : sceneMode === 'reading' ? (replayTurn?.speaker ?? 'opponent') : null,
+  };
+  const flat = <FlatScene {...sceneProps} />;
 
   return (
-    <section className={cx('dstage', shot !== 'wide' && 'is-close')} aria-label="Münazara sahnesi">
-      <div ref={viewRef} className="dstage__view">
-        <div className={cx('dstage__world', choosing && 'is-choosing')} style={{ transform }}>
-          <svg viewBox={`0 0 ${WORLD_W} ${WORLD_H}`} aria-hidden="true" focusable="false">
-            <g className="dstage__colonnade">
-              <path d="M640 230 C640 120 960 120 960 230" />
-              <path d="M670 230 C670 150 930 150 930 230" />
-              <rect x="620" y="230" width="360" height="26" />
-              <path d="M80 330 L800 250 L1520 330 Z" />
-              <rect x="60" y="330" width="1480" height="20" />
-              {COLUMNS.map((x) => (
-                <g key={x}>
-                  <rect x={x - 18} y="350" width="36" height="12" />
-                  <line x1={x - 10} y1="362" x2={x - 10} y2="470" />
-                  <line x1={x} y1="362" x2={x} y2="470" />
-                  <line x1={x + 10} y1="362" x2={x + 10} y2="470" />
-                </g>
-              ))}
-            </g>
-            {seats.map((s, i) => (
-              <circle
-                key={i}
-                className={cx('dstage__seat', s.rank < (fill[s.sector] ?? 0) && 'is-lit')}
-                style={{ transitionDelay: `${(s.rank * 0.8).toFixed(2)}s` }}
-                cx={s.x.toFixed(1)}
-                cy={s.y.toFixed(1)}
-                r="6.5"
-              />
-            ))}
-          </svg>
+    <section
+      className={cx(
+        'dstage',
+        (shot !== 'wide' || mode === 'verdict') && 'is-condensed',
+        intro && 'is-intro',
+        intro?.leaving && 'is-intro-leaving',
+        mode === 'verdict' && 'is-verdict',
+        sceneMode === 'reading' && 'is-reading',
+        sceneMode === 'writing' && 'is-writing',
+      )}
+      aria-label="Münazara sahnesi"
+    >
+      <div className="dstage__view">
+        {stage3d.on ? (
+          <SceneBoundary fallback={flat}>
+            <Suspense fallback={flat}>
+              <HallScene3D {...sceneProps} />
+            </Suspense>
+          </SceneBoundary>
+        ) : (
+          flat
+        )}
 
-          {sectors.map((m, k) => {
-            const mid = ((182 + (176 * (k + 0.5)) / sectorCount) * Math.PI) / 180;
-            const delta = deltaOf(m.id);
-            return (
-              <div
-                key={m.id}
-                className="dstage__sector"
-                style={{ left: CX + 600 * Math.cos(mid), top: CY + 600 * Math.sin(mid) * 0.78 - 40 }}
-              >
-                <span>{m.name}</span>
-                <b>{Math.round(m.value)}</b>
-                {delta !== undefined && delta !== 0 && (
-                  <em className={delta > 0 ? 'is-up' : 'is-down'}>{formatDelta(delta)}</em>
-                )}
-              </div>
-            );
-          })}
-
-          <div className={cx('dstage__spot', shot === 'player' && 'is-on')} style={{ left: 400 }} />
-          <div className={cx('dstage__spot', shot === 'opponent' && 'is-on')} style={{ left: 1200 }} />
-          <div className={cx('dstage__spot', shot === 'judge' && 'is-on')} style={{ left: 800 }} />
-
-          <Podium x={PODIUM_X.player} label="Siz" active={shot === 'player'} />
-          <div className={cx('dstage__pod dstage__pod--judge', shot === 'judge' && 'is-on')}>
-            <div className="dstage__chair" />
-            <div className="dstage__desk">
-              <span className="dstage__plate">Hakem</span>
-            </div>
-          </div>
-          <Podium
-            x={PODIUM_X.opponent}
-            label="YZ"
-            opponent
-            active={shot === 'opponent'}
-            speaking={busy === 'opponent'}
+        {intro ? (
+          <SessionIntro
+            session={session}
+            gameId={gameId}
+            total={sessions.length}
+            beat={intro.beat}
+            leaving={intro.leaving}
+            onSkip={skipIntro}
+            onFinish={finishIntro}
+            onPrepare={prepareFromIntro}
           />
+        ) : (
+          <PhaseCue session={session} mode={mode} busy={busy} />
+        )}
 
-          {/* Geniş ekranda taraf seçimi kürsülerin üstündeki tez kartlarıyla yapılır. */}
-          {choosing && (
-            <div className="dstage__plaques">
-              {SIDES.map((side, i) => (
-                <SideCard
-                  key={side}
-                  session={session}
-                  side={side}
-                  disabled={sideBusy}
-                  onChoose={onChooseSide}
-                  style={{ left: i === 0 ? PODIUM_X.player : PODIUM_X.opponent }}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="dstage__title">
+        <header className="dstage__title">
           <div className="dstage__progress">
             <p className="eyebrow eyebrow--gold">
               Oturum {session.session_no} / {sessions.length}
@@ -409,103 +425,57 @@ export function DebateStage({
           </div>
           <h1>{session.topic.title}</h1>
           <blockquote>{session.topic.motion}</blockquote>
-          {caption && (
-            <div className="dstage__speaker" key={shot}>
-              <h3>{caption.name}</h3>
-              {caption.role && <p>{caption.role}</p>}
-              {caption.position && <q>{caption.position}</q>}
+        </header>
+
+        {/* Kararda değişimler kartın kendisinde: panel kapalı başlar, istenirse açılır. */}
+        <MetricsPanel
+          key={choosing ? 'choose' : 'debate'}
+          metrics={metrics}
+          deltaOf={deltaOf}
+          defaultOpen={choosing ? undefined : false}
+        />
+
+        <div className="dstage__focus" aria-live="polite">
+          {!intro && (
+            <div className="dstage__focus-inner" key={focusKey}>
+              {focusContent}
             </div>
           )}
         </div>
 
-        <ul className="dstage__metrics" aria-label="Metrikler">
-          {metrics.map((m) => {
-            const delta = deltaOf(m.id);
-            return (
-              <li key={m.id}>
-                {m.name}
-                <b>{Math.round(m.value)}</b>
-                {delta !== undefined && delta !== 0 && (
-                  <em className={delta > 0 ? 'is-up' : 'is-down'}>{formatDelta(delta)}</em>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-
-        <div className="dstage__focus" aria-live="polite">
-          {focusContent}
-        </div>
-
-        <div className="dstage__rail">
-          <span className="dstage__label">Döküm</span>
-          <div className="dstage__turns" role="group" aria-label="Konuşmaları yeniden oynat">
-            {order.map((speaker, i) => {
-              const turn = turns[i];
-              if (!turn) {
-                return (
-                  <span key={i} className={cx('dstage__chip is-empty', `is-${speaker}`)} aria-hidden="true">
-                    <i />
-                    {i + 1}
-                  </span>
-                );
-              }
-              return (
-                <button
-                  key={turn.id}
-                  type="button"
-                  className={cx('dstage__chip', `is-${turn.speaker}`)}
-                  aria-pressed={replay === i}
-                  aria-label={`${i + 1}. konuşma, ${turn.speaker === 'player' ? 'siz' : 'rakip'}: yeniden oynat`}
-                  onClick={() => {
-                    setManualShot(null);
-                    setReplay(replay === i ? null : i);
-                  }}
-                >
-                  <i />
-                  {i + 1} {turn.speaker === 'player' ? 'Siz' : 'YZ'}
-                </button>
-              );
-            })}
-            {replay !== null && (
-              <button type="button" className="dstage__chip is-live" onClick={() => setReplay(null)}>
-                Canlıya dön
-              </button>
-            )}
-          </div>
-          <button
-            ref={openDrawerRef}
-            type="button"
-            className="btn btn--sm btn--on-dark"
-            aria-expanded={drawerOpen}
-            aria-controls="debate-transcript"
-            onClick={() => setDrawerOpen(true)}
-          >
-            Tam döküm
-          </button>
-          <div className="dstage__cams" role="group" aria-label="Kamera">
-            <span className="dstage__label">Kamera</span>
+        <footer className="dstage__rail">
+          <DebateThread
+            session={session}
+            mode={mode}
+            replay={replay}
+            sending={!!pendingText}
+            onReplay={(index) => {
+              setManualShot(null);
+              setReplay(index);
+            }}
+          />
+          <div className="dstage__tools">
             <button
+              ref={openDrawerRef}
               type="button"
               className="btn btn--sm btn--on-dark"
-              aria-pressed={manualShot === null}
-              onClick={() => setManualShot(null)}
+              aria-expanded={drawerOpen}
+              aria-controls="debate-transcript"
+              onClick={() => setDrawerOpen(true)}
             >
-              Otomatik
+              Tam döküm
             </button>
-            {(Object.keys(SHOT_LABELS) as Shot[]).map((s) => (
-              <button
-                key={s}
-                type="button"
-                className="btn btn--sm btn--on-dark"
-                aria-pressed={manualShot === s}
-                onClick={() => setManualShot(s)}
-              >
-                {SHOT_LABELS[s]}
-              </button>
-            ))}
+            <CameraMenu
+              manualShot={manualShot}
+              onShot={setManualShot}
+              threeD={stage3d.available ? stage3d.enabled : undefined}
+              onThreeD={stage3d.set}
+              onReplayIntro={
+                mode === 'live' && !busy && !intro ? () => setIntro({ beat: 0, leaving: false }) : undefined
+              }
+            />
           </div>
-        </div>
+        </footer>
 
         <aside
           id="debate-transcript"
@@ -528,100 +498,77 @@ export function DebateStage({
   );
 }
 
-function citationOf(turn: Session['turns'][number]): string | undefined {
-  const cite = turn.citations[0];
-  if (!cite) return undefined;
-  return ['Kaynak konuşma · ParlaMint-TR', cite.speaker, cite.date].filter(Boolean).join(' · ');
+/** 3B salon çizilemezse (WebGL bağlamı kurulamadı vb.) düz sahneye düşülür. */
+class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
 }
 
-/** Taraf seçmeden önce Çalışma Salonu'na geçiş: her tez için Meclis kaydı ve seçilmiş alıntılar. */
-function PrepareLinks({ topicId }: { topicId: string }) {
-  const { gameId } = useParams();
-  const url = (side: Side) =>
-    `/calisma/ara?${new URLSearchParams({ oyun: topicId, tez: side, ...(gameId ? { oyun_id: gameId } : {}) })}`;
+/** Evre değişince sahnenin ortasında kısa süre görünen başlık: akışın nerede olduğunu söyler. */
+function PhaseCue({ session, mode, busy }: { session: Session; mode: 'live' | 'verdict'; busy: Busy }) {
+  let phase: string | null = null;
+  if (mode === 'verdict') phase = 'Karar';
+  else if (session.status === 'choosing_side') phase = 'Kürsünüzü seçin';
+  else if (busy === 'evaluate') phase = 'Hakem değerlendiriyor';
+  else if (EVALUATION_STATUSES.includes(session.status)) phase = 'Konuşmalar tamamlandı';
+  else if (session.status === 'awaiting_player') phase = 'Söz sizde';
+  else if (session.status === 'awaiting_opponent' || busy === 'opponent') phase = 'Rakip kürsüde';
+  if (!phase) return null;
   return (
-    <p className="dstage__prep">
-      Önce hazırlanın:{' '}
-      {SIDES.map((side, i) => (
-        <span key={side}>
-          {i > 0 && ' · '}
-          <Link to={url(side)}>{SIDE_LABELS[side]} tez için kaynaklar</Link>
-        </span>
-      ))}
+    <p className="dstage__cue" key={`${session.session_no}-${phase}`} aria-hidden="true">
+      {phase}
     </p>
   );
 }
 
-function Subtitle({ text, source, children }: { text: string; source?: string; children?: ReactNode }) {
-  return (
-    <div className="dstage__subs" key={text}>
-      <q>{text}</q>
-      {source && <small>{source}</small>}
-      {children}
-    </div>
-  );
-}
-
+/**
+ * Tez kartı: kartın tamamı bir düğme. Konuşma sırası noktalarla gösterilir (siz bordo, rakip krem):
+ * lehinde açılışı siz yaparsınız, aleyhinde kapanışı.
+ */
 function SideCard({
   session,
   side,
+  picked,
   disabled,
   onChoose,
-  style,
 }: {
   session: Session;
   side: Side;
+  picked: Side | null;
   disabled: boolean;
   onChoose?: (side: Side) => void;
-  style?: CSSProperties;
 }) {
+  const saving = disabled && picked === side;
   return (
     <button
       type="button"
-      className={cx('dstage__plaque', side === 'against' && 'is-against')}
-      style={style}
+      className={cx('side-card', `is-${side}`, saving && 'is-picked', disabled && picked && picked !== side && 'is-dimmed')}
       disabled={disabled || !onChoose}
+      aria-busy={saving}
       onClick={() => onChoose?.(side)}
     >
-      <small>{SIDE_LABELS[side]}</small>
-      {session.topic.positions[side]}
-      <em>{side === 'for' ? 'İlk sözü siz alırsınız' : 'Rakip açılışı yapar, siz kapanışı'}</em>
+      <span className="side-card__label">{SIDE_LABELS[side]}</span>
+      <span className="side-card__thesis">{session.topic.positions[side]}</span>
+      <span className="side-card__order">
+        <span className="side-card__dots" aria-hidden="true">
+          {turnOrder(session.max_rounds, side).map((speaker, i) => (
+            <i key={i} className={`is-${speaker}`} />
+          ))}
+        </span>
+        {side === 'for' ? 'İlk sözü siz alırsınız' : 'Rakip açılışı yapar, siz kapanışı'}
+      </span>
+      <span className="side-card__cta">
+        {saving ? 'Kaydediliyor…' : 'Bu kürsüye çık'}
+        {!saving && <i aria-hidden="true">→</i>}
+      </span>
     </button>
   );
 }
 
-function Podium({
-  x,
-  label,
-  active,
-  opponent = false,
-  speaking = false,
-}: {
-  x: number;
-  label: string;
-  active: boolean;
-  opponent?: boolean;
-  speaking?: boolean;
-}) {
-  return (
-    <div
-      className={cx('dstage__pod', opponent && 'dstage__pod--opponent', active && 'is-on')}
-      style={{ left: x }}
-    >
-      <svg className="dstage__person" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-        <circle cx="60" cy="34" r="26" />
-        <path d="M8 122 Q12 72 60 68 Q108 72 112 122Z" />
-      </svg>
-      <div className="dstage__desk">
-        <span className="dstage__plate">{label}</span>
-        {speaking && (
-          <span className="dstage__voice" aria-hidden="true">
-            {Array.from({ length: 7 }, (_, i) => (
-              <i key={i} />
-            ))}
-          </span>
-        )}
-      </div>
-    </div>
-  );
-}

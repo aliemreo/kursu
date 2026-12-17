@@ -1,17 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Alert } from '../../components/ui/Alert';
-import { Button } from '../../components/ui/Button';
-import { RevealTitle } from '../../components/ui/Reveal';
+import { LogoMark } from '../../components/ui/KursuLogo';
+import { Reveal, RevealTitle } from '../../components/ui/Reveal';
 import { ErrorState, LoadingState } from '../../components/ui/StateViews';
 import { useAsync } from '../../hooks/useAsync';
 import { cx } from '../../lib/cx';
 import { toUserMessage } from '../../lib/errors';
 import { api } from '../../services';
 import type { Topic } from '../../types/api';
+import { prefersReducedMotion } from '../debate/stage/useStage3D';
 
 const RECOMMENDED_SESSIONS = 3;
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+/** Başlat'tan sonra sahneye geçişin (perde) süresi; oturum girişi koyu zeminle devam eder. */
+const CURTAIN_MS = 700;
 
 type Mode = 'random' | 'choose';
 
@@ -32,28 +35,12 @@ function roman(index: number): string {
   return ROMAN[index] ?? String(index + 1);
 }
 
-function TopicCardBody({ topic, no }: { topic: Topic; no: string }) {
-  return (
-    <>
-      <span className="topic-card__no">{no}</span>
-      <span className="topic-card__title">{topic.title}</span>
-      <span className="topic-card__summary">{topic.motion}</span>
-      <span className="topic-card__positions">
-        <span>
-          <strong>Lehinde:</strong> {topic.positions.for}
-        </span>
-        <span>
-          <strong>Aleyhinde:</strong> {topic.positions.against}
-        </span>
-      </span>
-    </>
-  );
-}
-
 /**
  * Yeni oyun ekranı. Oyuncu ya oturum sayısını seçer ve sistem en az oynadığı konuları atar, ya da
  * konuları kendisi seçer; seçim sırası oturum sırasıdır (contracts/openapi.yaml 0.8.0, POST /games).
  * Taraf her oturumun başında seçilir.
+ * Görünüm sitenin eskiz diliyle: gündem kâğıdı bandı, hap seçiciler, açık gündem listesi (seçim
+ * modunda satırlar seçilebilir), oyunun yolu ve sahneye açılan perde.
  */
 export function TopicSelectPage() {
   const navigate = useNavigate();
@@ -68,6 +55,11 @@ export function TopicSelectPage() {
   const [chosen, setChosen] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [curtain, setCurtain] = useState<CSSProperties | null>(null);
+  const startRef = useRef<HTMLButtonElement>(null);
+  const leaveTimer = useRef<number>();
+
+  useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
 
   useEffect(() => {
     if (config && sessionCount === null) {
@@ -94,7 +86,18 @@ export function TopicSelectPage() {
       const game = await api.createGame(
         mode === 'choose' ? { session_count: count, topic_ids: chosen } : { session_count: count },
       );
-      navigate(`/games/${game.id}`);
+      const target = `/games/${game.id}`;
+      if (prefersReducedMotion()) {
+        navigate(target);
+        return;
+      }
+      // Perde düğmeden açılır ve ekranı koyuya boyar; sahnenin girişi aynı koyu zeminden başlar.
+      const box = startRef.current?.getBoundingClientRect();
+      setCurtain({
+        '--x': `${box ? box.left + box.width / 2 : window.innerWidth / 2}px`,
+        '--y': `${box ? box.top + box.height / 2 : window.innerHeight / 2}px`,
+      } as CSSProperties);
+      leaveTimer.current = window.setTimeout(() => navigate(target), CURTAIN_MS);
     } catch (err) {
       setSubmitError(toUserMessage(err));
       setSubmitting(false);
@@ -107,157 +110,277 @@ export function TopicSelectPage() {
         (_, i) => config.min_sessions + i,
       )
     : [];
+  const chosenTopics = chosen
+    .map((id) => topics?.find((t) => t.id === id))
+    .filter((t): t is Topic => Boolean(t));
 
   return (
-    <div className="stack-lg narrow">
-      <header className="page-header">
-        <p className="eyebrow">Yeni oyun</p>
-        <RevealTitle className="display display--ink" text="Hangi konuları tartışmak istersiniz?" />
-        <p className="lead lead--ink">
-          Her oturumda katalogdan farklı bir konu tartışılır. Konuları kendiniz seçebilir ya da
-          seçimi bize bırakabilirsiniz. Tarafınızı oturum başında seçersiniz.
-        </p>
-      </header>
+    <div className="page newgame">
+      <section
+        className="newgame__band bleed surface-dark chamber-band chamber-band--agenda"
+        aria-labelledby="newgame-title"
+      >
+        <div className="newgame__head">
+          <p className="eyebrow eyebrow--gold">Yeni oyun</p>
+          <RevealTitle
+            id="newgame-title"
+            className="display"
+            text="Hangi konuları tartışmak istersiniz?"
+          />
+          <p className="lead">
+            Her oturumda gündemden farklı bir konu tartışılır. Konuları kendiniz seçebilir ya da
+            seçimi bize bırakabilirsiniz. Tarafınızı oturum başında seçersiniz.
+          </p>
+        </div>
+      </section>
 
-      {loading && <LoadingState label="Oyun ayarları yükleniyor…" />}
-      {error && <ErrorState message={error} onRetry={reload} />}
+      <div className="newgame__body narrow">
+        {loading && <LoadingState label="Oyun ayarları yükleniyor…" />}
+        {error && <ErrorState message={error} onRetry={reload} />}
 
-      {config && (
-        <section className="card stack" aria-labelledby="mode-title">
-          <h2 id="mode-title" className="section-title">
-            Konular nasıl seçilsin?
-          </h2>
-          <div className="mode-picker" role="radiogroup" aria-labelledby="mode-title">
-            {MODES.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                role="radio"
-                aria-checked={mode === option.id}
-                className={cx(
-                  'mode-picker__option',
-                  mode === option.id && 'mode-picker__option--selected',
-                )}
-                onClick={() => setMode(option.id)}
-                disabled={submitting}
-              >
-                <span className="mode-picker__title">{option.title}</span>
-                <span className="mode-picker__hint">{option.hint}</span>
-              </button>
-            ))}
-          </div>
-
-          {mode === 'random' && (
-            <>
-              <h3 id="count-title" className="section-title">
-                Oturum sayısı
-              </h3>
-              <div className="count-picker" role="radiogroup" aria-labelledby="count-title">
-                {options.map((n) => (
+        {config && (
+          <Reveal>
+            <section className="newgame__count" aria-labelledby="mode-title">
+              <h2 id="mode-title" className="newgame__label">
+                Konular nasıl seçilsin?
+              </h2>
+              <div className="mode-pills" role="radiogroup" aria-labelledby="mode-title">
+                {MODES.map((option) => (
                   <button
-                    key={n}
+                    key={option.id}
                     type="button"
                     role="radio"
-                    aria-checked={sessionCount === n}
-                    className={cx(
-                      'count-picker__option',
-                      sessionCount === n && 'count-picker__option--selected',
-                    )}
-                    onClick={() => setSessionCount(n)}
+                    aria-checked={mode === option.id}
+                    className={cx('mode-pills__option', mode === option.id && 'is-selected')}
+                    onClick={() => setMode(option.id)}
                     disabled={submitting}
                   >
-                    <span className="count-picker__value">{n}</span>
-                    {n === RECOMMENDED_SESSIONS && (
-                      <span className="count-picker__tag">Önerilen</span>
-                    )}
+                    <span className="mode-pills__title">{option.title}</span>
+                    <span className="mode-pills__hint">{option.hint}</span>
                   </button>
                 ))}
               </div>
-            </>
-          )}
 
-          {mode === 'choose' && (
-            <p className="muted" aria-live="polite">
-              {chosen.length === 0
-                ? `Aşağıdan en az ${config.min_sessions}, en fazla ${config.max_sessions} konu seçin.`
-                : `${chosen.length} konu seçildi${full ? ' · en fazla bu kadar seçebilirsiniz' : ''}.`}
-            </p>
-          )}
+              {mode === 'random' && (
+                <>
+                  <h3 id="count-title" className="newgame__label newgame__label--sub">
+                    Oturum sayısı
+                  </h3>
+                  <div className="count-pills" role="radiogroup" aria-labelledby="count-title">
+                    {options.map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        role="radio"
+                        aria-checked={sessionCount === n}
+                        className={cx('count-pills__option', sessionCount === n && 'is-selected')}
+                        onClick={() => setSessionCount(n)}
+                        disabled={submitting}
+                      >
+                        {n}
+                        {n === RECOMMENDED_SESSIONS && (
+                          <span className="count-pills__tag">Önerilen</span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
 
-          {count !== null && count > 0 && (
-            <ul className="summary-list" aria-label="Oyun özeti">
-              <li>
-                <strong>{count}</strong> farklı konu
-              </li>
-              <li>
-                <strong>{count * config.rounds_per_session}</strong> argüman yazacaksınız
-              </li>
-              <li>
-                Argüman başına en fazla <strong>{config.max_turn_length}</strong> karakter
-              </li>
-            </ul>
-          )}
-        </section>
-      )}
+              {mode === 'choose' && (
+                <p className="newgame__hint" aria-live="polite">
+                  {chosen.length === 0
+                    ? `Aşağıdaki gündemden en az ${config.min_sessions}, en fazla ${config.max_sessions} konu seçin.`
+                    : `${chosen.length} konu seçildi${full ? ' · en fazla bu kadar seçebilirsiniz' : ''}.`}
+                </p>
+              )}
 
-      {topics && mode === 'choose' && (
-        <section className="card stack" aria-labelledby="topics-title">
-          <h2 id="topics-title" className="section-title">
-            Konu kataloğu <span className="muted">· {topics.length} konu</span>
-          </h2>
-          <div className="topic-grid">
-            {topics.map((topic, index) => {
-              const order = chosen.indexOf(topic.id);
-              const selected = order >= 0;
-              return (
-                <button
-                  key={topic.id}
-                  type="button"
-                  aria-pressed={selected}
-                  className={cx(
-                    'topic-card',
-                    'topic-card--selectable',
-                    selected && 'topic-card--selected',
-                  )}
-                  onClick={() => toggleTopic(topic.id)}
-                  disabled={submitting || (!selected && full)}
-                >
-                  <TopicCardBody topic={topic} no={selected ? `${order + 1}. oturum` : roman(index)} />
-                </button>
-              );
-            })}
+              {count !== null && count > 0 && (
+                <>
+                  <SessionPath
+                    count={count}
+                    rounds={config.rounds_per_session}
+                    titles={mode === 'choose' ? chosenTopics.map((t) => t.title) : undefined}
+                  />
+                  <p className="newgame__summary" aria-live="polite">
+                    {count} farklı konu · {count * config.rounds_per_session} argüman · argüman
+                    başına en fazla {config.max_turn_length} karakter
+                  </p>
+                </>
+              )}
+            </section>
+          </Reveal>
+        )}
+
+        {topics && (
+          <Reveal delay={120}>
+            <section className="agenda" aria-labelledby="agenda-title">
+              <div className="agenda__head">
+                <h2 id="agenda-title" className="newgame__label">
+                  Gündemdeki konular
+                </h2>
+                <span className="muted">
+                  {topics.length} konu ·{' '}
+                  {mode === 'choose'
+                    ? 'seçim sıranız oturum sırasıdır'
+                    : 'en az oynadıklarınız önce gelir'}
+                </span>
+              </div>
+              <ol className="agenda__list">
+                {topics.map((topic, index) => (
+                  <AgendaItem
+                    key={topic.id}
+                    topic={topic}
+                    no={roman(index)}
+                    order={mode === 'choose' ? chosen.indexOf(topic.id) : null}
+                    disabled={submitting || (full && !chosen.includes(topic.id))}
+                    onToggle={() => toggleTopic(topic.id)}
+                  />
+                ))}
+              </ol>
+            </section>
+          </Reveal>
+        )}
+
+        {submitError && <Alert tone="error">{submitError}</Alert>}
+
+        {config && (
+          <div className="newgame__actions">
+            <button
+              ref={startRef}
+              type="button"
+              className="stage-cta"
+              onClick={handleCreate}
+              disabled={!ready || submitting || !!curtain}
+              aria-busy={submitting}
+            >
+              {submitting
+                ? 'Oyun hazırlanıyor…'
+                : ready
+                  ? `${count} oturumlu oyunu başlat`
+                  : 'Konu seçin'}
+            </button>
+            <Link to="/" className="newgame__cancel">
+              Vazgeç
+            </Link>
           </div>
-        </section>
-      )}
+        )}
+      </div>
 
-      {topics && mode === 'random' && (
-        <details className="card disclosure">
-          <summary>
-            <span>Konu kataloğu</span>
-            <span className="muted">{topics.length} konu · en az oynadıklarınız önce gelir</span>
-          </summary>
-          <div className="topic-grid">
-            {topics.map((topic, index) => (
-              <article key={topic.id} className="topic-card topic-card--static">
-                <TopicCardBody topic={topic} no={roman(index)} />
-              </article>
-            ))}
-          </div>
-        </details>
-      )}
-
-      {submitError && <Alert tone="error">{submitError}</Alert>}
-
-      {config && (
-        <div className="action-bar">
-          <Link to="/" className="btn btn--ghost">
-            Vazgeç
-          </Link>
-          <Button className="btn--lg" onClick={handleCreate} disabled={!ready} loading={submitting}>
-            {ready ? `${count} oturumlu oyunu başlat` : 'Konu seçin'}
-          </Button>
+      {curtain && (
+        <div className="newgame__curtain" style={curtain} role="status">
+          <LogoMark className="newgame__curtain-mark" motion="loop" />
+          <span>Gündem hazırlanıyor…</span>
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Gündemdeki bir konu: numara, başlık ve önerge; "+" iki tarafın tezlerini açar. Seçim modunda
+ * (`order` sayı) satırın kendisi seçme düğmesidir ve seçilince oturum sırasını gösterir.
+ */
+function AgendaItem({
+  topic,
+  no,
+  order,
+  disabled,
+  onToggle,
+}: {
+  topic: Topic;
+  no: string;
+  order: number | null;
+  disabled: boolean;
+  onToggle: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const positionsId = `agenda-positions-${topic.id}`;
+  const selectable = order !== null;
+  const selected = selectable && order >= 0;
+  const body = (
+    <>
+      <span className="agenda__no">{selected ? `${order + 1}. oturum` : no}</span>
+      <span className="agenda__text">
+        <span className="agenda__title">{topic.title}</span>
+        <span className="agenda__motion">{topic.motion}</span>
+      </span>
+    </>
+  );
+
+  return (
+    <li className={cx('agenda__item', selected && 'is-selected')}>
+      <div className="agenda__row">
+        {selectable ? (
+          <button
+            type="button"
+            className="agenda__lead agenda__pick"
+            aria-pressed={selected}
+            onClick={onToggle}
+            disabled={disabled}
+          >
+            {body}
+          </button>
+        ) : (
+          <div className="agenda__lead">{body}</div>
+        )}
+        <button
+          type="button"
+          className="agenda__more"
+          aria-expanded={open}
+          aria-controls={positionsId}
+          aria-label="Lehinde ve aleyhinde tezleri göster"
+          onClick={() => setOpen((v) => !v)}
+        >
+          <span aria-hidden="true">+</span>
+        </button>
+      </div>
+      <dl id={positionsId} className="agenda__positions" hidden={!open}>
+        <div>
+          <dt>Lehinde</dt>
+          <dd>{topic.positions.for}</dd>
+        </div>
+        <div>
+          <dt>Aleyhinde</dt>
+          <dd>{topic.positions.against}</dd>
+        </div>
+      </dl>
+    </li>
+  );
+}
+
+/**
+ * Seçilen oyunun yolu: oturumlar sırayla, sonunda nihai skor. Sayı değiştikçe duraklar eklenir
+ * ya da çıkar; seçim modunda durakta seçilen konunun adı yazar. Oyun ekranındaki ilerleme
+ * şeridiyle aynı dil.
+ */
+function SessionPath({
+  count,
+  rounds,
+  titles,
+}: {
+  count: number;
+  rounds: number;
+  titles?: string[];
+}) {
+  return (
+    <ol className="session-path" aria-label={`${count} oturum, ardından nihai skor`}>
+      {Array.from({ length: count }, (_, i) => (
+        <li key={i} className="session-path__stop" style={{ '--i': i } as CSSProperties}>
+          <span className="session-path__dot" aria-hidden="true">
+            {roman(i)}
+          </span>
+          <span className="session-path__label">{i + 1}. oturum</span>
+          <span className="session-path__meta">
+            {titles?.[i] ?? `${rounds} tur · en az oynanan konu`}
+          </span>
+        </li>
+      ))}
+      <li className="session-path__stop session-path__stop--end">
+        <span className="session-path__dot" aria-hidden="true" />
+        <span className="session-path__label">Nihai skor</span>
+        <span className="session-path__meta">sıralamaya girer</span>
+      </li>
+    </ol>
   );
 }

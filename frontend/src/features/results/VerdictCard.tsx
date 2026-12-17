@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { cx } from '../../lib/cx';
 import {
   CATEGORY_LABELS,
@@ -16,10 +17,18 @@ interface VerdictCardProps {
   playerSide: Side | null;
   /** Karar ilk kez açıklanıyorsa daha belirgin gösterilir. */
   highlight?: boolean;
+  /** Oturumun konuşma metni (sonuç sayfası); varsa kartın üçüncü bölümü olur. */
+  transcript?: ReactNode;
 }
 
 /** Bir oturumun iki aşamalı hakem kararı: niteliksel değerlendirme ve metrik değişimleri. */
-export function VerdictCard({ verdict, topicTitle, playerSide, highlight = false }: VerdictCardProps) {
+export function VerdictCard({
+  verdict,
+  topicTitle,
+  playerSide,
+  highlight = false,
+  transcript,
+}: VerdictCardProps) {
   const { qualitative } = verdict;
   const titleId = `verdict-${verdict.session_no}`;
 
@@ -110,6 +119,15 @@ export function VerdictCard({ verdict, topicTitle, playerSide, highlight = false
           ))}
         </ul>
       </section>
+
+      {transcript && (
+        <section className="verdict__stage" aria-label="3. bölüm: konuşma metni">
+          <p className="verdict__stage-title">
+            <span className="verdict__step">3</span> Konuşma metni
+          </p>
+          {transcript}
+        </section>
+      )}
 
       <p className="verdict__footer">
         Kurgusal oyun sonucu; gerçek politika etkileri hakkında tahmin değildir · Hakem:{' '}

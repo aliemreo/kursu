@@ -80,7 +80,7 @@ describe('Çalışma Salonu', () => {
     expect(screen.getByText(/Metinler tutanaktaki gibidir, kısaltılmaz ve düzeltilmez/)).toBeInTheDocument();
 
     await user.click(within(govHits[0]).getByRole('button', { name: 'Kartlarıma ekle' }));
-    expect(await within(govHits[0]).findByRole('button', { name: '✓ Kartlarımda' })).toBeDisabled();
+    expect(await within(govHits[0]).findByRole('button', { name: 'Kartlarımda' })).toBeDisabled();
     expect(screen.getByRole('link', { name: 'Kartlarım (1)' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('link', { name: 'Kartlarım (1)' }));
@@ -150,6 +150,41 @@ describe('Çalışma Salonu', () => {
       '/games/7f0c3a1e-2b4d-4c6e-8f10-123456789abc',
     );
     expect(screen.getByLabelText('Konu')).toHaveValue('transportation');
+  });
+
+  it('filters by legislative term or years and clears every filter at once', async () => {
+    await loginDemo();
+    const user = userEvent.setup();
+    const search = vi.spyOn(mockApi, 'searchResearch');
+    renderAt('/calisma/ara?q=' + encodeURIComponent('asgari ücret'));
+
+    const filters = await screen.findByRole('form', { name: 'Filtreler' }, SEARCH_TIMEOUT);
+    expect(within(filters).getByRole('button', { name: 'Tümü' })).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(within(filters).getByRole('button', { name: /26\. Dönem/ }));
+    await waitFor(() =>
+      expect(search).toHaveBeenLastCalledWith(
+        expect.objectContaining({ date_from: '2015-11-17', date_to: '2018-07-06' }),
+      ),
+    );
+    expect(within(filters).getByRole('button', { name: /26\. Dönem/ })).toHaveAttribute('aria-pressed', 'true');
+
+    await user.selectOptions(within(filters).getByLabelText('Başlangıç yılı'), '2019');
+    await waitFor(() =>
+      expect(search).toHaveBeenLastCalledWith(
+        expect.objectContaining({ date_from: '2018-01-01', date_to: '2019-12-31' }),
+      ),
+    );
+
+    await user.click(within(filters).getByRole('button', { name: 'İktidar' }));
+    expect(within(filters).getByText(/2 filtre açık/)).toBeInTheDocument();
+    await user.click(within(filters).getByRole('button', { name: 'Temizle' }));
+    await waitFor(() =>
+      expect(search).toHaveBeenLastCalledWith(
+        expect.objectContaining({ date_from: undefined, date_to: undefined, side: undefined }),
+      ),
+    );
+    expect(within(filters).queryByText(/filtre açık/)).not.toBeInTheDocument();
   });
 
   it('answers the question above the results, with sources that open the speech', async () => {

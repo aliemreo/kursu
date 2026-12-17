@@ -1,7 +1,10 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MOCK_GAME_CONFIG, MOCK_TOPICS } from '../../mocks/mockData';
+import { tokenStorage } from '../../lib/tokenStorage';
+import { mockApi } from '../../mocks/mockApi';
+import { DEMO_USER, MOCK_GAME_CONFIG, MOCK_TOPICS } from '../../mocks/mockData';
 import { api } from '../../services';
 import type { Game } from '../../types/api';
 import { TopicSelectPage } from './TopicSelectPage';
@@ -72,5 +75,59 @@ describe('TopicSelectPage', () => {
     expect(topicCard(first.title)).toHaveAttribute('aria-pressed', 'false');
     expect(topicCard(third.title)).toBeEnabled();
     expect(screen.getByRole('button', { name: '1 oturumlu oyunu başlat' })).toBeEnabled();
+  });
+});
+
+function renderWithRoutes() {
+  return render(
+    <MemoryRouter initialEntries={['/games/new']}>
+      <Routes>
+        <Route path="/games/new" element={<TopicSelectPage />} />
+        <Route path="/games/:id" element={<p>Oyun ekranı</p>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+describe('Yeni oyun: görünüm ve sahneye geçiş', () => {
+  beforeEach(async () => {
+    tokenStorage.clear();
+    window.localStorage.clear();
+    const result = await mockApi.login({ email: DEMO_USER.email, password: DEMO_USER.password });
+    tokenStorage.set(result.access_token);
+  });
+
+  it('preselects the recommended count and updates the summary and the button', async () => {
+    const user = userEvent.setup();
+    renderWithRoutes();
+    const three = await screen.findByRole('radio', { name: /3/ });
+    expect(three).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByText(/3 farklı konu/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: '2' }));
+    expect(screen.getByRole('radio', { name: '2' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByText(/2 farklı konu/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '2 oturumlu oyunu başlat' })).toBeInTheDocument();
+  });
+
+  it('lists the agenda openly and reveals both positions of a topic', async () => {
+    const user = userEvent.setup();
+    renderWithRoutes();
+    const [more] = await screen.findAllByRole('button', {
+      name: 'Lehinde ve aleyhinde tezleri göster',
+    });
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    await user.click(more);
+    expect(more).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getAllByText('Lehinde')[0]).toBeVisible();
+  });
+
+  it('creates the game and goes to the stage', async () => {
+    const user = userEvent.setup();
+    renderWithRoutes();
+    await user.click(await screen.findByRole('button', { name: /oturumlu oyunu başlat/ }));
+    // Perde kapanır, ardından oyun ekranına geçilir.
+    expect(await screen.findByRole('status')).toHaveTextContent('Gündem hazırlanıyor');
+    expect(await screen.findByText('Oyun ekranı', {}, { timeout: 3000 })).toBeInTheDocument();
   });
 });

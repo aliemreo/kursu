@@ -12,15 +12,20 @@ import { PERFORMANCE_WEIGHT } from '../../lib/score';
 import { api } from '../../services';
 import type { GameResults, Metric } from '../../types/api';
 import { MetricHistoryChart } from './MetricHistoryChart';
+import { SessionTranscript } from './SessionTranscript';
 import { VerdictCard } from './VerdictCard';
 
-/** Sonuçlar ve her oturumun ayrıntılı hakem kararı birlikte yüklenir. */
+/**
+ * Sonuçlar, her oturumun ayrıntılı hakem kararı ve oyunun kendisi birlikte yüklenir; konuşma metni
+ * oyunun `sessions[].turns` alanından gelir (#48, sözleşme değişikliği yok).
+ */
 async function loadResults(gameId: string) {
-  const results = await api.getResults(gameId);
+  const [results, game] = await Promise.all([api.getResults(gameId), api.getGame(gameId)]);
   const verdicts = await Promise.all(
     results.sessions.map((s) => api.getVerdict(gameId, s.session_no)),
   );
-  return { results, verdicts };
+  const turns = new Map(game.sessions.map((s) => [s.session_no, s.turns]));
+  return { results, verdicts, turns };
 }
 
 function headline(wins: number, losses: number): string {
@@ -46,7 +51,7 @@ export function ResultsPage() {
   }
   if (!data) return null;
 
-  const { results, verdicts } = data;
+  const { results, verdicts, turns } = data;
   const wins = results.sessions.filter((s) => s.winner === 'player').length;
   const losses = results.sessions.length - wins;
 
@@ -128,6 +133,12 @@ export function ResultsPage() {
               verdict={verdicts[index]}
               topicTitle={session.topic_title}
               playerSide={session.player_side}
+              transcript={
+                <SessionTranscript
+                  turns={turns.get(session.session_no) ?? []}
+                  evidence={verdicts[index].qualitative.evidence}
+                />
+              }
             />
           </Reveal>
         ))}

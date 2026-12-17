@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { RevealTitle } from '../ui/Reveal';
-import { VavMark } from '../ui/VavMark';
+import { PodiumMark } from '../ui/PodiumMark';
 import { Colonnade } from './Colonnade';
+import { LogoMark, LogoWordmark } from '../ui/KursuLogo';
 
 interface AuthLayoutProps {
   title: string;
@@ -27,14 +28,15 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
         <Colonnade className="auth-stage__arch" />
         <div className="auth-stage__top">
           <div className="brand brand--inverse">
-            <span className="brand__mark">K</span>
-            <span className="brand__name">Kürsü</span>
+            <LogoMark className="brand__logo" motion="intro" />
+            <LogoWordmark className="brand__word" />
+            <span className="visually-hidden">Kürsü</span>
           </div>
           <span className="auth-stage__meta">Parlamento münazara oyunu</span>
         </div>
 
         <div className="auth-stage__body">
-          <VavMark caption="Söz sende" size="lg" />
+          <PodiumMark caption="Söz sende" size="lg" />
           <RevealTitle as="h2" className="display" text="Tezini savun, hakemi ikna et." />
           <ol className="auth-steps">
             {STEPS.map((step, index) => (

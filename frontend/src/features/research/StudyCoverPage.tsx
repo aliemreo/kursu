@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { Colonnade } from '../../components/layout/Colonnade';
 import { Reveal, RevealTitle } from '../../components/ui/Reveal';
 import { ErrorState } from '../../components/ui/StateViews';
 import { studyUrl } from '../../lib/research';
@@ -30,10 +29,9 @@ export function StudyCoverPage() {
 
   return (
     <div className="page study">
-      <section className="stage bleed surface-dark study-hero" aria-labelledby="study-title">
-        <Colonnade className="stage__arch" />
+      {/* Başlık bandında tutanak arşivinin eskizi: kaydın okunduğu yer. */}
+      <section className="stage bleed surface-dark chamber-band chamber-band--archive study-hero" aria-labelledby="study-title">
         <div className="container study-hero__inner">
-          <FlankCard side="İktidar" className="study-hero__flank--left" />
           <div className="study-hero__center">
             <p className="eyebrow eyebrow--gold">Çalışma Salonu</p>
             <RevealTitle id="study-title" className="display" text="Kürsüye çıkmadan önce tutanağa bakın." />
@@ -46,7 +44,6 @@ export function StudyCoverPage() {
               100 bini aşkın konuşma · Haziran 2011 – Kasım 2022 · TBMM Genel Kurulu
             </p>
           </div>
-          <FlankCard side="Muhalefet" className="study-hero__flank--right" />
         </div>
       </section>
 
@@ -99,15 +96,15 @@ export function StudyCoverPage() {
         </ol>
         <div className="study-cta">
           {user ? (
-            <Link className="btn btn--secondary" to="/calisma/kartlar">
+            <Link className="pill-btn" to="/calisma/kartlar">
               Kartlarım{cards.length > 0 && ` (${cards.length})`}
             </Link>
           ) : (
             <>
-              <Link className="btn btn--primary" to="/login" state={{ from: '/calisma' }}>
+              <Link className="stage-cta stage-cta--sm" to="/login" state={{ from: '/calisma' }}>
                 Giriş yap ve sor
               </Link>
-              <Link className="btn btn--ghost" to="/register">
+              <Link className="pill-btn" to="/register">
                 Hesap oluştur
               </Link>
             </>
@@ -116,20 +113,6 @@ export function StudyCoverPage() {
       </section>
 
       <StudyNotes />
-    </div>
-  );
-}
-
-/** Kahramanın iki yanında iki tarafın soluk kartı; yalnızca süs, gerçek alıntı içermez. */
-function FlankCard({ side, className }: { side: string; className: string }) {
-  return (
-    <div className={`study-hero__flank ${className}`} aria-hidden="true">
-      <span className="study-hero__flank-side">{side}</span>
-      <span className="study-hero__flank-quote">«</span>
-      <span className="skeleton" />
-      <span className="skeleton" />
-      <span className="skeleton skeleton--mid" />
-      <span className="study-hero__flank-meta" />
     </div>
   );
 }

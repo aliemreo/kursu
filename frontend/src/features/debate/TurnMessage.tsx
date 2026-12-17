@@ -7,9 +7,11 @@ interface TurnMessageProps {
   number: number;
   /** Sunucu yanıtı beklenen, henüz kaydedilmemiş argüman. */
   pending?: boolean;
+  /** Konuşmanın altında kısa bir not, ör. sonuç sayfasında hakemin alıntı yaptığı konuşma. */
+  note?: string;
 }
 
-export function TurnMessage({ turn, number, pending = false }: TurnMessageProps) {
+export function TurnMessage({ turn, number, pending = false, note }: TurnMessageProps) {
   const isPlayer = turn.speaker === 'player';
 
   return (
@@ -25,6 +27,7 @@ export function TurnMessage({ turn, number, pending = false }: TurnMessageProps)
           <span>{pending ? 'Gönderiliyor…' : `Konuşma ${number}`}</span>
         </div>
         <p className="turn__bubble">{turn.text}</p>
+        {note && <p className="turn__note">{note}</p>}
         {turn.citations.length > 0 && (
           <ul className="citations" aria-label="Kaynak konuşmalar (ParlaMint-TR)">
             {turn.citations.map((citation) => (
