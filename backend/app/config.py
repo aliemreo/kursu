@@ -54,6 +54,9 @@ class Settings(BaseSettings):
     # a hosted server that scales to zero when idle is loading the model before the opponent
     # is needed. For llama-server: the endpoint's /health. Empty: off.
     opponent_warmup_url: str = ""
+    # Ask the judge's model whether each opponent reply argues for the opponent's side, and try
+    # again when it does not (app/ai/side_check.py, ADR 0021). Needs the openai-compatible judge.
+    opponent_side_check: bool = True
     # json_schema makes the server enforce the answer's structure; json_object is for servers
     # or models without it, where the prompt alone describes the structure.
     judge_output: Literal["json_schema", "json_object"] = "json_schema"
@@ -63,7 +66,7 @@ class Settings(BaseSettings):
     # Points the code adds to the player's total of the judge's scores (four criteria, 4-40 per
     # side) before it decides the winner, so that the player wins a debate that is even or nearly
     # even (ADR 0016). The model never sees it. 0 turns it off; ties still go to the player.
-    judge_player_bonus: int = Field(default=2, ge=0, le=10)
+    judge_player_bonus: int = Field(default=4, ge=0, le=10)
     jwt_secret: str = DEV_JWT_SECRET
     jwt_expire_minutes: int = 1440
     # Email (the verification link after registration). "console" writes every email to the
@@ -81,6 +84,7 @@ class Settings(BaseSettings):
     # Where the web client runs; the verification link opens it at /verify-email.
     frontend_base_url: str = "http://localhost:5173"
     email_verification_expire_hours: PositiveInt = 24
+    password_reset_expire_minutes: PositiveInt = 30
     # AI calls: an adapter gives up on one try after ai_timeout_seconds, and a failed opponent
     # reply is tried opponent_retries more times. Together they stay below the frontend's
     # 120 s request timeout (45 s x 2 tries = 90 s).

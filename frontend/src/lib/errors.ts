@@ -20,6 +20,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   GAME_NOT_FOUND: 'Oyun bulunamadı.',
   SESSION_NOT_FOUND: 'Oturum bulunamadı.',
   INVALID_SESSION_COUNT: 'Oturum sayısı izin verilen aralığın dışında.',
+  INVALID_TOPICS: 'Her oturum için katalogdan farklı bir konu seçin.',
   SIDE_ALREADY_CHOSEN: 'Bu oturum için taraf zaten seçilmiş.',
   NOT_YOUR_TURN: 'Şu anda söz sırası sizde değil.',
   SESSION_NOT_ACTIVE: 'Bu oturum şu anda bu işleme açık değil.',
@@ -37,6 +38,8 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
     'E-posta adresiniz henüz doğrulanmadı. Size gönderdiğimiz bağlantıyı açtıktan sonra giriş yapabilirsiniz.',
   INVALID_VERIFICATION_TOKEN:
     'Doğrulama bağlantısı geçersiz ya da süresi dolmuş. Aşağıdan yeni bir bağlantı isteyebilirsiniz.',
+  INVALID_RESET_TOKEN:
+    'Şifre yenileme bağlantısı geçersiz, süresi dolmuş ya da daha önce kullanılmış. Yeni bir bağlantı isteyin.',
 };
 
 /** `code` taşımayan backend yanıtları (ör. kayıt çakışmaları) için `detail` eşlemesi. */
@@ -64,7 +67,7 @@ const STATUS_MESSAGES: Record<number, string> = {
 const FIELD_MESSAGES: Record<string, string> = {
   email: 'E-posta adresi geçersiz. (.test gibi ayrılmış alan adları kabul edilmez.)',
   username: 'Kullanıcı adı 3-30 karakter olmalı; yalnızca harf, rakam, "_" ve "." içerebilir.',
-  password: 'Şifre en az 8 karakter olmalıdır.',
+  password: 'Şifre en az 7 karakter olmalı ve en az bir rakam içermelidir.',
   text: 'Argümanınız boş olamaz ve izin verilen uzunluğu aşamaz.',
   q: 'Arama metni 3 ile 300 karakter arasında olmalıdır.',
   date_from: 'Tarih geçersiz.',

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ERROR_MESSAGES, messageFor } from './errors';
 import { DEBATE_PERFORMANCE, finalScore } from './score';
 import { newUuid } from './uuid';
-import { isValidUsername, validateRegister } from './validation';
+import { isValidNewPassword, isValidUsername, validateRegister } from './validation';
 
 describe('validation', () => {
   it('follows the contract username rule', () => {
@@ -10,6 +10,18 @@ describe('validation', () => {
     expect(isValidUsername('ab')).toBe(false);
     expect(isValidUsername('çağrı')).toBe(false);
     expect(isValidUsername('a'.repeat(31))).toBe(false);
+  });
+
+  it('asks a new password for seven characters and a digit', () => {
+    // Made here instead of written out: secret scanners report password-like literals.
+    const made = (letters: number, digits = 0, digit = '1') => 'a'.repeat(letters) + digit.repeat(digits);
+    const arabicThree = String.fromCharCode(0x0663);
+
+    expect(isValidNewPassword(made(6, 1))).toBe(true);
+    expect(isValidNewPassword(made(0, 7))).toBe(true);
+    expect(isValidNewPassword(made(4, 2))).toBe(false); // six characters
+    expect(isValidNewPassword(made(8))).toBe(false); // no digit
+    expect(isValidNewPassword(made(0, 7, arabicThree))).toBe(false); // only 0-9 count, as in the backend
   });
 
   it('reports every invalid register field', () => {

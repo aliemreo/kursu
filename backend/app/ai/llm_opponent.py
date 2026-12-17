@@ -1,14 +1,14 @@
 """The opponent on a real model behind an OpenAI-compatible API (WBS-4.3).
 
 Built for the Kürsü v8 fine-tune (finetune/, ADR 0008), served for example by
-finetune/scripts/serve_v8.ps1, and sent the exact prompt v8 was trained with (v8_prompt.py).
-Known limits of that format:
-- v8 rebuts one speech. It gets only the player's last turn, not the earlier rounds.
-- Its prompt has no side or position: it argues against whatever the player said, and does
-  not defend the topic's position for its side.
-- It was not trained to open a debate, so the opening turn, when the opponent speaks first,
-  is the mock opponent's opening from the topic position.
-Sampling is not sent: the server's defaults apply (serve_v8.ps1 sets the evaluated ones).
+finetune/scripts/serve_v8.ps1 or finetune/deploy/modal_v8.py. It is sent the game prompt
+(v8_prompt.game_prompt, ADR 0021): the motion, both sides, its own last turn and the player's
+last turn. The training prompt alone had no side, and v8 then took the player's side whenever the
+player summed up the opponent's claims. The opening, when the opponent speaks first, is
+v8_prompt.opening_prompt.
+Sampling: the server's defaults apply (serve_v8.ps1 sets the evaluated ones), except the
+repetition penalty, which GAME_SAMPLING turns off: over the whole context it penalised common
+Turkish suffixes and doubled the misspelled and made-up words.
 """
 
 import logging
@@ -17,8 +17,16 @@ from collections.abc import Iterator
 
 from langchain_core.language_models import BaseChatModel
 
-from app.ai.opponent import MockOpponent, OpponentReply, OpponentRequest, OpponentUnavailable
-from app.ai.v8_prompt import CHAT_MAX_NEW, SYSTEM_PROMPT, cut_to_sentence, wrap
+from app.ai.opponent import OpponentReply, OpponentRequest, OpponentUnavailable
+from app.ai.v8_prompt import (
+    CHAT_MAX_NEW,
+    SYSTEM_PROMPT,
+    cut_to_sentence,
+    drop_echo,
+    fix_address,
+    game_prompt,
+    opening_prompt,
+)
 from app.config import settings
 
 logger = logging.getLogger(__name__)
@@ -26,6 +34,8 @@ logger = logging.getLogger(__name__)
 # Chat-template control tokens such as <|im_end|>: in a player's turn they could close the
 # user message and start a new one, so they are removed before the turn reaches the model.
 CONTROL_TOKEN = re.compile(r"<\|[^<>|]*\|>")
+# Sent with every request; measured on the staging sessions (ADR 0021). llama-server reads it.
+GAME_SAMPLING = {"repeat_penalty": 1.0}
 
 
 def reply_text(content: str) -> str:
@@ -57,24 +67,20 @@ class LLMOpponent:
                 api_key=api_key or "not-needed",
                 temperature=None,
                 max_tokens=CHAT_MAX_NEW,
+                extra_body=GAME_SAMPLING,
             )
         )
 
     def reply(self, request: OpponentRequest) -> OpponentReply:
         messages = self._messages(request)
-        if messages is None:
-            return MockOpponent().reply(request)
         try:
             answer = self.chat.invoke(messages)
         except Exception as exc:
             raise _unavailable(exc) from exc
-        return _final(answer.text)
+        return _final(answer.text, request)
 
     def stream(self, request: OpponentRequest) -> Iterator[str | OpponentReply]:
         messages = self._messages(request)
-        if messages is None:
-            yield from MockOpponent().stream(request)
-            return
         raw, shown = "", ""
         try:
             for chunk in self.chat.stream(messages):
@@ -86,16 +92,29 @@ class LLMOpponent:
                     shown = visible
         except Exception as exc:
             raise _unavailable(exc) from exc
-        yield _final(raw)
+        yield _final(raw, request)
 
     @staticmethod
-    def _messages(request: OpponentRequest) -> list[tuple[str, str]] | None:
-        """The v8 prompt for the player's last turn; None for the opening (module docstring)."""
-        speeches = [line.text for line in request.transcript if line.speaker == "player"]
-        if not speeches:
-            return None
-        speech = CONTROL_TOKEN.sub("", speeches[-1])
-        return [("system", SYSTEM_PROMPT), ("human", wrap(request.topic.title, speech))]
+    def _messages(request: OpponentRequest) -> list[tuple[str, str]]:
+        """The game prompt for the opponent's next turn (module docstring)."""
+        topic, side = request.topic, request.side
+        own = topic.positions.for_ if side == "for" else topic.positions.against
+        other = topic.positions.against if side == "for" else topic.positions.for_
+        player = [line.text for line in request.transcript if line.speaker == "player"]
+        if not player:
+            prompt = opening_prompt(topic.title, topic.motion, side, own, other)
+        else:
+            mine = [line.text for line in request.transcript if line.speaker == "opponent"]
+            prompt = game_prompt(
+                topic.title,
+                topic.motion,
+                side,
+                own,
+                other,
+                mine[-1] if mine else None,
+                CONTROL_TOKEN.sub("", player[-1]),
+            )
+        return [("system", SYSTEM_PROMPT), ("human", prompt)]
 
 
 def visible_so_far(raw: str) -> str:
@@ -115,8 +134,11 @@ def _unavailable(exc: Exception) -> OpponentUnavailable:
     return OpponentUnavailable("the model call failed")
 
 
-def _final(content: str) -> OpponentReply:
-    text = reply_text(content)
+def _final(content: str, request: OpponentRequest) -> OpponentReply:
+    player = [line.text for line in request.transcript if line.speaker == "player"]
+    text = fix_address(reply_text(content))
+    if player:
+        text = drop_echo(text, player[-1])
     if not text:
         raise OpponentUnavailable("the model gave no reply")
     return OpponentReply(text=text)

@@ -27,6 +27,8 @@ const METRIC_TOKENS: [string, string][] = [
   ['--night-600', '#4a1f29'],
   ['--side-gov-light', '#9bb9cc'],
   ['--muted', '#7a6a5c'],
+  // Katalog 3.0'da metrik sayısı arttı (main #56); on birinci çizgi de kendi rengini alır.
+  ['--ink', '#252321'],
 ];
 
 function tokens(): { lines: string[]; grid: string; axis: string } {

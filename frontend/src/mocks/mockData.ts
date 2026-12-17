@@ -65,7 +65,8 @@ export const MOCK_METRICS = [
   { id: 'freedoms', name: 'Özgürlükler', min: 0, max: 100, initial: 50 },
   { id: 'public_security', name: 'Kamu güvenliği', min: 0, max: 100, initial: 50 },
   { id: 'income_equality', name: 'Gelir eşitliği', min: 0, max: 100, initial: 50 },
-  { id: 'economic_prosperity', name: 'Ekonomik refah', min: 0, max: 100, initial: 50 },
+  { id: 'public_welfare', name: 'Halk refahı', min: 0, max: 100, initial: 50 },
+  { id: 'business_satisfaction', name: 'İş dünyası memnuniyeti', min: 0, max: 100, initial: 50 },
   { id: 'public_services', name: 'Kamu hizmetleri', min: 0, max: 100, initial: 50 },
   { id: 'debate_performance', name: 'Münazara performansı', min: 0, max: 100, initial: 50 },
 ] as const;

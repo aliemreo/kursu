@@ -2,13 +2,24 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { ApiError } from '../lib/errors';
 import { tokenStorage } from '../lib/tokenStorage';
 import { newUuid } from '../lib/uuid';
-import { mockApi, mockVerificationLink } from './mockApi';
+import { mockApi, mockResetLink, mockVerificationLink } from './mockApi';
 import { DEMO_USER } from './mockData';
 
 async function loginDemo() {
   const result = await mockApi.login({ email: DEMO_USER.email, password: DEMO_USER.password });
   tokenStorage.set(result.access_token);
   return result;
+}
+
+/** A new verified player with no games, logged in. */
+async function loginNewPlayer() {
+  const id = newUuid().slice(0, 8);
+  const account = { email: `oyuncu-${id}@kursu.test`, password: newUuid() };
+  await mockApi.register({ ...account, username: `oyuncu_${id}` });
+  const link = mockVerificationLink(account.email);
+  await mockApi.verifyEmail(new URLSearchParams(link?.split('?')[1]).get('token') ?? '');
+  const result = await mockApi.login(account);
+  tokenStorage.set(result.access_token);
 }
 
 const turn = (text: string) => ({ text, client_turn_id: newUuid() });
@@ -108,6 +119,41 @@ describe('mockApi (contract v0.3 game flow)', () => {
     ).rejects.toMatchObject({ code: 'INVALID_SESSION_COUNT' });
   });
 
+  it('starts a game with the chosen topics in their order (contract 0.8.0)', async () => {
+    await loginDemo();
+    const topics = await mockApi.listTopics();
+    const chosen = [topics[2].id, topics[0].id];
+
+    const game = await mockApi.createGame({ session_count: 2, topic_ids: chosen });
+
+    expect(game.sessions.map((s) => s.topic.id)).toEqual(chosen);
+  });
+
+  it('rejects a topic list that does not give one different topic per session', async () => {
+    await loginDemo();
+    const [a, b] = (await mockApi.listTopics()).map((t) => t.id);
+
+    for (const topic_ids of [['yok', a], [a, a], [a], [a, b, 'x']]) {
+      await expect(mockApi.createGame({ session_count: 2, topic_ids })).rejects.toMatchObject({
+        code: 'INVALID_TOPICS',
+      });
+    }
+  });
+
+  it('brings a topic again only after every topic has been played', async () => {
+    await loginNewPlayer();
+    const topics = await mockApi.listTopics();
+
+    const seen = new Set<string>();
+    for (let i = 0; i < topics.length; i += 1) {
+      const game = await mockApi.createGame({ session_count: 1 });
+      await mockApi.chooseSide(game.id, 1, 'for');
+      seen.add(game.sessions[0].topic.id);
+    }
+
+    expect(seen.size).toBe(topics.length);
+  });
+
   it('invalidates every token on logout', async () => {
     const { access_token } = await loginDemo();
     const other = await mockApi.login({ email: DEMO_USER.email, password: DEMO_USER.password });
@@ -153,5 +199,53 @@ describe('mockApi email verification (contract 0.7.0)', () => {
     await expect(mockApi.resendVerification('kimse@kursu.test')).resolves.toBeUndefined();
     await expect(mockApi.resendVerification(DEMO_USER.email)).resolves.toBeUndefined();
     expect(mockVerificationLink(DEMO_USER.email)).toBeUndefined();
+  });
+});
+
+describe('mockApi password reset (contract 0.9.0)', () => {
+  beforeEach(() => tokenStorage.clear());
+
+  async function newAccount() {
+    const id = newUuid().slice(0, 8);
+    const account = { email: `sifre-${id}@kursu.test`, password: newUuid() };
+    await mockApi.register({ ...account, username: `sifre_${id}` });
+    return account;
+  }
+
+  const tokenOf = (link: string | undefined) =>
+    new URLSearchParams(link?.split('?')[1]).get('token') ?? '';
+
+  it('sets a new password once with the link, and verifies the account', async () => {
+    const account = await newAccount();
+    await mockApi.forgotPassword(account.email.toUpperCase());
+    const token = tokenOf(mockResetLink(account.email));
+    const password = newUuid();
+
+    await mockApi.resetPassword({ token, password });
+
+    await expect(mockApi.login(account)).rejects.toMatchObject({ status: 401 });
+    expect((await mockApi.login({ email: account.email, password })).user.email).toBe(
+      account.email,
+    );
+    await expect(mockApi.resetPassword({ token, password: newUuid() })).rejects.toMatchObject({
+      code: 'INVALID_RESET_TOKEN',
+    });
+  });
+
+  it('answers the same for unknown accounts and sends at most one link a minute', async () => {
+    const account = await newAccount();
+
+    await expect(mockApi.forgotPassword('kimse@kursu.test')).resolves.toBeUndefined();
+    expect(mockResetLink('kimse@kursu.test')).toBeUndefined();
+    await mockApi.forgotPassword(account.email);
+    const first = mockResetLink(account.email);
+    await mockApi.forgotPassword(account.email);
+    expect(mockResetLink(account.email)).toBe(first);
+  });
+
+  it('rejects an unknown token', async () => {
+    await expect(
+      mockApi.resetPassword({ token: 'mock-reset-yok', password: newUuid() }),
+    ).rejects.toMatchObject({ status: 400, code: 'INVALID_RESET_TOKEN' });
   });
 });

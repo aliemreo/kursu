@@ -41,6 +41,8 @@ class User(Base):
     email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # When the last verification email was sent, so that resending is limited to one a minute.
     verification_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # When the last password reset email was sent, so that it is limited to one a minute.
+    password_reset_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Game(Base):

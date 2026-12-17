@@ -66,6 +66,9 @@ class CreateGameRequest(BaseModel):
     # game rules against /game-config, so that every out-of-range count answers
     # INVALID_SESSION_COUNT.
     session_count: int = Field(strict=True)
+    # The player's topics in session order; None: the least played topics (content.pick_topics).
+    # Checked by the game rules, so that every bad list answers INVALID_TOPICS.
+    topic_ids: list[str] | None = None
 
 
 class ChooseSideRequest(BaseModel):

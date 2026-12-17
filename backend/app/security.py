@@ -11,6 +11,8 @@ ALGORITHM = "HS256"
 # The audience of email verification tokens. Access tokens have none, so PyJWT rejects a
 # verification token where an access token is expected, and the other way round.
 VERIFY_EMAIL_AUDIENCE = "verify-email"
+# The audience of password reset tokens, so that no other kind of token resets a password.
+RESET_PASSWORD_AUDIENCE = "reset-password"
 
 _password_hash = PasswordHash.recommended()
 
@@ -80,5 +82,42 @@ def decode_verification_token(token: str) -> uuid.UUID:
             options={"require": ["sub", "aud", "exp"]},
         )
         return uuid.UUID(claims["sub"])
+    except (jwt.PyJWTError, ValueError) as exc:
+        raise InvalidTokenError from exc
+
+
+def create_reset_token(
+    user_id: uuid.UUID, token_version: int, expires_delta: timedelta | None = None
+) -> str:
+    """The token in the link of the password reset email. It carries the account's
+    token_version, which the reset increments: so the link works once, and a logout also ends
+    it."""
+    now = datetime.now(UTC)
+    expires = now + (expires_delta or timedelta(minutes=settings.password_reset_expire_minutes))
+    claims = {
+        "sub": str(user_id),
+        "ver": token_version,
+        "aud": RESET_PASSWORD_AUDIENCE,
+        "iat": now,
+        "exp": expires,
+    }
+    return jwt.encode(claims, settings.jwt_secret, algorithm=ALGORITHM)
+
+
+def decode_reset_token(token: str) -> TokenClaims:
+    """The claims of a valid password reset token, or raise InvalidTokenError. Whether its
+    version is still the account's is checked when the password is changed."""
+    try:
+        claims = jwt.decode(
+            token,
+            settings.jwt_secret,
+            algorithms=[ALGORITHM],
+            audience=RESET_PASSWORD_AUDIENCE,
+            options={"require": ["sub", "ver", "aud", "exp"]},
+        )
+        version = claims["ver"]
+        if not isinstance(version, int) or isinstance(version, bool):
+            raise InvalidTokenError
+        return TokenClaims(user_id=uuid.UUID(claims["sub"]), token_version=version)
     except (jwt.PyJWTError, ValueError) as exc:
         raise InvalidTokenError from exc

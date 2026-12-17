@@ -221,7 +221,8 @@ describe('DebateStage', () => {
     const toggle = within(panel).getByRole('button', { name: /Ülke göstergeleri/ });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(toggle);
-    expect(within(panel).getAllByRole('listitem')).toHaveLength(10);
+    // Katalog değiştikçe sayı da değişir (3.0'da 11); her metrik bir satır.
+    expect(within(panel).getAllByRole('listitem')).toHaveLength(METRICS.length);
     expect(within(panel).getByText('2 değişim')).toBeInTheDocument();
     expect(within(panel).getByLabelText('değişim -2')).toBeInTheDocument();
     expect(within(panel).getByLabelText('değişim +3')).toBeInTheDocument();

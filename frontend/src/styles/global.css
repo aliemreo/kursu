@@ -904,6 +904,13 @@ a:hover {
   font-weight: 600;
 }
 
+/* Alanın altındaki küçük bağlantı, ör. girişte "Şifremi unuttum". */
+.field-link {
+  margin: calc(var(--space-2) * -1) 0 0;
+  text-align: right;
+  font-size: 0.88rem;
+}
+
 .field__error {
   font-size: 0.84rem;
   color: var(--danger);
@@ -7278,36 +7285,84 @@ button.answer__cite:hover,
   border-bottom: 1px solid var(--line);
 }
 
-.agenda__item summary {
+.agenda__row {
   display: grid;
-  grid-template-columns: 44px 1fr 20px;
+  grid-template-columns: 1fr 36px;
+  align-items: start;
+  gap: var(--space-2);
+}
+
+.agenda__lead {
+  display: grid;
+  grid-template-columns: 76px 1fr;
   align-items: start;
   gap: var(--space-3);
-  padding: var(--space-4) 0;
+  padding: var(--space-4) var(--space-2);
+}
+
+/* Seçim modunda satırın kendisi düğmedir. */
+.agenda__pick {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
-  list-style: none;
+  transition: background-color 0.2s var(--ease);
 }
 
-.agenda__item summary::-webkit-details-marker {
-  display: none;
+.agenda__pick:hover:not(:disabled) {
+  background: var(--gold-tint);
 }
 
-.agenda__item summary::after {
-  content: '+';
-  color: var(--gold-deep);
-  font-size: 1.2rem;
-  line-height: 1.4;
-  transition: transform 0.2s var(--ease);
+.agenda__pick:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
 }
 
-.agenda__item[open] summary::after {
-  transform: rotate(45deg);
-}
-
-.agenda__item summary:focus-visible {
+.agenda__pick:focus-visible,
+.agenda__more:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-radius: var(--radius-sm);
+}
+
+.agenda__item.is-selected .agenda__pick {
+  background: var(--wine-tint);
+}
+
+.agenda__item.is-selected .agenda__no {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--wine);
+  line-height: 1.9;
+}
+
+.agenda__more {
+  width: 36px;
+  height: 36px;
+  margin-top: var(--space-3);
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--gold-deep);
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+
+.agenda__more:hover {
+  background: var(--gold-tint);
+}
+
+.agenda__more[aria-expanded='true'] {
+  transform: rotate(45deg);
 }
 
 .agenda__no {
@@ -7337,7 +7392,11 @@ button.answer__cite:hover,
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-4);
-  margin: 0 0 var(--space-4) 56px;
+  margin: 0 0 var(--space-4) calc(88px + var(--space-2));
+}
+
+.agenda__positions[hidden] {
+  display: none;
 }
 
 .agenda__positions dt {
@@ -8251,4 +8310,87 @@ button.answer__cite:hover,
   .account__trigger {
     padding-right: 10px;
   }
+}
+
+/* Yeni oyun: konuların nasıl seçileceği (main #49), sitenin hap diliyle. */
+.mode-pills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3);
+}
+
+.mode-pills__option {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-4) var(--space-5);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+
+.mode-pills__option:hover:not(.is-selected):not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+.mode-pills__option.is-selected {
+  background: var(--wine);
+  box-shadow: none;
+  color: var(--on-dark);
+}
+
+.mode-pills__option:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.mode-pills__title {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.mode-pills__hint {
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
+
+.mode-pills__option.is-selected .mode-pills__hint {
+  color: rgba(244, 239, 229, 0.8);
+}
+
+.newgame__label--sub {
+  margin-top: var(--space-6);
+}
+
+.newgame__hint {
+  margin: var(--space-5) 0 0;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 760px) {
+  .agenda__lead {
+    grid-template-columns: 64px 1fr;
+  }
+}
+
+/* Katalog 3.0'da 11 metrik var: karar kartı yazma masası kadar yer alır, çubuklar biraz sıkışır;
+ * 1440×900'de bütün metrikler kaydırmadan görünür. */
+.dstage.is-verdict .dstage__focus {
+  max-height: calc(100% - 150px);
+}
+
+.dstage.is-verdict .sverdict__bars {
+  gap: 4px;
+}
+
+.dstage.is-verdict .sverdict__col {
+  gap: 10px;
 }

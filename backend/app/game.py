@@ -11,7 +11,7 @@ import queue
 import threading
 import time
 import uuid
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
@@ -21,6 +21,7 @@ from fastapi import status
 from pydantic import ValidationError
 
 from app import ai, content
+from app.ai import side_check
 from app.config import settings
 from app.content import (
     DEBATE_PERFORMANCE,
@@ -41,14 +42,33 @@ def opposite(side: Side) -> Side:
     return "against" if side == "for" else "for"
 
 
-def create_game(owner: User, session_count: int) -> Game:
-    """A new game with a different catalog topic per session and every metric at its start."""
+def create_game(
+    owner: User,
+    session_count: int,
+    topic_ids: list[str] | None = None,
+    played: Mapping[str, int] | None = None,
+) -> Game:
+    """A new game with a different catalog topic per session and every metric at its start.
+    The sessions debate `topic_ids` in their order, or, without them, the topics the player has
+    played least (`played`, sessions per topic)."""
     config = content.game_config()
     if not config.min_sessions <= session_count <= config.max_sessions:
         raise ApiError(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             "INVALID_SESSION_COUNT",
             f"A game has {config.min_sessions} to {config.max_sessions} sessions",
+        )
+    if topic_ids is None:
+        topic_ids = content.pick_topics(session_count, played)
+    elif (
+        len(topic_ids) != session_count
+        or len(set(topic_ids)) != len(topic_ids)
+        or not set(topic_ids) <= content.TOPICS.keys()
+    ):
+        raise ApiError(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "INVALID_TOPICS",
+            "Choose one different catalog topic for each session",
         )
     sessions = [
         DebateSession(
@@ -59,7 +79,7 @@ def create_game(owner: User, session_count: int) -> Game:
             max_rounds=config.rounds_per_session,
             status="choosing_side" if no == 1 else "pending",
         )
-        for no, topic_id in enumerate(content.pick_topics(session_count), start=1)
+        for no, topic_id in enumerate(topic_ids, start=1)
     ]
     return Game(
         owner_id=owner.id,
@@ -206,10 +226,15 @@ def ask_opponent(request: ai.OpponentRequest) -> ai.OpponentReply:
             continue
         text = reply.text.strip()
         # An empty reply is invalid output and counts as a failed try.
-        if text:
-            _log_try("reply", attempt, tries, started, "ok", chars=len(text))
-            return replace(reply, text=text)
-        _log_try("reply", attempt, tries, started, "empty")
+        if not text:
+            _log_try("reply", attempt, tries, started, "empty")
+            continue
+        # So does a reply for the player's side, except on the last try (ADR 0021).
+        if attempt < tries and not side_check.on_side(request, text):
+            _log_try("reply", attempt, tries, started, "off_side", chars=len(text))
+            continue
+        _log_try("reply", attempt, tries, started, "ok", chars=len(text))
+        return replace(reply, text=text)
     raise ApiError(
         status.HTTP_503_SERVICE_UNAVAILABLE, "OPPONENT_UNAVAILABLE", "The opponent could not reply"
     )
@@ -249,6 +274,9 @@ def stream_opponent(request: ai.OpponentRequest) -> Iterator[OpponentEvent]:
                     text = item.text.strip()
                     if not text:  # an empty reply is invalid output, as in ask_opponent
                         outcome = "empty"
+                        break
+                    if attempt < tries and not side_check.on_side(request, text):
+                        outcome = "off_side"  # the client gets a reset, then the next try
                         break
                     _log_try("stream", attempt, tries, started, "ok", first, len(text))
                     yield ("reply", replace(item, text=text))
@@ -421,11 +449,14 @@ def ask_stage[R](
     return None, rejected, reason
 
 
-def run_judge(request: ai.JudgeRequest, config: TopicConfig) -> Judgement | None:
+def run_judge(
+    request: ai.JudgeRequest, config: TopicConfig, judge: ai.Judge | None = None
+) -> Judgement | None:
     """Both judge stages with validation and retries (FR-09 to FR-11), within
     settings.evaluation_budget_seconds. None when stage 1 fails; when only stage 2 fails, the
-    result is narrative-only. Touches no database object."""
-    judge = ai.get_judge()
+    result is narrative-only. Touches no database object. `judge` replaces the configured one
+    (the judge evaluation, WBS-4.6)."""
+    judge = judge or ai.get_judge()
     deadline = time.monotonic() + settings.evaluation_budget_seconds
     turn_ids = {turn_id for turn_id, _ in request.transcript}
 

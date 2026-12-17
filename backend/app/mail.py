@@ -1,4 +1,5 @@
-"""Sending email: the verification link after registration (WBS-2.2, ADR 0014).
+"""Sending email: the verification link after registration (WBS-2.2, ADR 0014) and the
+password reset link (ADR 0019).
 
 Emails are sent after the response, so a slow or failing mail server never holds up or fails a
 request. A failure is logged, and the player can ask for another email.
@@ -49,6 +50,30 @@ def verification_email(to: str, username: str, token: str) -> Email:
         "yok sayabilirsiniz.</p>"
     )
     return Email(to=to, subject="Kürsü hesabınızı doğrulayın", text=text, html=body)
+
+
+def reset_link(token: str) -> str:
+    return f"{settings.frontend_base_url.rstrip('/')}/reset-password?{urlencode({'token': token})}"
+
+
+def password_reset_email(to: str, username: str, token: str) -> Email:
+    link = reset_link(token)
+    minutes = settings.password_reset_expire_minutes
+    text = (
+        f"Merhaba {username},\n\n"
+        "Kürsü şifrenizi yenilemek için bu bağlantıyı açın:\n"
+        f"{link}\n\n"
+        f"Bağlantı {minutes} dakika geçerlidir ve bir kez kullanılabilir. Şifre yenilemeyi siz "
+        "istemediyseniz bu e-postayı yok sayabilirsiniz; şifreniz değişmez.\n"
+    )
+    body = (
+        f"<p>Merhaba {html.escape(username)},</p>"
+        "<p>Kürsü şifrenizi yenilemek için bu bağlantıyı açın:</p>"
+        f'<p><a href="{html.escape(link)}">Yeni şifre belirle</a></p>'
+        f"<p>Bağlantı {minutes} dakika geçerlidir ve bir kez kullanılabilir. Şifre yenilemeyi "
+        "siz istemediyseniz bu e-postayı yok sayabilirsiniz; şifreniz değişmez.</p>"
+    )
+    return Email(to=to, subject="Kürsü şifrenizi yenileyin", text=text, html=body)
 
 
 def deliver(email: Email) -> None:

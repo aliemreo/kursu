@@ -1,5 +1,5 @@
 /*
- * Frontend ile backend arasındaki veri sözleşmesi. contracts/openapi.yaml (v0.7.1) ile birebir
+ * Frontend ile backend arasındaki veri sözleşmesi. contracts/openapi.yaml (v0.9.0) ile birebir
  * aynı alan adlarını kullanır; sözleşme değişirse önce orası, sonra bu dosya güncellenir.
  * Mock ve gerçek API bu tipleri kullanır.
  */
@@ -25,6 +25,7 @@ export type ErrorCode =
   | 'GAME_NOT_FOUND'
   | 'SESSION_NOT_FOUND'
   | 'INVALID_SESSION_COUNT'
+  | 'INVALID_TOPICS'
   | 'SIDE_ALREADY_CHOSEN'
   | 'NOT_YOUR_TURN'
   | 'SESSION_NOT_ACTIVE'
@@ -38,7 +39,8 @@ export type ErrorCode =
   | 'ANSWER_UNAVAILABLE'
   | 'ANSWER_RATE_LIMITED'
   | 'EMAIL_NOT_VERIFIED'
-  | 'INVALID_VERIFICATION_TOKEN';
+  | 'INVALID_VERIFICATION_TOKEN'
+  | 'INVALID_RESET_TOKEN';
 
 /** Hata gövdesi. 422 doğrulama hatalarında `detail` bir listedir ve `code` yoktur. */
 export interface ApiErrorBody {
@@ -80,6 +82,17 @@ export interface VerificationResend {
   email: string;
 }
 
+/** Şifre yenileme bağlantısı istenen adres (0.9.0). */
+export interface PasswordResetRequest {
+  email: string;
+}
+
+/** Yenileme bağlantısındaki token ve yeni şifre (0.9.0). */
+export interface PasswordReset {
+  token: string;
+  password: string;
+}
+
 /** Girişte döner. Kayıt token döndürmez: hesap e-posta doğrulanınca giriş yapabilir. */
 export interface AuthResult {
   access_token: string;
@@ -112,6 +125,8 @@ export interface GameConfig {
 
 export interface CreateGameRequest {
   session_count: number;
+  /** Oyuncunun seçtiği konular, oturum sırasıyla. Yoksa sistem en az oynanan konuları seçer (0.8.0). */
+  topic_ids?: string[] | null;
 }
 
 export interface GameSummary {

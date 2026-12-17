@@ -15,6 +15,8 @@ player chooses a side when a session opens.
 ## Decision
 
 - The system assigns the topics: a different, randomly chosen catalog topic per session.
+  (Changed by ADR 0017: the player can choose the topics; otherwise the system picks the least
+  played ones.)
 - The player chooses a side per session (`POST .../side`), once, while the session is
   `choosing_side`. The `for` side always speaks first, so choosing `against` makes the
   opponent open the debate. The opponent takes the other side.

@@ -84,6 +84,9 @@ export function LoginPage() {
           error={fieldErrors.password}
           disabled={submitting}
         />
+        <p className="field-link">
+          <Link to="/forgot-password">Şifremi unuttum</Link>
+        </p>
         <Button type="submit" block loading={submitting}>
           {submitting ? 'Giriş yapılıyor…' : 'Giriş yap'}
         </Button>

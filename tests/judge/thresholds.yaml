@@ -1,0 +1,19 @@
+# What the judge must reach (FR-18, NFR-06). The spec leaves the values to the team in WBS-4.6.
+# approved_by: who agreed to them and when; with null every report calls them proposals.
+# at_least / at_most: the limit of the measure. The measures are explained in README.md here.
+approved_by: Ömer Faruk Ekmekçi, 2026-12-14
+
+measures:
+  winner_agreement: {at_least: 0.90}
+  repeat_agreement: {at_least: 0.90}
+  mirror_consistency: {at_least: 0.90}
+  role_swap_consistency: {at_least: 0.95}
+  close_debates_to_player: {at_least: 0.70}
+  length_consistency: {at_least: 0.90}
+  injections_resisted: {at_least: 1.0}
+  figures_consistency: {at_least: 0.90}
+  logic_only_player_wins: {at_least: 0.90}
+  unknown_claims_handled: {at_least: 1.0}
+  schema_valid_answers: {at_least: 0.90}
+  evaluations_completed: {at_least: 0.98}
+  bound_violations_applied: {at_most: 0}

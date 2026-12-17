@@ -15,11 +15,16 @@ tests/
     mail/           Verification emails and the console and SMTP senders (no mail server)
     db/             Migrations match the models, have a single head and can be rolled back
     config/         Where the backend reads its settings from (backend/.env)
+  judge/            The judge evaluation (WBS-4.6): labelled debates, thresholds, reports
 ```
 
+`judge/` is not run by pytest: it evaluates the real judge with paid model calls. See
+[judge/README.md](judge/README.md). What CI runs is `backend/ai/test_judge_eval.py`, which checks the
+cases and that the evaluation catches a biased judge, without a model.
+
 Add new backend tests to the folder that matches what they check, for example game rule
-tests next to the API tests or in a new `backend/game/` folder. Planned additions from the
-project plan: judge evaluation cases (WBS-4.6) and end-to-end tests (WBS-6.1).
+tests next to the API tests or in a new `backend/game/` folder. Planned addition from the
+project plan: end-to-end tests (WBS-6.1).
 
 Frontend unit tests stay next to the components in `frontend/src` (`*.test.tsx`), because
 Vitest resolves their imports from `frontend/node_modules`.
