@@ -19,8 +19,9 @@ info:
     only after the link is opened. Since 0.7.0 (breaking) registration returns the user and no
     access token. Since 0.9.0 a player who forgot the password asks for a reset link by email,
     and a new password needs at least 7 characters and a digit (`NewPassword`). Since 0.10.0 a
-    logged-in player can change the password with the current one; the other devices are logged
-    out and this one gets a new token.
+    logged-in player can change the password with the current one (the other devices are logged
+    out and this one gets a new token), change the username, and delete the account with its
+    games.
 
 
     **Game flow.** A game has one or more sessions, each debating one catalog topic. The player
@@ -222,6 +223,53 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/User" }
         "401": { description: "Missing, invalid, expired or logged-out token" }
+    patch:
+      summary: Change the username
+      description: >
+        The leaderboard shows the new name at once. Choosing the name the account has already
+        succeeds and changes nothing. Login still uses the email.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UsernameChange" }
+      responses:
+        "200":
+          description: Username changed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409":
+          description: "`USERNAME_TAKEN`: another account has this username"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+  /auth/delete-account:
+    post:
+      summary: Delete the account and all of its games
+      description: >
+        Needs the password. Deletes the account, its games with their sessions, turns and
+        verdicts, and so its place on the leaderboard. It cannot be undone. Every access token
+        of the account answers 401 afterwards, and the email and the username can register
+        again.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccountDeletion" }
+      responses:
+        "204": { description: Account deleted }
+        "400":
+          description: "`WRONG_PASSWORD`: the password is wrong; nothing is deleted"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationError" }
   /topics:
     get:
       summary: List playable debate topics
@@ -726,6 +774,7 @@ components:
             - INVALID_VERIFICATION_TOKEN
             - INVALID_RESET_TOKEN
             - WRONG_PASSWORD
+            - USERNAME_TAKEN
     Health:
       type: object
       required: [status, version]
@@ -800,6 +849,19 @@ components:
           minLength: 1
           description: The password the account has now; any password, as at login
         new_password: { $ref: "#/components/schemas/NewPassword" }
+    UsernameChange:
+      type: object
+      required: [username]
+      properties:
+        username: { $ref: "#/components/schemas/Username" }
+    AccountDeletion:
+      type: object
+      required: [password]
+      properties:
+        password:
+          type: string
+          minLength: 1
+          description: The password the account has now, to confirm the deletion
     AuthResult:
       type: object
       description: Returned by login and by a password change

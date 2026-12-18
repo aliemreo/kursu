@@ -11,7 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from app import mail
 from app.api.deps import CurrentUser, DbSession
 from app.errors import ApiError
-from app.models import User
+from app.models import Game, User
 from app.security import (
     InvalidTokenError,
     create_access_token,
@@ -99,6 +99,27 @@ class PasswordChange(BaseModel):
     # Any password, as at login: a password chosen under the earlier rule can still be changed.
     current_password: str = Field(min_length=1)
     new_password: NewPassword
+
+
+class UsernameChange(BaseModel):
+    username: Username
+
+
+class AccountDeletion(BaseModel):
+    password: str = Field(min_length=1)
+
+
+def check_password(password: str, user: User) -> None:
+    """Raise WRONG_PASSWORD unless the password is the user's. 400, not 401: the client takes
+    a 401 for an expired session and logs out."""
+    if not verify_password(password, user.password_hash):
+        raise ApiError(
+            status.HTTP_400_BAD_REQUEST, "WRONG_PASSWORD", "The current password is wrong"
+        )
+
+
+def username_taken() -> ApiError:
+    return ApiError(status.HTTP_409_CONFLICT, "USERNAME_TAKEN", "Username already taken")
 
 
 def auth_result(user: User) -> AuthResult:
@@ -261,11 +282,7 @@ def reset_password(reset: PasswordReset, db: DbSession) -> Response:
 def change_password(change: PasswordChange, user: CurrentUser, db: DbSession) -> AuthResult:
     """Set a new password with the current one and log the account out on all other devices.
     The answer carries a new token, so this device stays logged in."""
-    # 400, not 401: the client takes a 401 for an expired session and logs out.
-    if not verify_password(change.current_password, user.password_hash):
-        raise ApiError(
-            status.HTTP_400_BAD_REQUEST, "WRONG_PASSWORD", "The current password is wrong"
-        )
+    check_password(change.current_password, user)
     # The UPDATE matches only while the request's token is still current, so of two changes at
     # the same time one wins and the other answers 401, as a request after a logout does.
     changed = db.execute(
@@ -318,3 +335,36 @@ def logout(user: CurrentUser, db: DbSession) -> None:
 @router.get("/me", response_model=UserOut)
 def me(user: CurrentUser) -> User:
     return user
+
+
+@router.patch("/me", response_model=UserOut)
+def change_username(change: UsernameChange, user: CurrentUser, db: DbSession) -> User:
+    """Change the username. The leaderboard reads it from the account, so it shows the new one."""
+    if change.username == user.username:
+        return user
+    if db.scalar(select(User.id).where(User.username == change.username)):
+        raise username_taken()
+    user.username = change.username
+    try:
+        db.commit()
+    except IntegrityError:
+        # A concurrent registration or change took the name first.
+        db.rollback()
+        raise username_taken() from None
+    return user
+
+
+@router.post("/delete-account", status_code=status.HTTP_204_NO_CONTENT, response_class=Response)
+def delete_account(deletion: AccountDeletion, user: CurrentUser, db: DbSession) -> Response:
+    """Delete the account with its games, and so its place on the leaderboard. Its tokens stop
+    working, since they name a user that no longer exists."""
+    check_password(deletion.password, user)
+    # The games are locked as the game routes lock them, so a request changing one finishes
+    # first, and one after this finds no game (404). The ORM deletes their sessions, turns and
+    # verdicts; games.owner_id has no ON DELETE, so the games go before the user.
+    for game in db.scalars(select(Game).where(Game.owner_id == user.id).with_for_update()):
+        db.delete(game)
+    db.flush()
+    db.delete(user)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
