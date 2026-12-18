@@ -3,6 +3,7 @@ No index, model or network is used."""
 
 import json
 import socket
+import sys
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
@@ -36,6 +37,19 @@ def hit(**changes: Any) -> dict[str, Any]:
         "text": PASSAGE,
     }
     return item | changes
+
+
+class FakeHTTPServer(ThreadingHTTPServer):
+    """Joins its request threads on server_close. ThreadingHTTPServer runs them as daemons and does
+    not wait: a reply still sleeping after its client timed out (the slow-service test) then wrote
+    to stderr while the interpreter shut down, and CI aborted after every test had passed."""
+
+    daemon_threads = False
+
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        # A client that timed out has closed the connection; the late reply has nowhere to go.
+        if not isinstance(sys.exc_info()[1], ConnectionError):
+            super().handle_error(request, client_address)
 
 
 class FakeService:
@@ -80,7 +94,7 @@ class FakeService:
             def log_message(self, *args: object) -> None:
                 pass
 
-        self.http = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.http = FakeHTTPServer(("127.0.0.1", 0), Handler)
         self.url = f"http://127.0.0.1:{self.http.server_address[1]}"
 
 

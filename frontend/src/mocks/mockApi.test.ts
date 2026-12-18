@@ -249,3 +249,111 @@ describe('mockApi password reset (contract 0.9.0)', () => {
     ).rejects.toMatchObject({ status: 400, code: 'INVALID_RESET_TOKEN' });
   });
 });
+
+describe('mockApi password change (contract 0.10.0)', () => {
+  beforeEach(() => tokenStorage.clear());
+
+  /** A new verified player, logged in on two devices; returns its password and both tokens. */
+  async function newAccount() {
+    const id = newUuid().slice(0, 8);
+    const account = { email: `degis-${id}@kursu.test`, password: newUuid() };
+    await mockApi.register({ ...account, username: `degis_${id}` });
+    const link = mockVerificationLink(account.email);
+    await mockApi.verifyEmail(new URLSearchParams(link?.split('?')[1]).get('token') ?? '');
+    const other = (await mockApi.login(account)).access_token;
+    const mine = (await mockApi.login(account)).access_token;
+    tokenStorage.set(mine);
+    return { ...account, mine, other };
+  }
+
+  it('changes the password, keeps this device logged in and logs out the others', async () => {
+    const account = await newAccount();
+    const password = newUuid();
+
+    const result = await mockApi.changePassword({
+      current_password: account.password,
+      new_password: password,
+    });
+
+    expect(result.user.email).toBe(account.email);
+    tokenStorage.set(result.access_token);
+    expect((await mockApi.me()).email).toBe(account.email);
+    for (const token of [account.mine, account.other]) {
+      tokenStorage.set(token);
+      await expect(mockApi.me()).rejects.toMatchObject({ status: 401 });
+    }
+    await expect(mockApi.login(account)).rejects.toMatchObject({ status: 401 });
+    await expect(mockApi.login({ email: account.email, password })).resolves.toBeTruthy();
+  });
+
+  it('answers a wrong current password with 400, not 401', async () => {
+    const account = await newAccount();
+
+    await expect(
+      mockApi.changePassword({ current_password: newUuid(), new_password: newUuid() }),
+    ).rejects.toMatchObject({ status: 400, code: 'WRONG_PASSWORD' });
+    expect((await mockApi.me()).email).toBe(account.email);
+  });
+});
+
+describe('mockApi account management (contract 0.10.0)', () => {
+  beforeEach(() => tokenStorage.clear());
+
+  it('changes the username and refuses a taken one', async () => {
+    await loginNewPlayer();
+    const id = newUuid().slice(0, 8);
+
+    const user = await mockApi.changeUsername(`Yeni_${id}`);
+
+    expect(user.username).toBe(`yeni_${id}`);
+    expect((await mockApi.me()).username).toBe(`yeni_${id}`);
+    await expect(mockApi.changeUsername(DEMO_USER.username)).rejects.toMatchObject({
+      status: 409,
+      code: 'USERNAME_TAKEN',
+    });
+  });
+
+  it('deletes the account with its games, and only with the password', async () => {
+    const id = newUuid().slice(0, 8);
+    const account = { email: `sil-${id}@kursu.test`, password: newUuid() };
+    await mockApi.register({ ...account, username: `sil_${id}` });
+    const link = mockVerificationLink(account.email);
+    await mockApi.verifyEmail(new URLSearchParams(link?.split('?')[1]).get('token') ?? '');
+    tokenStorage.set((await mockApi.login(account)).access_token);
+    await mockApi.createGame({ session_count: 1 });
+
+    await expect(mockApi.deleteAccount(newUuid())).rejects.toMatchObject({
+      status: 400,
+      code: 'WRONG_PASSWORD',
+    });
+    await mockApi.deleteAccount(account.password);
+
+    await expect(mockApi.me()).rejects.toMatchObject({ status: 401 });
+    await expect(mockApi.login(account)).rejects.toMatchObject({ status: 401 });
+  });
+});
+
+describe('mockApi game names and deletion (contract 0.10.0)', () => {
+  beforeEach(() => tokenStorage.clear());
+
+  it('names a game and removes the name with an empty one', async () => {
+    await loginNewPlayer();
+    const game = await mockApi.createGame({ session_count: 1 });
+    expect(game.name).toBeNull();
+
+    expect((await mockApi.renameGame(game.id, '  Vergi turu ')).name).toBe('Vergi turu');
+    expect((await mockApi.listGames())[0].name).toBe('Vergi turu');
+    expect((await mockApi.renameGame(game.id, '')).name).toBeNull();
+    await expect(mockApi.renameGame(game.id, 'a'.repeat(61))).rejects.toMatchObject({ status: 422 });
+  });
+
+  it('deletes an unfinished game', async () => {
+    await loginNewPlayer();
+    const game = await mockApi.createGame({ session_count: 1 });
+
+    await mockApi.deleteGame(game.id);
+
+    expect(await mockApi.listGames()).toEqual([]);
+    await expect(mockApi.getGame(game.id)).rejects.toMatchObject({ code: 'GAME_NOT_FOUND' });
+  });
+});

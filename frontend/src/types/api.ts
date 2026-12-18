@@ -1,5 +1,5 @@
 /*
- * Frontend ile backend arasındaki veri sözleşmesi. contracts/openapi.yaml (v0.9.1) ile birebir
+ * Frontend ile backend arasındaki veri sözleşmesi. contracts/openapi.yaml (v0.10.0) ile birebir
  * aynı alan adlarını kullanır; sözleşme değişirse önce orası, sonra bu dosya güncellenir.
  * Mock ve gerçek API bu tipleri kullanır.
  */
@@ -40,7 +40,9 @@ export type ErrorCode =
   | 'ANSWER_RATE_LIMITED'
   | 'EMAIL_NOT_VERIFIED'
   | 'INVALID_VERIFICATION_TOKEN'
-  | 'INVALID_RESET_TOKEN';
+  | 'INVALID_RESET_TOKEN'
+  | 'WRONG_PASSWORD'
+  | 'USERNAME_TAKEN';
 
 /** Hata gövdesi. 422 doğrulama hatalarında `detail` bir listedir ve `code` yoktur. */
 export interface ApiErrorBody {
@@ -93,6 +95,27 @@ export interface PasswordReset {
   password: string;
 }
 
+/** Oturum açıkken şifre değiştirme: mevcut şifre ve yeni şifre (0.10.0). */
+export interface PasswordChange {
+  current_password: string;
+  new_password: string;
+}
+
+/** Oyunun adı (0.10.0): en fazla 60 karakter; boş ya da null adı kaldırır. */
+export interface GameRename {
+  name: string | null;
+}
+
+/** Kullanıcı adını değiştirme (0.10.0); kayıttaki kurala uyar, küçük harfe çevrilir. */
+export interface UsernameChange {
+  username: string;
+}
+
+/** Hesabı silme (0.10.0): onay için mevcut şifre. */
+export interface AccountDeletion {
+  password: string;
+}
+
 /** Girişte döner. Kayıt token döndürmez: hesap e-posta doğrulanınca giriş yapabilir. */
 export interface AuthResult {
   access_token: string;
@@ -131,6 +154,8 @@ export interface CreateGameRequest {
 
 export interface GameSummary {
   id: string;
+  /** Oyuncunun verdiği ad (0.10.0); null ise ekran "Oyun 3" gibi varsayılanı gösterir. */
+  name: string | null;
   status: GameStatus;
   session_count: number;
   completed_sessions: number;

@@ -10,6 +10,7 @@ import type {
   HealthResponse,
   Leaderboard,
   OpponentTurnResult,
+  PasswordChange,
   PasswordReset,
   Registration,
   AnswerRequest,
@@ -44,6 +45,18 @@ export interface KursuApi {
   forgotPassword(email: string): Promise<void>;
   /** Bağlantıdaki token ile yeni şifreyi kaydeder; hesap tüm cihazlarda oturumu kapatır. */
   resetPassword(payload: PasswordReset): Promise<void>;
+  /**
+   * Oturum açıkken şifreyi değiştirir (sözleşme 0.10.0). Diğer cihazlardaki oturumlar kapanır;
+   * dönen yeni token bu cihazda eskisinin yerine geçer. Mevcut şifre yanlışsa WRONG_PASSWORD (400).
+   */
+  changePassword(payload: PasswordChange): Promise<AuthResult>;
+  /** Kullanıcı adını değiştirir; başka hesaptaysa USERNAME_TAKEN (409). Sıralama yeni adı gösterir. */
+  changeUsername(username: string): Promise<User>;
+  /**
+   * Hesabı ve tüm oyunlarını siler; geri alınamaz. Şifre yanlışsa WRONG_PASSWORD (400) ve hiçbir
+   * şey silinmez. Sonrasında hesabın token'ları 401 döner.
+   */
+  deleteAccount(password: string): Promise<void>;
   login(payload: Credentials): Promise<AuthResult>;
   logout(): Promise<void>;
   me(): Promise<User>;
@@ -52,6 +65,10 @@ export interface KursuApi {
   listGames(): Promise<GameSummary[]>;
   createGame(payload: CreateGameRequest): Promise<Game>;
   getGame(gameId: string): Promise<Game>;
+  /** Oyuna ad verir (bitmiş ya da devam eden); boş ad kaldırır (sözleşme 0.10.0). */
+  renameGame(gameId: string, name: string | null): Promise<GameSummary>;
+  /** Bitmemiş oyunu siler; bitmiş oyun GAME_FINISHED (409) döner, sıralamadaki skoru korunur. */
+  deleteGame(gameId: string): Promise<void>;
   chooseSide(gameId: string, sessionNo: number, side: Side): Promise<Session>;
   submitTurn(gameId: string, sessionNo: number, payload: TurnRequest): Promise<TurnResult>;
   requestOpponentTurn(gameId: string, sessionNo: number): Promise<OpponentTurnResult>;

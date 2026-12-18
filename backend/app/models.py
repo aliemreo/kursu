@@ -21,6 +21,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
 
+# The longest name a player can give a game (contract GameRename).
+GAME_NAME_MAX_LENGTH = 60
+
 
 class User(Base):
     __tablename__ = "users"
@@ -50,6 +53,8 @@ class Game(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    # The player's name for the game; None: the client shows its default ("Oyun 3").
+    name: Mapped[str | None] = mapped_column(String(GAME_NAME_MAX_LENGTH))
     status: Mapped[str] = mapped_column(String(16), default="active")
     current_session: Mapped[int] = mapped_column(Integer, default=1)
     # Topic catalog the sessions were created from (app.content.CATALOG_VERSION).

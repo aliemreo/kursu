@@ -7,6 +7,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from app.models import GAME_NAME_MAX_LENGTH
+
 Side = Literal["for", "against"]
 Speaker = Literal["player", "opponent"]
 # The judge always names a winner; a close debate is a narrow victory.
@@ -107,6 +109,7 @@ class Session(BaseModel):
 
 class GameSummary(BaseModel):
     id: uuid.UUID
+    name: str | None
     status: GameStatus
     session_count: int
     completed_sessions: int
@@ -120,6 +123,14 @@ class Game(GameSummary):
     catalog_version: str
     metrics: list[Metric]
     sessions: list[Session]
+
+
+class GameRename(BaseModel):
+    # Whitespace is removed first; an empty name removes it, as null does.
+    name: (
+        Annotated[str, StringConstraints(strip_whitespace=True, max_length=GAME_NAME_MAX_LENGTH)]
+        | None
+    )
 
 
 class TurnRequest(BaseModel):

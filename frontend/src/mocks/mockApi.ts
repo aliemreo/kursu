@@ -24,7 +24,7 @@ import type { KursuApi } from '../services/contracts';
 import { ApiError, ERROR_MESSAGES, messageFor } from '../lib/errors';
 import { tokenStorage } from '../lib/tokenStorage';
 import { newUuid } from '../lib/uuid';
-import { isValidNewPassword } from '../lib/validation';
+import { GAME_NAME_MAX_LENGTH, isValidNewPassword } from '../lib/validation';
 import { DEBATE_PERFORMANCE, finalScore, isCountryMetric } from '../lib/score';
 import {
   DEMO_USER,
@@ -323,6 +323,7 @@ function judge(session: Session, metrics: Metric[]): Verdict {
 function toSummary(game: Game): GameSummary {
   return {
     id: game.id,
+    name: game.name ?? null,
     status: game.status,
     session_count: game.session_count,
     completed_sessions: game.sessions.filter((s) => s.status === 'finished').length,
@@ -489,6 +490,47 @@ export const mockApi: KursuApi = {
     persist();
   },
 
+  async changePassword({ current_password, new_password }) {
+    await wait();
+    const stored = currentUser();
+    if (!isValidNewPassword(new_password)) invalid(messageFor(422));
+    // Backend gibi: 401 değil 400, böylece istemci oturumu kapanmış saymaz.
+    if (stored.password !== current_password) fail(400, 'WRONG_PASSWORD');
+    stored.password = new_password;
+    // Diğer cihazlardaki token'lar geçersiz olur; bu cihaz yeni token alır.
+    stored.tokenVersion += 1;
+    return authResult(stored);
+  },
+
+  async changeUsername(username) {
+    await wait();
+    const stored = currentUser();
+    const name = username.trim().toLowerCase();
+    if (!/^[a-z0-9_.]{3,30}$/.test(name)) invalid(messageFor(422));
+    if (state.users.some((u) => u.user.username === name && u !== stored)) {
+      fail(409, 'USERNAME_TAKEN');
+    }
+    stored.user.username = name;
+    persist();
+    return clone(stored.user);
+  },
+
+  async deleteAccount(password) {
+    await wait();
+    const stored = currentUser();
+    if (stored.password !== password) fail(400, 'WRONG_PASSWORD');
+    const id = stored.user.id;
+    // Backend gibi: hesap, oyunları (oturum, tur ve kararlarıyla) ve token'ları gider.
+    for (const [gameId, entry] of Object.entries(state.games)) {
+      if (entry.ownerId === id) delete state.games[gameId];
+    }
+    for (const [token, entry] of Object.entries(state.tokens)) {
+      if (entry.userId === id) delete state.tokens[token];
+    }
+    state.users = state.users.filter((u) => u !== stored);
+    persist();
+  },
+
   async login(payload) {
     await wait();
     const email = payload.email.trim().toLowerCase();
@@ -555,6 +597,7 @@ export const mockApi: KursuApi = {
 
     const game: Game = {
       id: newUuid(),
+      name: null,
       status: 'active',
       session_count: count,
       completed_sessions: 0,
@@ -581,6 +624,26 @@ export const mockApi: KursuApi = {
     state.games[game.id] = { ownerId: user.id, game, verdicts: {}, clientTurns: {} };
     persist();
     return clone(game);
+  },
+
+  async renameGame(gameId, name) {
+    await wait();
+    const entry = ownedGame(gameId);
+    // Backend gibi: kenarlardaki boşluk silinir, boş ad kaldırır, en fazla 60 karakter.
+    const trimmed = name?.trim() ?? '';
+    if (trimmed.length > GAME_NAME_MAX_LENGTH) invalid(messageFor(422));
+    entry.game.name = trimmed || null;
+    persist();
+    return toSummary(entry.game);
+  },
+
+  async deleteGame(gameId) {
+    await wait();
+    const entry = ownedGame(gameId);
+    // Bitmiş oyunun skoru sıralamada; silinmez.
+    if (entry.game.status === 'finished') fail(409, 'GAME_FINISHED');
+    delete state.games[gameId];
+    persist();
   },
 
   async getGame(gameId) {

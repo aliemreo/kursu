@@ -60,6 +60,17 @@ export const liveApi: KursuApi = {
   async resetPassword(payload) {
     await http.post('/auth/reset-password', payload);
   },
+  async changePassword(payload) {
+    const { data } = await http.post<AuthResult>('/auth/change-password', payload);
+    return data;
+  },
+  async changeUsername(username) {
+    const { data } = await http.patch<User>('/auth/me', { username });
+    return data;
+  },
+  async deleteAccount(password) {
+    await http.post('/auth/delete-account', { password });
+  },
   async login(payload) {
     const { data } = await http.post<AuthResult>('/auth/login', payload);
     return data;
@@ -86,6 +97,13 @@ export const liveApi: KursuApi = {
   async createGame(payload) {
     const { data } = await http.post<Game>('/games', payload);
     return data;
+  },
+  async renameGame(gameId, name) {
+    const { data } = await http.patch<GameSummary>(`/games/${enc(gameId)}`, { name });
+    return data;
+  },
+  async deleteGame(gameId) {
+    await http.delete(`/games/${enc(gameId)}`);
   },
   async getGame(gameId) {
     const { data } = await http.get<Game>(`/games/${enc(gameId)}`);

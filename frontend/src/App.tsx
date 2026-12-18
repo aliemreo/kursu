@@ -11,6 +11,7 @@ import { VerifyEmailPage } from './features/auth/VerifyEmailPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { DebatePage } from './features/debate/DebatePage';
 import { LeaderboardPage } from './features/leaderboard/LeaderboardPage';
+import { ProfilePage } from './features/profile/ProfilePage';
 import { StudyCardsPage } from './features/research/StudyCardsPage';
 import { StudyCoverPage } from './features/research/StudyCoverPage';
 import { StudyResultsPage } from './features/research/StudyResultsPage';
@@ -40,6 +41,7 @@ export default function App() {
             <Route path="games/:gameId" element={<DebatePage />} />
             <Route path="games/:gameId/results" element={<ResultsPage />} />
             <Route path="leaderboard" element={<LeaderboardPage />} />
+            <Route path="profile" element={<ProfilePage />} />
             <Route path="calisma/ara" element={<StudyResultsPage />} />
             <Route path="calisma/kartlar" element={<StudyCardsPage />} />
           </Route>

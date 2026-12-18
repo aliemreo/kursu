@@ -13,7 +13,8 @@ import { ResendVerification } from './ResendVerification';
 export function LoginPage() {
   const { user, login } = useAuth();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from ?? '/';
+  const state = location.state as { from?: string; accountDeleted?: boolean } | null;
+  const from = state?.from ?? '/';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -58,6 +59,12 @@ export function LoginPage() {
       {isMockMode && (
         <Alert tone="info">
           Demo hesap: <strong>demo@kursu.test</strong> / <strong>demo12345</strong>
+        </Alert>
+      )}
+
+      {state?.accountDeleted && !formError && (
+        <Alert tone="success" title="Hesabınız silindi">
+          Hesabınız ve oyunlarınız silindi. İsterseniz aynı e-postayla yeniden kayıt olabilirsiniz.
         </Alert>
       )}
 

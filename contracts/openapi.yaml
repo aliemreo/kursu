@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Kürsü API
-  version: 0.9.1
+  version: 0.10.0
   description: >
     Contract for WBS-1.2, aligned with the Requirements Specification v1.0. Any change is
     made here first, in the same pull request as the code. Game metrics are a configurable
@@ -18,7 +18,10 @@ info:
     **Accounts.** Registering sends an email with a verification link; the account can log in
     only after the link is opened. Since 0.7.0 (breaking) registration returns the user and no
     access token. Since 0.9.0 a player who forgot the password asks for a reset link by email,
-    and a new password needs at least 7 characters and a digit (`NewPassword`).
+    and a new password needs at least 7 characters and a digit (`NewPassword`). Since 0.10.0 a
+    logged-in player can change the password with the current one (the other devices are logged
+    out and this one gets a new token), change the username, and delete the account with its
+    games.
 
 
     **Game flow.** A game has one or more sessions, each debating one catalog topic. The player
@@ -31,6 +34,7 @@ info:
     evaluation endpoint, the judge runs in two stages, the validated result is applied, and
     the next session opens or the game finishes. Long AI calls (opponent, judge) each have
     their own request, and every one of them can be retried without duplicating anything.
+    Since 0.10.0 the player can name a game, and delete one that is not finished.
 
 
     **Implementation status.** `x-status: planned` marks operations that are not served yet;
@@ -149,6 +153,34 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
         "422": { $ref: "#/components/responses/ValidationError" }
+  /auth/change-password:
+    post:
+      summary: Change the password of the logged-in user
+      description: >
+        Needs the current password. Sets the new one and logs the account out on all other
+        devices: every earlier access token answers 401 afterwards. The answer carries a new
+        access token, so the device that made the change stays logged in.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PasswordChange" }
+      responses:
+        "200":
+          description: Password changed; the new access token replaces the old one
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResult" }
+        "400":
+          description: >
+            `WRONG_PASSWORD`: the current password is wrong. Not 401, so the client does not
+            take it for an expired session.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationError" }
   /auth/login:
     post:
       summary: Log in and receive an access token
@@ -192,6 +224,53 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/User" }
         "401": { description: "Missing, invalid, expired or logged-out token" }
+    patch:
+      summary: Change the username
+      description: >
+        The leaderboard shows the new name at once. Choosing the name the account has already
+        succeeds and changes nothing. Login still uses the email.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UsernameChange" }
+      responses:
+        "200":
+          description: Username changed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409":
+          description: "`USERNAME_TAKEN`: another account has this username"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+  /auth/delete-account:
+    post:
+      summary: Delete the account and all of its games
+      description: >
+        Needs the password. Deletes the account, its games with their sessions, turns and
+        verdicts, and so its place on the leaderboard. It cannot be undone. Every access token
+        of the account answers 401 afterwards, and the email and the username can register
+        again.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccountDeletion" }
+      responses:
+        "204": { description: Account deleted }
+        "400":
+          description: "`WRONG_PASSWORD`: the password is wrong; nothing is deleted"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationError" }
   /topics:
     get:
       summary: List playable debate topics
@@ -271,6 +350,47 @@ paths:
               schema: { $ref: "#/components/schemas/Game" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      summary: Name the game
+      description: >
+        Any game of the player, finished or not. Whitespace around the name is removed; an
+        empty name or null removes it, and the client shows its default ("Oyun 3"). Only the
+        player sees the name.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/GameId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GameRename" }
+      responses:
+        "200":
+          description: The game with its new name
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GameSummary" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+    delete:
+      summary: Delete an unfinished game
+      description: >
+        Deletes the game with its sessions, turns and verdicts. A finished game cannot be
+        deleted, since its score is on the leaderboard. A request still running on the game,
+        such as an opponent turn, finds no game afterwards (404).
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/GameId" }
+      responses:
+        "204": { description: Game deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: "`GAME_FINISHED`: the game is finished; nothing is deleted"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
   /games/{game_id}/results:
     get:
       summary: Final result of a finished game
@@ -695,6 +815,8 @@ components:
             - EMAIL_NOT_VERIFIED
             - INVALID_VERIFICATION_TOKEN
             - INVALID_RESET_TOKEN
+            - WRONG_PASSWORD
+            - USERNAME_TAKEN
     Health:
       type: object
       required: [status, version]
@@ -722,7 +844,8 @@ components:
       type: string
       minLength: 7
       pattern: "[0-9]"
-      description: A password being chosen, at registration or reset; at least one digit (0-9).
+      description: >
+        A password being chosen, at registration, reset or change; at least one digit (0-9).
     Username:
       type: string
       minLength: 3
@@ -759,9 +882,31 @@ components:
       properties:
         token: { type: string, description: The token from the reset link }
         password: { $ref: "#/components/schemas/NewPassword" }
+    PasswordChange:
+      type: object
+      required: [current_password, new_password]
+      properties:
+        current_password:
+          type: string
+          minLength: 1
+          description: The password the account has now; any password, as at login
+        new_password: { $ref: "#/components/schemas/NewPassword" }
+    UsernameChange:
+      type: object
+      required: [username]
+      properties:
+        username: { $ref: "#/components/schemas/Username" }
+    AccountDeletion:
+      type: object
+      required: [password]
+      properties:
+        password:
+          type: string
+          minLength: 1
+          description: The password the account has now, to confirm the deletion
     AuthResult:
       type: object
-      description: Returned by login
+      description: Returned by login and by a password change
       required: [access_token, token_type, user]
       properties:
         access_token: { type: string }
@@ -834,9 +979,14 @@ components:
       enum: [active, finished]
     GameSummary:
       type: object
-      required: [id, status, session_count, completed_sessions, current_session, created_at]
+      required:
+        [id, name, status, session_count, completed_sessions, current_session, created_at]
       properties:
         id: { type: string, format: uuid }
+        name:
+          type: [string, "null"]
+          maxLength: 60
+          description: The player's name for the game (since 0.10.0); null when not named
         status: { $ref: "#/components/schemas/GameStatus" }
         session_count: { type: integer }
         completed_sessions: { type: integer, description: Sessions whose result was applied }
@@ -864,6 +1014,16 @@ components:
             sessions:
               type: array
               items: { $ref: "#/components/schemas/Session" }
+    GameRename:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: [string, "null"]
+          maxLength: 60
+          description: >
+            At most 60 characters once whitespace around it is removed; empty or null removes
+            the name
     SessionStatus:
       type: string
       description: >
