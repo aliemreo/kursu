@@ -102,3 +102,10 @@ export function validatePasswordChange(
   }
   return errors;
 }
+
+/** Profilde kullanıcı adı: kayıttaki kural. */
+export function validateUsername(value: string): string | undefined {
+  return isValidUsername(value)
+    ? undefined
+    : 'Kullanıcı adı 3-30 karakter olmalı; yalnızca İngilizce harf, rakam, "_" ve "." içerebilir.';
+}

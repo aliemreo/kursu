@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, ERROR_MESSAGES } from '../../lib/errors';
 import { newUuid } from '../../lib/uuid';
@@ -7,6 +7,8 @@ import { PASSWORD_RULE_MESSAGE } from '../../lib/validation';
 import { ProfilePage } from './ProfilePage';
 
 const changePassword = vi.fn();
+const changeUsername = vi.fn();
+const deleteAccount = vi.fn();
 const user = {
   id: newUuid(),
   email: 'oyuncu@kursu.test',
@@ -14,7 +16,9 @@ const user = {
   created_at: '2026-12-01T10:00:00Z',
 };
 
-vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ user, changePassword }) }));
+vi.mock('../auth/AuthContext', () => ({
+  useAuth: () => ({ user, changePassword, changeUsername, deleteAccount }),
+}));
 
 // Made per run: secret scanners report password-like literals. A v4 UUID always has a digit.
 const CURRENT = newUuid();
@@ -28,12 +32,19 @@ function fill(current: string, next: string, repeat = next) {
 }
 
 describe('ProfilePage', () => {
-  afterEach(() => changePassword.mockReset());
+  afterEach(() => {
+    changePassword.mockReset();
+    changeUsername.mockReset();
+    deleteAccount.mockReset();
+  });
 
   function renderPage() {
     render(
-      <MemoryRouter>
-        <ProfilePage />
+      <MemoryRouter initialEntries={['/profile']}>
+        <Routes>
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/login" element={<p>Giriş sayfası</p>} />
+        </Routes>
       </MemoryRouter>,
     );
   }
@@ -42,7 +53,7 @@ describe('ProfilePage', () => {
     renderPage();
 
     expect(screen.getByText('oyuncu@kursu.test')).toBeInTheDocument();
-    expect(screen.getByText('Kullanıcı adı')).toBeInTheDocument();
+    expect(screen.getByLabelText('Kullanıcı adı')).toHaveValue('oyuncu');
   });
 
   it('changes the password and empties the form', async () => {
@@ -87,5 +98,96 @@ describe('ProfilePage', () => {
 
     expect(await screen.findByText(ERROR_MESSAGES.WRONG_PASSWORD)).toBeInTheDocument();
     expect(screen.queryByText('Şifreniz değişti')).not.toBeInTheDocument();
+  });
+
+  describe('username', () => {
+    const save = () => fireEvent.click(screen.getByRole('button', { name: 'Kullanıcı adını kaydet' }));
+
+    it('changes the username', async () => {
+      changeUsername.mockResolvedValue(undefined);
+      renderPage();
+
+      fireEvent.change(screen.getByLabelText('Kullanıcı adı'), { target: { value: ' yeni_ad ' } });
+      save();
+
+      expect(await screen.findByText('Kullanıcı adınız değişti')).toBeInTheDocument();
+      expect(changeUsername).toHaveBeenCalledWith('yeni_ad');
+    });
+
+    it('checks the username before sending it', () => {
+      renderPage();
+
+      fireEvent.change(screen.getByLabelText('Kullanıcı adı'), { target: { value: 'ab' } });
+      save();
+
+      expect(screen.getByText(/3-30 karakter olmalı/)).toBeInTheDocument();
+      expect(changeUsername).not.toHaveBeenCalled();
+    });
+
+    it('cannot save the username the account has', () => {
+      renderPage();
+
+      expect(screen.getByRole('button', { name: 'Kullanıcı adını kaydet' })).toBeDisabled();
+    });
+
+    it('says so when the username is taken', async () => {
+      changeUsername.mockRejectedValue(
+        new ApiError(409, 'USERNAME_TAKEN', ERROR_MESSAGES.USERNAME_TAKEN),
+      );
+      renderPage();
+
+      fireEvent.change(screen.getByLabelText('Kullanıcı adı'), { target: { value: 'baskasi' } });
+      save();
+
+      expect(await screen.findByText(ERROR_MESSAGES.USERNAME_TAKEN)).toBeInTheDocument();
+    });
+  });
+
+  describe('delete account', () => {
+    function openAndFill(password: string, confirm = true) {
+      fireEvent.click(screen.getByRole('button', { name: 'Hesabımı silmek istiyorum' }));
+      fireEvent.change(screen.getByLabelText('Şifreniz'), { target: { value: password } });
+      if (confirm) fireEvent.click(screen.getByRole('checkbox'));
+    }
+
+    const submit = () =>
+      fireEvent.click(screen.getByRole('button', { name: 'Hesabı kalıcı olarak sil' }));
+
+    it('deletes the account with the password and goes to the login page', async () => {
+      deleteAccount.mockResolvedValue(undefined);
+      renderPage();
+
+      openAndFill(CURRENT);
+      submit();
+
+      expect(await screen.findByText('Giriş sayfası')).toBeInTheDocument();
+      expect(deleteAccount).toHaveBeenCalledWith(CURRENT);
+    });
+
+    it('needs the confirmation and the password', () => {
+      renderPage();
+
+      openAndFill(CURRENT, false);
+      expect(screen.getByRole('button', { name: 'Hesabı kalıcı olarak sil' })).toBeDisabled();
+
+      fireEvent.change(screen.getByLabelText('Şifreniz'), { target: { value: '' } });
+      fireEvent.click(screen.getByRole('checkbox'));
+      submit();
+      expect(screen.getByText('Onay için şifrenizi girin.')).toBeInTheDocument();
+      expect(deleteAccount).not.toHaveBeenCalled();
+    });
+
+    it('stays on the page when the password is wrong', async () => {
+      deleteAccount.mockRejectedValue(
+        new ApiError(400, 'WRONG_PASSWORD', ERROR_MESSAGES.WRONG_PASSWORD),
+      );
+      renderPage();
+
+      openAndFill(CURRENT);
+      submit();
+
+      expect(await screen.findByText(ERROR_MESSAGES.WRONG_PASSWORD)).toBeInTheDocument();
+      expect(screen.queryByText('Giriş sayfası')).not.toBeInTheDocument();
+    });
   });
 });

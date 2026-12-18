@@ -8549,3 +8549,30 @@ button.answer__cite:hover,
     gap: 0;
   }
 }
+
+.profile__danger {
+  border: 1px solid var(--danger);
+}
+
+.profile__danger .profile__title {
+  color: var(--danger);
+}
+
+.profile__confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.profile__confirm input {
+  margin-top: 0.25em;
+  accent-color: var(--danger);
+}
+
+.profile__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

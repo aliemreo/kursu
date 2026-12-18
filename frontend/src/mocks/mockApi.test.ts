@@ -295,3 +295,40 @@ describe('mockApi password change (contract 0.10.0)', () => {
     expect((await mockApi.me()).email).toBe(account.email);
   });
 });
+
+describe('mockApi account management (contract 0.10.0)', () => {
+  beforeEach(() => tokenStorage.clear());
+
+  it('changes the username and refuses a taken one', async () => {
+    await loginNewPlayer();
+    const id = newUuid().slice(0, 8);
+
+    const user = await mockApi.changeUsername(`Yeni_${id}`);
+
+    expect(user.username).toBe(`yeni_${id}`);
+    expect((await mockApi.me()).username).toBe(`yeni_${id}`);
+    await expect(mockApi.changeUsername(DEMO_USER.username)).rejects.toMatchObject({
+      status: 409,
+      code: 'USERNAME_TAKEN',
+    });
+  });
+
+  it('deletes the account with its games, and only with the password', async () => {
+    const id = newUuid().slice(0, 8);
+    const account = { email: `sil-${id}@kursu.test`, password: newUuid() };
+    await mockApi.register({ ...account, username: `sil_${id}` });
+    const link = mockVerificationLink(account.email);
+    await mockApi.verifyEmail(new URLSearchParams(link?.split('?')[1]).get('token') ?? '');
+    tokenStorage.set((await mockApi.login(account)).access_token);
+    await mockApi.createGame({ session_count: 1 });
+
+    await expect(mockApi.deleteAccount(newUuid())).rejects.toMatchObject({
+      status: 400,
+      code: 'WRONG_PASSWORD',
+    });
+    await mockApi.deleteAccount(account.password);
+
+    await expect(mockApi.me()).rejects.toMatchObject({ status: 401 });
+    await expect(mockApi.login(account)).rejects.toMatchObject({ status: 401 });
+  });
+});

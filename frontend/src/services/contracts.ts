@@ -50,6 +50,13 @@ export interface KursuApi {
    * dönen yeni token bu cihazda eskisinin yerine geçer. Mevcut şifre yanlışsa WRONG_PASSWORD (400).
    */
   changePassword(payload: PasswordChange): Promise<AuthResult>;
+  /** Kullanıcı adını değiştirir; başka hesaptaysa USERNAME_TAKEN (409). Sıralama yeni adı gösterir. */
+  changeUsername(username: string): Promise<User>;
+  /**
+   * Hesabı ve tüm oyunlarını siler; geri alınamaz. Şifre yanlışsa WRONG_PASSWORD (400) ve hiçbir
+   * şey silinmez. Sonrasında hesabın token'ları 401 döner.
+   */
+  deleteAccount(password: string): Promise<void>;
   login(payload: Credentials): Promise<AuthResult>;
   logout(): Promise<void>;
   me(): Promise<User>;

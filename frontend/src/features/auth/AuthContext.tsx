@@ -20,6 +20,10 @@ interface AuthContextValue {
   logout: () => Promise<void>;
   /** Şifreyi değiştirir; diğer cihazlar çıkış yapar, bu cihaz yeni token ile açık kalır. */
   changePassword: (payload: PasswordChange) => Promise<void>;
+  /** Kullanıcı adını değiştirir; başlıktaki ad da hemen yenilenir. */
+  changeUsername: (username: string) => Promise<void>;
+  /** Hesabı ve oyunlarını siler, ardından oturumu kapatır. */
+  deleteAccount: (password: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -89,6 +93,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Eski token artık geçersiz; yenisi saklanmazsa sonraki istek oturumu kapatırdı.
         tokenStorage.set(result.access_token);
         setUser(result.user);
+      },
+      async changeUsername(username) {
+        setUser(await api.changeUsername(username));
+      },
+      async deleteAccount(password) {
+        await api.deleteAccount(password);
+        tokenStorage.clear();
+        setUser(null);
       },
     }),
     [user, isLoading],

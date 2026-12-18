@@ -501,6 +501,35 @@ export const mockApi: KursuApi = {
     return authResult(stored);
   },
 
+  async changeUsername(username) {
+    await wait();
+    const stored = currentUser();
+    const name = username.trim().toLowerCase();
+    if (!/^[a-z0-9_.]{3,30}$/.test(name)) invalid(messageFor(422));
+    if (state.users.some((u) => u.user.username === name && u !== stored)) {
+      fail(409, 'USERNAME_TAKEN');
+    }
+    stored.user.username = name;
+    persist();
+    return clone(stored.user);
+  },
+
+  async deleteAccount(password) {
+    await wait();
+    const stored = currentUser();
+    if (stored.password !== password) fail(400, 'WRONG_PASSWORD');
+    const id = stored.user.id;
+    // Backend gibi: hesap, oyunları (oturum, tur ve kararlarıyla) ve token'ları gider.
+    for (const [gameId, entry] of Object.entries(state.games)) {
+      if (entry.ownerId === id) delete state.games[gameId];
+    }
+    for (const [token, entry] of Object.entries(state.tokens)) {
+      if (entry.userId === id) delete state.tokens[token];
+    }
+    state.users = state.users.filter((u) => u !== stored);
+    persist();
+  },
+
   async login(payload) {
     await wait();
     const email = payload.email.trim().toLowerCase();

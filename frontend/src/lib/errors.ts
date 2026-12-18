@@ -41,6 +41,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   INVALID_RESET_TOKEN:
     'Şifre yenileme bağlantısı geçersiz, süresi dolmuş ya da daha önce kullanılmış. Yeni bir bağlantı isteyin.',
   WRONG_PASSWORD: 'Mevcut şifreniz hatalı.',
+  USERNAME_TAKEN: 'Bu kullanıcı adı alınmış.',
 };
 
 /** `code` taşımayan backend yanıtları (ör. kayıt çakışmaları) için `detail` eşlemesi. */

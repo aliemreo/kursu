@@ -41,7 +41,8 @@ export type ErrorCode =
   | 'EMAIL_NOT_VERIFIED'
   | 'INVALID_VERIFICATION_TOKEN'
   | 'INVALID_RESET_TOKEN'
-  | 'WRONG_PASSWORD';
+  | 'WRONG_PASSWORD'
+  | 'USERNAME_TAKEN';
 
 /** Hata gövdesi. 422 doğrulama hatalarında `detail` bir listedir ve `code` yoktur. */
 export interface ApiErrorBody {
@@ -98,6 +99,16 @@ export interface PasswordReset {
 export interface PasswordChange {
   current_password: string;
   new_password: string;
+}
+
+/** Kullanıcı adını değiştirme (0.10.0); kayıttaki kurala uyar, küçük harfe çevrilir. */
+export interface UsernameChange {
+  username: string;
+}
+
+/** Hesabı silme (0.10.0): onay için mevcut şifre. */
+export interface AccountDeletion {
+  password: string;
 }
 
 /** Girişte döner. Kayıt token döndürmez: hesap e-posta doğrulanınca giriş yapabilir. */
