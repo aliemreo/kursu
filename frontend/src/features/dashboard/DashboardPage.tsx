@@ -1,19 +1,24 @@
+import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Colonnade } from '../../components/layout/Colonnade';
+import { Alert } from '../../components/ui/Alert';
+import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ProgressBar } from '../../components/ui/ProgressBar';
 import { Reveal, RevealTitle } from '../../components/ui/Reveal';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { ErrorState, LoadingState } from '../../components/ui/StateViews';
 import { useAsync } from '../../hooks/useAsync';
+import { toUserMessage } from '../../lib/errors';
 import { formatDate } from '../../lib/labels';
+import { GAME_NAME_MAX_LENGTH } from '../../lib/validation';
 import { api } from '../../services';
 import type { GameSummary } from '../../types/api';
 import { useAuth } from '../auth/AuthContext';
 
 export function DashboardPage() {
   const { user } = useAuth();
-  const { data, error, loading, reload } = useAsync(() => api.listGames(), []);
+  const { data, error, loading, reload, setData } = useAsync(() => api.listGames(), []);
 
   const games = data ?? [];
   // Liste en yeniden eskiye gelir; numaralar en eskiden başlar.
@@ -23,6 +28,12 @@ export function DashboardPage() {
   const resume = active[0];
   const scores = finished.map((g) => g.final_score).filter((s): s is number => s != null);
   const best = scores.length > 0 ? Math.max(...scores) : null;
+
+  const actions: GameActions = {
+    numberOf,
+    onRenamed: (summary) => setData(games.map((g) => (g.id === summary.id ? summary : g))),
+    onDeleted: (id) => setData(games.filter((g) => g.id !== id)),
+  };
 
   return (
     <div className="page">
@@ -92,11 +103,11 @@ export function DashboardPage() {
         </Reveal>
       )}
 
-      {active.length > 1 && (
-        <GameSection title="Devam eden oyunlar" games={active.slice(1)} numberOf={numberOf} />
+      {active.length > 0 && (
+        <GameSection title="Devam eden oyunlar" games={active} actions={actions} />
       )}
       {finished.length > 0 && (
-        <GameSection title="Tamamlanan oyunlar" games={finished} numberOf={numberOf} />
+        <GameSection title="Tamamlanan oyunlar" games={finished} actions={actions} />
       )}
     </div>
   );
@@ -108,7 +119,7 @@ function ResumeCard({ game, number }: { game: GameSummary; number: number }) {
     <Reveal delay={250} className="resume-card">
       <p className="eyebrow eyebrow--gold">Yarım kalan oyun</p>
       <h2 className="resume-card__title">
-        Oyun {number}
+        {gameName(game, number)}
         <span>{game.current_session}. oturum sizi bekliyor</span>
       </h2>
       <ProgressBar
@@ -128,14 +139,25 @@ function ResumeCard({ game, number }: { game: GameSummary; number: number }) {
   );
 }
 
+/** Oyunun adı: oyuncunun verdiği ad, yoksa sıra numarası ("Oyun 3"). */
+function gameName(game: GameSummary, number: number): string {
+  return game.name ?? `Oyun ${number}`;
+}
+
+interface GameActions {
+  numberOf: (game: GameSummary) => number;
+  onRenamed: (game: GameSummary) => void;
+  onDeleted: (gameId: string) => void;
+}
+
 function GameSection({
   title,
   games,
-  numberOf,
+  actions,
 }: {
   title: string;
   games: GameSummary[];
-  numberOf: (game: GameSummary) => number;
+  actions: GameActions;
 }) {
   return (
     <section className="section" aria-label={title}>
@@ -150,8 +172,10 @@ function GameSection({
           <GameItem
             key={game.id}
             game={game}
-            number={numberOf(game)}
+            number={actions.numberOf(game)}
             delay={Math.min(index, 6) * 70}
+            onRenamed={actions.onRenamed}
+            onDeleted={actions.onDeleted}
           />
         ))}
       </ul>
@@ -159,17 +183,98 @@ function GameSection({
   );
 }
 
-function GameItem({ game, number, delay }: { game: GameSummary; number: number; delay: number }) {
+type Mode = 'view' | 'rename' | 'delete';
+
+interface GameItemProps {
+  game: GameSummary;
+  number: number;
+  delay: number;
+  onRenamed: (game: GameSummary) => void;
+  onDeleted: (gameId: string) => void;
+}
+
+function GameItem({ game, number, delay, onRenamed, onDeleted }: GameItemProps) {
   const isFinished = game.status === 'finished';
+  const name = gameName(game, number);
+  const [mode, setMode] = useState<Mode>('view');
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  function open(next: Mode) {
+    setDraft(game.name ?? '');
+    setError(null);
+    setMode(next);
+  }
+
+  function close() {
+    setError(null);
+    setMode('view');
+  }
+
+  async function run(action: () => Promise<void>) {
+    setBusy(true);
+    setError(null);
+    try {
+      await action();
+    } catch (err) {
+      setError(toUserMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function rename(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void run(async () => {
+      onRenamed(await api.renameGame(game.id, draft.trim() || null));
+      setMode('view');
+    });
+  }
+
+  function remove() {
+    void run(async () => {
+      await api.deleteGame(game.id);
+      onDeleted(game.id);
+    });
+  }
+
+  function cancelOnEscape(event: KeyboardEvent) {
+    if (event.key === 'Escape' && !busy) close();
+  }
 
   return (
     <Reveal as="li" className="game-card" delay={delay}>
       <span className="game-card__no">{String(number).padStart(2, '0')}</span>
       <div className="game-card__body">
-        <div className="game-card__head">
-          <h3>Oyun {number}</h3>
-          <StatusBadge kind="game" status={game.status} />
-        </div>
+        {mode === 'rename' ? (
+          <form className="game-card__rename" onSubmit={rename} onKeyDown={cancelOnEscape}>
+            <label className="visually-hidden" htmlFor={`game-name-${game.id}`}>
+              {`${name} için yeni ad`}
+            </label>
+            <input
+              id={`game-name-${game.id}`}
+              className="input"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder={`Oyun ${number}`}
+              maxLength={GAME_NAME_MAX_LENGTH}
+              disabled={busy}
+              autoFocus
+            />
+            <Button type="submit" variant="secondary" loading={busy}>
+              Kaydet
+            </Button>
+            <Button variant="ghost" onClick={close} disabled={busy}>
+              Vazgeç
+            </Button>
+          </form>
+        ) : (
+          <div className="game-card__head">
+            <h3>{name}</h3>
+            <StatusBadge kind="game" status={game.status} />
+          </div>
+        )}
         <span className="game-card__date">
           {formatDate(game.created_at)} · {game.session_count} oturum
         </span>
@@ -179,6 +284,36 @@ function GameItem({ game, number, delay }: { game: GameSummary; number: number; 
             max={game.session_count}
             label={`${game.completed_sessions} / ${game.session_count} oturum tamamlandı`}
           />
+        )}
+        {mode === 'delete' && (
+          <div className="game-card__confirm" role="group" aria-label={`${name} silinsin mi?`}>
+            <p>Bu oyun ve münazara metinleri silinecek. Bu işlem geri alınamaz.</p>
+            <div className="game-card__tools">
+              <Button variant="danger" onClick={remove} loading={busy}>
+                Oyunu sil
+              </Button>
+              <Button variant="ghost" onClick={close} disabled={busy}>
+                Vazgeç
+              </Button>
+            </div>
+          </div>
+        )}
+        {error && <Alert tone="error">{error}</Alert>}
+        {mode === 'view' && (
+          <div className="game-card__tools">
+            <button type="button" className="game-card__tool" onClick={() => open('rename')}>
+              Adını değiştir<span className="visually-hidden">: {name}</span>
+            </button>
+            {!isFinished && (
+              <button
+                type="button"
+                className="game-card__tool game-card__tool--danger"
+                onClick={() => open('delete')}
+              >
+                Sil<span className="visually-hidden">: {name}</span>
+              </button>
+            )}
+          </div>
         )}
       </div>
       {isFinished && (

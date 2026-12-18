@@ -98,6 +98,13 @@ export const liveApi: KursuApi = {
     const { data } = await http.post<Game>('/games', payload);
     return data;
   },
+  async renameGame(gameId, name) {
+    const { data } = await http.patch<GameSummary>(`/games/${enc(gameId)}`, { name });
+    return data;
+  },
+  async deleteGame(gameId) {
+    await http.delete(`/games/${enc(gameId)}`);
+  },
   async getGame(gameId) {
     const { data } = await http.get<Game>(`/games/${enc(gameId)}`);
     return data;

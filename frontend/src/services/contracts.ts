@@ -65,6 +65,10 @@ export interface KursuApi {
   listGames(): Promise<GameSummary[]>;
   createGame(payload: CreateGameRequest): Promise<Game>;
   getGame(gameId: string): Promise<Game>;
+  /** Oyuna ad verir (bitmiş ya da devam eden); boş ad kaldırır (sözleşme 0.10.0). */
+  renameGame(gameId: string, name: string | null): Promise<GameSummary>;
+  /** Bitmemiş oyunu siler; bitmiş oyun GAME_FINISHED (409) döner, sıralamadaki skoru korunur. */
+  deleteGame(gameId: string): Promise<void>;
   chooseSide(gameId: string, sessionNo: number, side: Side): Promise<Session>;
   submitTurn(gameId: string, sessionNo: number, payload: TurnRequest): Promise<TurnResult>;
   requestOpponentTurn(gameId: string, sessionNo: number): Promise<OpponentTurnResult>;

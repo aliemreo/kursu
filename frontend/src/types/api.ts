@@ -101,6 +101,11 @@ export interface PasswordChange {
   new_password: string;
 }
 
+/** Oyunun adı (0.10.0): en fazla 60 karakter; boş ya da null adı kaldırır. */
+export interface GameRename {
+  name: string | null;
+}
+
 /** Kullanıcı adını değiştirme (0.10.0); kayıttaki kurala uyar, küçük harfe çevrilir. */
 export interface UsernameChange {
   username: string;
@@ -149,6 +154,8 @@ export interface CreateGameRequest {
 
 export interface GameSummary {
   id: string;
+  /** Oyuncunun verdiği ad (0.10.0); null ise ekran "Oyun 3" gibi varsayılanı gösterir. */
+  name: string | null;
   status: GameStatus;
   session_count: number;
   completed_sessions: number;

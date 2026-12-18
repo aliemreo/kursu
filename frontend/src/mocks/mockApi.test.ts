@@ -332,3 +332,28 @@ describe('mockApi account management (contract 0.10.0)', () => {
     await expect(mockApi.login(account)).rejects.toMatchObject({ status: 401 });
   });
 });
+
+describe('mockApi game names and deletion (contract 0.10.0)', () => {
+  beforeEach(() => tokenStorage.clear());
+
+  it('names a game and removes the name with an empty one', async () => {
+    await loginNewPlayer();
+    const game = await mockApi.createGame({ session_count: 1 });
+    expect(game.name).toBeNull();
+
+    expect((await mockApi.renameGame(game.id, '  Vergi turu ')).name).toBe('Vergi turu');
+    expect((await mockApi.listGames())[0].name).toBe('Vergi turu');
+    expect((await mockApi.renameGame(game.id, '')).name).toBeNull();
+    await expect(mockApi.renameGame(game.id, 'a'.repeat(61))).rejects.toMatchObject({ status: 422 });
+  });
+
+  it('deletes an unfinished game', async () => {
+    await loginNewPlayer();
+    const game = await mockApi.createGame({ session_count: 1 });
+
+    await mockApi.deleteGame(game.id);
+
+    expect(await mockApi.listGames()).toEqual([]);
+    await expect(mockApi.getGame(game.id)).rejects.toMatchObject({ code: 'GAME_NOT_FOUND' });
+  });
+});

@@ -24,7 +24,7 @@ import type { KursuApi } from '../services/contracts';
 import { ApiError, ERROR_MESSAGES, messageFor } from '../lib/errors';
 import { tokenStorage } from '../lib/tokenStorage';
 import { newUuid } from '../lib/uuid';
-import { isValidNewPassword } from '../lib/validation';
+import { GAME_NAME_MAX_LENGTH, isValidNewPassword } from '../lib/validation';
 import { DEBATE_PERFORMANCE, finalScore, isCountryMetric } from '../lib/score';
 import {
   DEMO_USER,
@@ -323,6 +323,7 @@ function judge(session: Session, metrics: Metric[]): Verdict {
 function toSummary(game: Game): GameSummary {
   return {
     id: game.id,
+    name: game.name ?? null,
     status: game.status,
     session_count: game.session_count,
     completed_sessions: game.sessions.filter((s) => s.status === 'finished').length,
@@ -596,6 +597,7 @@ export const mockApi: KursuApi = {
 
     const game: Game = {
       id: newUuid(),
+      name: null,
       status: 'active',
       session_count: count,
       completed_sessions: 0,
@@ -622,6 +624,26 @@ export const mockApi: KursuApi = {
     state.games[game.id] = { ownerId: user.id, game, verdicts: {}, clientTurns: {} };
     persist();
     return clone(game);
+  },
+
+  async renameGame(gameId, name) {
+    await wait();
+    const entry = ownedGame(gameId);
+    // Backend gibi: kenarlardaki boşluk silinir, boş ad kaldırır, en fazla 60 karakter.
+    const trimmed = name?.trim() ?? '';
+    if (trimmed.length > GAME_NAME_MAX_LENGTH) invalid(messageFor(422));
+    entry.game.name = trimmed || null;
+    persist();
+    return toSummary(entry.game);
+  },
+
+  async deleteGame(gameId) {
+    await wait();
+    const entry = ownedGame(gameId);
+    // Bitmiş oyunun skoru sıralamada; silinmez.
+    if (entry.game.status === 'finished') fail(409, 'GAME_FINISHED');
+    delete state.games[gameId];
+    persist();
   },
 
   async getGame(gameId) {

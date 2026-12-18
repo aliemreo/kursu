@@ -109,3 +109,6 @@ export function validateUsername(value: string): string | undefined {
     ? undefined
     : 'Kullanıcı adı 3-30 karakter olmalı; yalnızca İngilizce harf, rakam, "_" ve "." içerebilir.';
 }
+
+/** Oyunun adı en fazla bu kadar karakter olabilir (sözleşmede GameRename). */
+export const GAME_NAME_MAX_LENGTH = 60;

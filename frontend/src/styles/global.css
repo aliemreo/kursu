@@ -8576,3 +8576,58 @@ button.answer__cite:hover,
   flex-wrap: wrap;
   gap: var(--space-3);
 }
+
+/* ---------- Oyun kartı: ad değiştirme ve silme ---------- */
+.game-card__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.game-card__tool {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.game-card__tool:hover,
+.game-card__tool:focus-visible {
+  color: var(--ink);
+}
+
+.game-card__tool--danger:hover,
+.game-card__tool--danger:focus-visible {
+  color: var(--danger);
+}
+
+.game-card__rename {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.game-card__rename .input {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.game-card__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-lg);
+}
+
+.game-card__confirm p {
+  color: var(--ink-soft);
+}
