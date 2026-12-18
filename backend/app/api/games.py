@@ -19,6 +19,7 @@ from app.schemas import (
     CreateGameRequest,
     EvaluationResult,
     Game,
+    GameRename,
     GameResults,
     GameSummary,
     JudgeQualitative,
@@ -109,6 +110,7 @@ def to_session(session: models.DebateSession) -> Session:
 def to_summary(game: models.Game) -> GameSummary:
     return GameSummary(
         id=game.id,
+        name=game.name,
         status=game.status,
         session_count=len(game.sessions),
         completed_sessions=sum(s.status == "finished" for s in game.sessions),
@@ -166,6 +168,30 @@ def create_game(body: CreateGameRequest, db: DbSession, user: CurrentUser) -> Ga
 @router.get("/{game_id}", response_model=Game)
 def get_game(game_id: uuid.UUID, db: DbSession, user: CurrentUser) -> Game:
     return to_game(owned_game(db, game_id, user))
+
+
+@router.patch("/{game_id}", response_model=GameSummary)
+def rename_game(
+    game_id: uuid.UUID, body: GameRename, db: DbSession, user: CurrentUser
+) -> GameSummary:
+    """Name the game, finished or not; an empty name or null removes the name."""
+    game = owned_game(db, game_id, user, lock=True)
+    game.name = body.name or None
+    db.commit()
+    return to_summary(game)
+
+
+@router.delete("/{game_id}", status_code=status.HTTP_204_NO_CONTENT, response_class=Response)
+def delete_game(game_id: uuid.UUID, db: DbSession, user: CurrentUser) -> Response:
+    """Delete an unfinished game with its sessions, turns and verdicts. The lock lets a
+    request changing the game finish first; one that comes after finds no game (404)."""
+    game = owned_game(db, game_id, user, lock=True)
+    # A finished game's score is on the leaderboard, so it stays.
+    if game.status == "finished":
+        raise ApiError(status.HTTP_409_CONFLICT, "GAME_FINISHED", "The game has already finished")
+    db.delete(game)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/{game_id}/results", response_model=GameResults)

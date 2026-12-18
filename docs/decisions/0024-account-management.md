@@ -1,4 +1,4 @@
-# 0024: Account management from the profile
+# 0024: Account and game management
 
 - **Status:** proposed
 - **Date:** 2026-12-18
@@ -11,6 +11,10 @@ out, ask for a link, open the mail. The username, which the leaderboard shows, c
 changed at all, and an account could not be deleted. The client had no profile page either;
 the account menu showed only the username. Account management is not in the Requirements
 Specification, but it is expected from a site with accounts.
+
+Games were in the same state. The panel called them "Oyun 1" to "Oyun 25" by their place in
+the list, which says nothing about what was debated, and an unfinished game stayed in the list
+for good: `create_game` keeps the earlier one (spec v2.0 UC-03 A1 is not applied, on purpose).
 
 ## Decision
 
@@ -46,6 +50,20 @@ Specification, but it is expected from a site with accounts.
   and a ticked box saying the deletion cannot be undone. Afterwards it opens the login page
   with a note that the account is deleted.
 
+- **Name a game, `PATCH /games/{game_id}`.** It takes `name`, at most 60 characters once the
+  whitespace around it is removed; empty or null removes it. Any game of the player, finished
+  or not. The name is a new nullable column `games.name` (migration 0013); an unnamed game is
+  shown as before, "Oyun N" by its place among the player's games. Only the player sees it:
+  the leaderboard shows no game names.
+- **Delete an unfinished game, `DELETE /games/{game_id}`.** It answers 204 and deletes the
+  game with its sessions, turns and verdicts, under the same game lock as the other game
+  routes: a running request, such as an opponent turn, finds no game afterwards (404). A
+  finished game answers 409 `GAME_FINISHED` and stays, because its score is on the
+  leaderboard and deleting it could lower the player's best score or hide a bad one. Another
+  player's game answers 404, as everywhere (NFR-01).
+- **The panel lists every unfinished game**, also the one on the resume card, so each can be
+  renamed or deleted. The card asks once more before deleting.
+
 ## Alternatives
 
 - **Answer 204 and log out everywhere after a password change, as the reset does.** Simpler,
@@ -57,6 +75,11 @@ Specification, but it is expected from a site with accounts.
   also what a player asking for deletion expects (KVKK).
 - **`ON DELETE CASCADE` on `games.owner_id`.** It would need a migration that changes a foreign
   key on Neon before the code freeze, for nothing the ORM does not already do.
+- **Let a finished game be deleted too.** A player could then remove every bad game; the
+  leaderboard keeps the best score only, but the panel's statistics would lie. A whole account
+  can still be deleted.
+- **Store the default name ("Oyun 3") in the column.** It would keep numbers fixed after a
+  deletion, but needs a migration that numbers every existing game, and a counter per player.
 - **Confirm a change or a deletion by email.** Safer against a stolen session, but the password
   already proves it is the owner, and the mail quota is shared with verification and reset
   (ADR 0014, 0019).
@@ -70,4 +93,7 @@ Specification, but it is expected from a site with accounts.
 - No email tells the owner that the password changed or the account was deleted. It can be
   added with the reset mail's template later.
 - A deleted account cannot be restored; there is no soft delete.
-- No new column or migration.
+- Migration 0013 adds `games.name`; CD applies it to the staging database when the change
+  reaches `main`. Nothing else changes in the schema.
+- Deleting an unfinished game renumbers the unnamed games after it in the panel: "Oyun 5"
+  becomes "Oyun 4". A name stays.

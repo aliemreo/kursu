@@ -34,6 +34,7 @@ info:
     evaluation endpoint, the judge runs in two stages, the validated result is applied, and
     the next session opens or the game finishes. Long AI calls (opponent, judge) each have
     their own request, and every one of them can be retried without duplicating anything.
+    Since 0.10.0 the player can name a game, and delete one that is not finished.
 
 
     **Implementation status.** `x-status: planned` marks operations that are not served yet;
@@ -349,6 +350,47 @@ paths:
               schema: { $ref: "#/components/schemas/Game" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      summary: Name the game
+      description: >
+        Any game of the player, finished or not. Whitespace around the name is removed; an
+        empty name or null removes it, and the client shows its default ("Oyun 3"). Only the
+        player sees the name.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/GameId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GameRename" }
+      responses:
+        "200":
+          description: The game with its new name
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GameSummary" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+    delete:
+      summary: Delete an unfinished game
+      description: >
+        Deletes the game with its sessions, turns and verdicts. A finished game cannot be
+        deleted, since its score is on the leaderboard. A request still running on the game,
+        such as an opponent turn, finds no game afterwards (404).
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/GameId" }
+      responses:
+        "204": { description: Game deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: "`GAME_FINISHED`: the game is finished; nothing is deleted"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
   /games/{game_id}/results:
     get:
       summary: Final result of a finished game
@@ -937,9 +979,14 @@ components:
       enum: [active, finished]
     GameSummary:
       type: object
-      required: [id, status, session_count, completed_sessions, current_session, created_at]
+      required:
+        [id, name, status, session_count, completed_sessions, current_session, created_at]
       properties:
         id: { type: string, format: uuid }
+        name:
+          type: [string, "null"]
+          maxLength: 60
+          description: The player's name for the game (since 0.10.0); null when not named
         status: { $ref: "#/components/schemas/GameStatus" }
         session_count: { type: integer }
         completed_sessions: { type: integer, description: Sessions whose result was applied }
@@ -967,6 +1014,16 @@ components:
             sessions:
               type: array
               items: { $ref: "#/components/schemas/Session" }
+    GameRename:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: [string, "null"]
+          maxLength: 60
+          description: >
+            At most 60 characters once whitespace around it is removed; empty or null removes
+            the name
     SessionStatus:
       type: string
       description: >
