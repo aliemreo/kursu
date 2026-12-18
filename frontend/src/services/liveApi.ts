@@ -60,6 +60,10 @@ export const liveApi: KursuApi = {
   async resetPassword(payload) {
     await http.post('/auth/reset-password', payload);
   },
+  async changePassword(payload) {
+    const { data } = await http.post<AuthResult>('/auth/change-password', payload);
+    return data;
+  },
   async login(payload) {
     const { data } = await http.post<AuthResult>('/auth/login', payload);
     return data;

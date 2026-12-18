@@ -249,3 +249,49 @@ describe('mockApi password reset (contract 0.9.0)', () => {
     ).rejects.toMatchObject({ status: 400, code: 'INVALID_RESET_TOKEN' });
   });
 });
+
+describe('mockApi password change (contract 0.10.0)', () => {
+  beforeEach(() => tokenStorage.clear());
+
+  /** A new verified player, logged in on two devices; returns its password and both tokens. */
+  async function newAccount() {
+    const id = newUuid().slice(0, 8);
+    const account = { email: `degis-${id}@kursu.test`, password: newUuid() };
+    await mockApi.register({ ...account, username: `degis_${id}` });
+    const link = mockVerificationLink(account.email);
+    await mockApi.verifyEmail(new URLSearchParams(link?.split('?')[1]).get('token') ?? '');
+    const other = (await mockApi.login(account)).access_token;
+    const mine = (await mockApi.login(account)).access_token;
+    tokenStorage.set(mine);
+    return { ...account, mine, other };
+  }
+
+  it('changes the password, keeps this device logged in and logs out the others', async () => {
+    const account = await newAccount();
+    const password = newUuid();
+
+    const result = await mockApi.changePassword({
+      current_password: account.password,
+      new_password: password,
+    });
+
+    expect(result.user.email).toBe(account.email);
+    tokenStorage.set(result.access_token);
+    expect((await mockApi.me()).email).toBe(account.email);
+    for (const token of [account.mine, account.other]) {
+      tokenStorage.set(token);
+      await expect(mockApi.me()).rejects.toMatchObject({ status: 401 });
+    }
+    await expect(mockApi.login(account)).rejects.toMatchObject({ status: 401 });
+    await expect(mockApi.login({ email: account.email, password })).resolves.toBeTruthy();
+  });
+
+  it('answers a wrong current password with 400, not 401', async () => {
+    const account = await newAccount();
+
+    await expect(
+      mockApi.changePassword({ current_password: newUuid(), new_password: newUuid() }),
+    ).rejects.toMatchObject({ status: 400, code: 'WRONG_PASSWORD' });
+    expect((await mockApi.me()).email).toBe(account.email);
+  });
+});

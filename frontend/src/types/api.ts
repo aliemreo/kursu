@@ -1,5 +1,5 @@
 /*
- * Frontend ile backend arasındaki veri sözleşmesi. contracts/openapi.yaml (v0.9.1) ile birebir
+ * Frontend ile backend arasındaki veri sözleşmesi. contracts/openapi.yaml (v0.10.0) ile birebir
  * aynı alan adlarını kullanır; sözleşme değişirse önce orası, sonra bu dosya güncellenir.
  * Mock ve gerçek API bu tipleri kullanır.
  */
@@ -40,7 +40,8 @@ export type ErrorCode =
   | 'ANSWER_RATE_LIMITED'
   | 'EMAIL_NOT_VERIFIED'
   | 'INVALID_VERIFICATION_TOKEN'
-  | 'INVALID_RESET_TOKEN';
+  | 'INVALID_RESET_TOKEN'
+  | 'WRONG_PASSWORD';
 
 /** Hata gövdesi. 422 doğrulama hatalarında `detail` bir listedir ve `code` yoktur. */
 export interface ApiErrorBody {
@@ -91,6 +92,12 @@ export interface PasswordResetRequest {
 export interface PasswordReset {
   token: string;
   password: string;
+}
+
+/** Oturum açıkken şifre değiştirme: mevcut şifre ve yeni şifre (0.10.0). */
+export interface PasswordChange {
+  current_password: string;
+  new_password: string;
 }
 
 /** Girişte döner. Kayıt token döndürmez: hesap e-posta doğrulanınca giriş yapabilir. */

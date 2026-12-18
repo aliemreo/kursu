@@ -489,6 +489,18 @@ export const mockApi: KursuApi = {
     persist();
   },
 
+  async changePassword({ current_password, new_password }) {
+    await wait();
+    const stored = currentUser();
+    if (!isValidNewPassword(new_password)) invalid(messageFor(422));
+    // Backend gibi: 401 değil 400, böylece istemci oturumu kapanmış saymaz.
+    if (stored.password !== current_password) fail(400, 'WRONG_PASSWORD');
+    stored.password = new_password;
+    // Diğer cihazlardaki token'lar geçersiz olur; bu cihaz yeni token alır.
+    stored.tokenVersion += 1;
+    return authResult(stored);
+  },
+
   async login(payload) {
     await wait();
     const email = payload.email.trim().toLowerCase();

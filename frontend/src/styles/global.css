@@ -8479,3 +8479,73 @@ button.answer__cite:hover,
     display: none;
   }
 }
+
+/* ---------- Profil: hesap bilgileri ve şifre değiştirme ---------- */
+.profile {
+  gap: var(--space-6);
+}
+
+.profile__band {
+  margin-top: calc(-1 * var(--space-6));
+  padding-block: var(--space-8) var(--space-7);
+}
+
+.profile__head {
+  max-width: 780px;
+  margin-inline: auto;
+}
+
+.profile__head .lead {
+  color: rgba(244, 239, 229, 0.82);
+}
+
+.profile__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 560px;
+}
+
+.profile__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.profile__title {
+  font-size: 1.35rem;
+  color: var(--ink);
+}
+
+.profile__note {
+  color: var(--ink-soft);
+}
+
+.profile__facts {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.profile__facts div {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: var(--space-3);
+}
+
+.profile__facts dt {
+  color: var(--ink-soft);
+}
+
+.profile__facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .profile__facts div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

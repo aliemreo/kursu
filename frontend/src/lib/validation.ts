@@ -75,3 +75,30 @@ export function validateNewPassword(
   }
   return errors;
 }
+
+export type PasswordChangeField = 'currentPassword' | 'newPassword' | 'newPasswordRepeat';
+
+export interface PasswordChangeValues {
+  currentPassword: string;
+  newPassword: string;
+  newPasswordRepeat: string;
+}
+
+/** Profilde şifre değiştirme: mevcut şifre herhangi biri olabilir, yeni şifre kayıttaki kurala uyar. */
+export function validatePasswordChange(
+  values: PasswordChangeValues,
+): FieldErrors<PasswordChangeField> {
+  const errors: FieldErrors<PasswordChangeField> = {};
+  if (values.currentPassword.length === 0) {
+    errors.currentPassword = 'Mevcut şifrenizi girin.';
+  }
+  if (!isValidNewPassword(values.newPassword)) {
+    errors.newPassword = PASSWORD_RULE_MESSAGE;
+  } else if (values.newPassword === values.currentPassword) {
+    errors.newPassword = 'Yeni şifre mevcut şifrenizden farklı olmalı.';
+  }
+  if (values.newPasswordRepeat !== values.newPassword) {
+    errors.newPasswordRepeat = 'Şifreler eşleşmiyor.';
+  }
+  return errors;
+}

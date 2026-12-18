@@ -9,7 +9,7 @@ import {
 import { UNAUTHORIZED_EVENT } from '../../lib/httpClient';
 import { tokenStorage } from '../../lib/tokenStorage';
 import { api } from '../../services';
-import type { Credentials, Registration, User } from '../../types/api';
+import type { Credentials, PasswordChange, Registration, User } from '../../types/api';
 
 interface AuthContextValue {
   user: User | null;
@@ -18,6 +18,8 @@ interface AuthContextValue {
   /** Hesabı açar ve doğrulama e-postası gönderir; oturum açmaz. */
   register: (payload: Registration) => Promise<void>;
   logout: () => Promise<void>;
+  /** Şifreyi değiştirir; diğer cihazlar çıkış yapar, bu cihaz yeni token ile açık kalır. */
+  changePassword: (payload: PasswordChange) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -81,6 +83,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           tokenStorage.clear();
           setUser(null);
         }
+      },
+      async changePassword(payload) {
+        const result = await api.changePassword(payload);
+        // Eski token artık geçersiz; yenisi saklanmazsa sonraki istek oturumu kapatırdı.
+        tokenStorage.set(result.access_token);
+        setUser(result.user);
       },
     }),
     [user, isLoading],

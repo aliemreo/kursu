@@ -19,6 +19,7 @@ describe('AccountMenu', () => {
     await user.click(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('link', { name: 'Kanıt kartlarım' })).toHaveAttribute('href', '/calisma/kartlar');
+    expect(screen.getByRole('link', { name: 'Profil ve şifre' })).toHaveAttribute('href', '/profile');
 
     await user.keyboard('{Escape}');
     expect(trigger).toHaveAttribute('aria-expanded', 'false');

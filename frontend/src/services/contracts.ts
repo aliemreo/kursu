@@ -10,6 +10,7 @@ import type {
   HealthResponse,
   Leaderboard,
   OpponentTurnResult,
+  PasswordChange,
   PasswordReset,
   Registration,
   AnswerRequest,
@@ -44,6 +45,11 @@ export interface KursuApi {
   forgotPassword(email: string): Promise<void>;
   /** Bağlantıdaki token ile yeni şifreyi kaydeder; hesap tüm cihazlarda oturumu kapatır. */
   resetPassword(payload: PasswordReset): Promise<void>;
+  /**
+   * Oturum açıkken şifreyi değiştirir (sözleşme 0.10.0). Diğer cihazlardaki oturumlar kapanır;
+   * dönen yeni token bu cihazda eskisinin yerine geçer. Mevcut şifre yanlışsa WRONG_PASSWORD (400).
+   */
+  changePassword(payload: PasswordChange): Promise<AuthResult>;
   login(payload: Credentials): Promise<AuthResult>;
   logout(): Promise<void>;
   me(): Promise<User>;

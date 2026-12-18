@@ -65,6 +65,9 @@ export function AccountMenu({ username, onLogout, loggingOut }: AccountMenuProps
           <span className="account__label">Oturum açık</span>
           <strong>{username}</strong>
         </p>
+        <Link to="/profile" className="account__item">
+          Profil ve şifre
+        </Link>
         <Link to="/calisma/kartlar" className="account__item">
           Kanıt kartlarım
         </Link>
