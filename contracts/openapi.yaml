@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Kürsü API
-  version: 0.9.1
+  version: 0.10.0
   description: >
     Contract for WBS-1.2, aligned with the Requirements Specification v1.0. Any change is
     made here first, in the same pull request as the code. Game metrics are a configurable
@@ -18,7 +18,9 @@ info:
     **Accounts.** Registering sends an email with a verification link; the account can log in
     only after the link is opened. Since 0.7.0 (breaking) registration returns the user and no
     access token. Since 0.9.0 a player who forgot the password asks for a reset link by email,
-    and a new password needs at least 7 characters and a digit (`NewPassword`).
+    and a new password needs at least 7 characters and a digit (`NewPassword`). Since 0.10.0 a
+    logged-in player can change the password with the current one; the other devices are logged
+    out and this one gets a new token.
 
 
     **Game flow.** A game has one or more sessions, each debating one catalog topic. The player
@@ -148,6 +150,34 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+  /auth/change-password:
+    post:
+      summary: Change the password of the logged-in user
+      description: >
+        Needs the current password. Sets the new one and logs the account out on all other
+        devices: every earlier access token answers 401 afterwards. The answer carries a new
+        access token, so the device that made the change stays logged in.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PasswordChange" }
+      responses:
+        "200":
+          description: Password changed; the new access token replaces the old one
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResult" }
+        "400":
+          description: >
+            `WRONG_PASSWORD`: the current password is wrong. Not 401, so the client does not
+            take it for an expired session.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "422": { $ref: "#/components/responses/ValidationError" }
   /auth/login:
     post:
@@ -695,6 +725,7 @@ components:
             - EMAIL_NOT_VERIFIED
             - INVALID_VERIFICATION_TOKEN
             - INVALID_RESET_TOKEN
+            - WRONG_PASSWORD
     Health:
       type: object
       required: [status, version]
@@ -722,7 +753,8 @@ components:
       type: string
       minLength: 7
       pattern: "[0-9]"
-      description: A password being chosen, at registration or reset; at least one digit (0-9).
+      description: >
+        A password being chosen, at registration, reset or change; at least one digit (0-9).
     Username:
       type: string
       minLength: 3
@@ -759,9 +791,18 @@ components:
       properties:
         token: { type: string, description: The token from the reset link }
         password: { $ref: "#/components/schemas/NewPassword" }
+    PasswordChange:
+      type: object
+      required: [current_password, new_password]
+      properties:
+        current_password:
+          type: string
+          minLength: 1
+          description: The password the account has now; any password, as at login
+        new_password: { $ref: "#/components/schemas/NewPassword" }
     AuthResult:
       type: object
-      description: Returned by login
+      description: Returned by login and by a password change
       required: [access_token, token_type, user]
       properties:
         access_token: { type: string }

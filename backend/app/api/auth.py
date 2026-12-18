@@ -95,6 +95,12 @@ class PasswordReset(BaseModel):
     password: NewPassword
 
 
+class PasswordChange(BaseModel):
+    # Any password, as at login: a password chosen under the earlier rule can still be changed.
+    current_password: str = Field(min_length=1)
+    new_password: NewPassword
+
+
 def auth_result(user: User) -> AuthResult:
     return AuthResult(
         access_token=create_access_token(user.id, user.token_version),
@@ -249,6 +255,38 @@ def reset_password(reset: PasswordReset, db: DbSession) -> Response:
             "The password reset link is invalid, expired or used already",
         )
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/change-password", response_model=AuthResult)
+def change_password(change: PasswordChange, user: CurrentUser, db: DbSession) -> AuthResult:
+    """Set a new password with the current one and log the account out on all other devices.
+    The answer carries a new token, so this device stays logged in."""
+    # 400, not 401: the client takes a 401 for an expired session and logs out.
+    if not verify_password(change.current_password, user.password_hash):
+        raise ApiError(
+            status.HTTP_400_BAD_REQUEST, "WRONG_PASSWORD", "The current password is wrong"
+        )
+    # The UPDATE matches only while the request's token is still current, so of two changes at
+    # the same time one wins and the other answers 401, as a request after a logout does.
+    changed = db.execute(
+        update(User)
+        .where(User.id == user.id, User.token_version == user.token_version)
+        .values(
+            password_hash=hash_password(change.new_password),
+            token_version=User.token_version + 1,
+        )
+        .execution_options(synchronize_session=False)
+    ).rowcount
+    db.commit()
+    if not changed:
+        raise ApiError(
+            status.HTTP_401_UNAUTHORIZED,
+            "NOT_AUTHENTICATED",
+            "Not authenticated",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    db.refresh(user)
+    return auth_result(user)
 
 
 @router.post("/login", response_model=AuthResult)
