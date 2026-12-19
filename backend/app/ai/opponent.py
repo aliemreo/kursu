@@ -1,8 +1,10 @@
 import re
+import time
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import Protocol
 
+from app.config import settings
 from app.schemas import Citation, Side, Speaker, Topic
 
 
@@ -53,12 +55,27 @@ class MockOpponent:
     """Deterministic replies for development and tests; no model needed."""
 
     def stream(self, request: OpponentRequest) -> Iterator[str | OpponentReply]:
-        """The mock reply word by word, so streaming works without a model."""
-        reply = self.reply(request)
-        yield from re.findall(r"\S+\s*", reply.text)
+        """The mock reply word by word, so streaming works without a model. With the load-test
+        settings it waits like a model before the first word and between words."""
+        reply = self.text(request)
+        time.sleep(settings.mock_opponent_first_seconds)
+        for index, word in enumerate(re.findall(r"\S+\s*", reply.text)):
+            if index:
+                time.sleep(settings.mock_opponent_word_seconds)
+            yield word
         yield reply
 
     def reply(self, request: OpponentRequest) -> OpponentReply:
+        """The whole mock reply, after as long as the stream would take."""
+        reply = self.text(request)
+        words = len(reply.text.split())
+        time.sleep(
+            settings.mock_opponent_first_seconds
+            + max(0, words - 1) * settings.mock_opponent_word_seconds
+        )
+        return reply
+
+    def text(self, request: OpponentRequest) -> OpponentReply:
         position = getattr(request.topic.positions, "for_" if request.side == "for" else "against")
         closing = " Son sözüm budur." if request.round_no == request.max_rounds else ""
         if not request.transcript:

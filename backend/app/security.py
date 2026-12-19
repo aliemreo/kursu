@@ -5,9 +5,14 @@ from datetime import UTC, datetime, timedelta
 import jwt
 from pwdlib import PasswordHash
 
+from app.capacity import Gate
 from app.config import settings
 
 ALGORITHM = "HS256"
+# Tokens are not checked for an "issued at" (iat) in the future: nothing uses iat, and a clock that
+# is set back a second or two (a virtual machine syncing its clock) made PyJWT reject tokens it
+# had just issued (401 right after a login, found by the load tests, ADR 0025). Expiry is still
+# checked to the second.
 # The audience of email verification tokens. Access tokens have none, so PyJWT rejects a
 # verification token where an access token is expected, and the other way round.
 VERIFY_EMAIL_AUDIENCE = "verify-email"
@@ -15,6 +20,19 @@ VERIFY_EMAIL_AUDIENCE = "verify-email"
 RESET_PASSWORD_AUDIENCE = "reset-password"
 
 _password_hash = PasswordHash.recommended()
+# Hashing a password costs about 0.1 s of CPU on purpose. A burst of logins (a class logging in
+# at once) would otherwise run them all side by side and slow every one of them down: at most
+# PASSWORD_HASH_CONCURRENCY run at once, PASSWORD_HASH_MAX_WAITING more wait their turn for up to
+# 20 s, and any other answers 503 SERVER_BUSY at once, so waiting logins cannot take every worker
+# thread from the other requests (the gate of app/capacity.py, ADR 0025).
+_hashing = Gate(
+    "password",
+    settings.password_hash_concurrency,
+    settings.password_hash_max_waiting,
+    wait_seconds=20,
+    detail="Too many logins at once; try again shortly",
+    retry_after=5,
+)
 
 
 class InvalidTokenError(Exception):
@@ -22,11 +40,13 @@ class InvalidTokenError(Exception):
 
 
 def hash_password(password: str) -> str:
-    return _password_hash.hash(password)
+    with _hashing.enter():
+        return _password_hash.hash(password)
 
 
 def verify_password(password: str, password_hash: str) -> bool:
-    return _password_hash.verify(password, password_hash)
+    with _hashing.enter():
+        return _password_hash.verify(password, password_hash)
 
 
 @dataclass(frozen=True)
@@ -52,7 +72,7 @@ def decode_access_token(token: str) -> TokenClaims:
             token,
             settings.jwt_secret,
             algorithms=[ALGORITHM],
-            options={"require": ["sub", "ver", "exp"]},
+            options={"verify_iat": False, "require": ["sub", "ver", "exp"]},
         )
         version = claims["ver"]
         # bool is an int subclass; a token saying "ver": true is not one we issued.
@@ -79,7 +99,7 @@ def decode_verification_token(token: str) -> uuid.UUID:
             settings.jwt_secret,
             algorithms=[ALGORITHM],
             audience=VERIFY_EMAIL_AUDIENCE,
-            options={"require": ["sub", "aud", "exp"]},
+            options={"verify_iat": False, "require": ["sub", "aud", "exp"]},
         )
         return uuid.UUID(claims["sub"])
     except (jwt.PyJWTError, ValueError) as exc:
@@ -113,7 +133,7 @@ def decode_reset_token(token: str) -> TokenClaims:
             settings.jwt_secret,
             algorithms=[ALGORITHM],
             audience=RESET_PASSWORD_AUDIENCE,
-            options={"require": ["sub", "ver", "aud", "exp"]},
+            options={"verify_iat": False, "require": ["sub", "ver", "aud", "exp"]},
         )
         version = claims["ver"]
         if not isinstance(version, int) or isinstance(version, bool):

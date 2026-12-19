@@ -146,6 +146,7 @@ def register(registration: Registration, db: DbSession, background_tasks: Backgr
         raise HTTPException(status.HTTP_409_CONFLICT, "Email already registered")
     if db.scalar(select(User.id).where(User.username == registration.username)):
         raise HTTPException(status.HTTP_409_CONFLICT, "Username already taken")
+    db.commit()  # no connection held while the password is hashed (see login)
 
     user = User(
         id=uuid.uuid4(),
@@ -309,6 +310,9 @@ def change_password(change: PasswordChange, user: CurrentUser, db: DbSession) ->
 @router.post("/login", response_model=AuthResult)
 def login(credentials: Credentials, db: DbSession) -> AuthResult:
     user = db.scalar(select(User).where(User.email == credentials.email.lower()))
+    # The password check is slow on purpose; no database connection is held while it runs, or
+    # a burst of logins takes every connection and stalls all other requests (ADR 0025).
+    db.commit()
     # Same answer for an unknown email and a wrong password, so accounts cannot be probed.
     if user is None or not verify_password(credentials.password, user.password_hash):
         raise HTTPException(

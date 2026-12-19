@@ -81,3 +81,8 @@ unsloth_compiled_cache/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ===== Load tests: request logs stay local; reports and comparison charts are committed =====
+tests/load/results/**/*.csv
+tests/load/results/**/environment.json
+tests/load/results/**/p95.png

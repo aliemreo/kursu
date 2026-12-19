@@ -1,8 +1,10 @@
+import time
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Protocol
 
 from app.ai.opponent import TranscriptLine
+from app.config import settings
 from app.schemas import (
     CategoryChoice,
     Evidence,
@@ -73,6 +75,7 @@ class MockJudge:
         return winner, "decisive" if ratio >= 2 else "clear" if ratio >= 1.3 else "narrow"
 
     def qualitative(self, request: JudgeRequest) -> JudgeQualitative:
+        time.sleep(settings.mock_judge_stage_seconds)  # load tests: as long as a model stage
         winner, strength = self.decide(request)
         turn_id, line = max(
             ((tid, ln) for tid, ln in request.transcript if ln.speaker == "player"),
@@ -96,6 +99,7 @@ class MockJudge:
     def quantitative(
         self, request: JudgeRequest, qualitative: JudgeQualitative
     ) -> JudgeQuantitative:
+        time.sleep(settings.mock_judge_stage_seconds)
         adopted = request.adopted_side(qualitative.winner)
         return JudgeQuantitative(
             metric_deltas=[
