@@ -3,7 +3,14 @@ import warnings
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, PositiveInt, model_validator
+from pydantic import (
+    Field,
+    NonNegativeFloat,
+    NonNegativeInt,
+    PositiveFloat,
+    PositiveInt,
+    model_validator,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEV_JWT_SECRET = "dev-only-insecure-secret-change-me-0000"
@@ -34,6 +41,13 @@ class Settings(BaseSettings):
 
     app_env: str = "development"
     database_url: str = "postgresql://kursu:change-me@localhost:5432/kursu"
+    # The connection pool of one process (app/db.py): SQLAlchemy's defaults. With several
+    # workers, workers x (pool size + overflow) must stay within the database's connection limit.
+    database_pool_size: PositiveInt = 5
+    database_max_overflow: NonNegativeInt = 10
+    # How long a request waits for a free connection; short, so that an overloaded server fails
+    # a request quickly instead of making it wait half a minute (ADR 0025).
+    database_pool_timeout_seconds: PositiveFloat = 5
     llm_provider: str = "mock"
     # Overrides llm_provider for the judge, so that a real judge can run with the mock opponent.
     judge_provider: str = ""
@@ -94,6 +108,28 @@ class Settings(BaseSettings):
     # stages) gives up after evaluation_budget_seconds, below the frontend's 120 s.
     judge_retries: int = 1
     evaluation_budget_seconds: float = 100
+    # Load tests (WBS-6.1): the mock opponent and judge can take as long as a model, so a test
+    # measures the system at realistic model times without calling one. The opponent waits
+    # mock_opponent_first_seconds before its first word and mock_opponent_word_seconds before
+    # each next one; each judge stage waits mock_judge_stage_seconds. 0 answers at once.
+    mock_opponent_first_seconds: NonNegativeFloat = 0
+    mock_opponent_word_seconds: NonNegativeFloat = 0
+    mock_judge_stage_seconds: NonNegativeFloat = 0
+    # Admission control (app/capacity.py, ADR 0025): per kind of model call (opponent, judge,
+    # study-room answers) at most ai_max_concurrent requests wait for the model at once, each
+    # with its own worker; up to ai_max_waiting more queue for at most ai_queue_wait_seconds;
+    # any other is answered 503 SERVER_BUSY. request_threads are FastAPI's worker threads for
+    # all requests: with the defaults, model-bound requests hold at most 3 x (8 + 8) = 48 of
+    # them, so requests that call no model always find one free.
+    ai_max_concurrent: PositiveInt = 8
+    ai_max_waiting: NonNegativeInt = 8
+    ai_queue_wait_seconds: NonNegativeFloat = 10
+    request_threads: PositiveInt = 100
+    # Password hashes computed at once (app/security.py), and how many more logins may wait for
+    # their turn before 503 SERVER_BUSY. About half the CPU cores: Argon2 runs in parallel and
+    # would otherwise take every core from the other requests during a burst of logins.
+    password_hash_concurrency: PositiveInt = 2
+    password_hash_max_waiting: NonNegativeInt = 64
     # The study room (ADR 0012): "mock" searches the curated excerpts, "http" the local
     # retrieval service of rag/app/api.py at research_base_url. A search waits at most
     # research_timeout_seconds (the service needs about 1 s on the GPU, 5 s on the CPU).

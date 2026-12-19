@@ -13,7 +13,8 @@ from typing import Annotated
 from fastapi import APIRouter, Path, Query, status
 from fastapi.exceptions import RequestValidationError
 
-from app.api.deps import CurrentUser
+from app import capacity
+from app.api.deps import CurrentUser, DbSession
 from app.config import settings
 from app.errors import ApiError
 from app.research import ResearchUnavailable, SearchQuery, SpeechNotFound, get_research
@@ -118,10 +119,13 @@ def get_speech(
 
 
 @router.post("/answer", response_model=ResearchAnswer)
-def answer(user: CurrentUser, request: AnswerRequest) -> ResearchAnswer:
+def answer(user: CurrentUser, request: AnswerRequest, db: DbSession) -> ResearchAnswer:
     """A short answer written only from the retrieved passages, checked before it is returned
     (ADR 0013). Answers are cached by question and filters; a player may ask
     RESEARCH_ANSWER_PER_MINUTE questions a minute that are not in the cache."""
+    # Reading the user opened a transaction; end it, so no database connection is held while
+    # the search and the model work (seconds; ADR 0025).
+    db.commit()
     text = request.q.strip()
     if len(text) < QUERY_MIN:
         raise RequestValidationError(
@@ -176,7 +180,8 @@ def answer(user: CurrentUser, request: AnswerRequest) -> ResearchAnswer:
             headers={"Retry-After": str(max(1, round(wait)))},
         )
     try:
-        result = answers.answer(text, query, get_research(), writer)
+        with capacity.answer.enter():  # 503 SERVER_BUSY when too many answers are being written
+            result = answers.answer(text, query, get_research(), writer)
     except ResearchUnavailable as exc:
         raise _unavailable(exc) from exc
     except AnswerUnavailable as exc:

@@ -8,7 +8,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
-from app import ai, models
+from app import ai, capacity, models
 from app import game as rules
 from app.ai.warmup import wake_opponent
 from app.api.deps import CurrentUser, DbSession
@@ -252,7 +252,9 @@ def play_opponent(
     the stored turn is returned, so concurrent calls all answer with the same turn.
     """
     request, seq = pending_opponent_turn(db, game_id, user, session_no)
-    reply = rules.ask_opponent(request)
+    # After the transaction ended: a busy answer (503 SERVER_BUSY) changes nothing (ADR 0025).
+    with capacity.opponent.enter():
+        reply = rules.ask_opponent(request)
     return store_opponent_turn(db, game_id, user, session_no, seq, reply)
 
 
@@ -400,6 +402,8 @@ def stream_opponent_turn(
     except HTTPException:
         db.rollback()
         raise
+    # Before the stream starts, so a busy answer is an ordinary 503 SERVER_BUSY (ADR 0025).
+    permit = capacity.opponent.enter()
 
     def events() -> Iterator[str]:
         try:
@@ -417,10 +421,14 @@ def stream_opponent_turn(
         except ApiError as exc:
             db.rollback()
             yield sse("error", {"detail": exc.detail, "code": exc.code})
+        finally:
+            permit.release()  # also when the client leaves and the generator is closed
 
+    stream = events()
+    permit.release_with(stream)  # a stream dropped before it started never runs its finally
     # no-cache and X-Accel-Buffering: proxies (nginx) must pass each event on at once.
     headers = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
-    return StreamingResponse(events(), media_type="text/event-stream", headers=headers)
+    return StreamingResponse(stream, media_type="text/event-stream", headers=headers)
 
 
 def sse(event: str, data: dict[str, Any]) -> str:
@@ -448,7 +456,9 @@ def evaluate_session(
             request, config = rules.evaluation_request(session)
             db.commit()  # nothing changed; ends the transaction and releases the lock
 
-            judgement = rules.run_judge(request, config)
+            # The session is unchanged here, so a busy answer leaves it to be evaluated again.
+            with capacity.judge.enter():
+                judgement = rules.run_judge(request, config)
 
             db.expire_all()  # read what other requests stored while the judge worked
             game = owned_game(db, game_id, user, lock=True)

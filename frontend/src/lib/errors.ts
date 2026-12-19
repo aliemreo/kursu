@@ -42,6 +42,8 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
     'Şifre yenileme bağlantısı geçersiz, süresi dolmuş ya da daha önce kullanılmış. Yeni bir bağlantı isteyin.',
   WRONG_PASSWORD: 'Mevcut şifreniz hatalı.',
   USERNAME_TAKEN: 'Bu kullanıcı adı alınmış.',
+  SERVER_BUSY:
+    'Salon şu anda çok kalabalık. Hiçbir şey kaybolmadı; birkaç saniye sonra tekrar deneyin.',
 };
 
 /** `code` taşımayan backend yanıtları (ör. kayıt çakışmaları) için `detail` eşlemesi. */

@@ -205,7 +205,10 @@ def opponent_request(game: Game, session: DebateSession) -> ai.OpponentRequest:
 # Model calls run here so that a try can be abandoned after settings.ai_timeout_seconds even
 # when an adapter does not enforce the timeout itself. An abandoned call keeps its worker until
 # the adapter returns, so adapters must still time out on their own; the pool bounds the damage.
-_opponent_calls = ThreadPoolExecutor(max_workers=8, thread_name_prefix="opponent")
+# Sized like the opponent's gate (app/capacity.py), so an admitted call never waits in here.
+_opponent_calls = ThreadPoolExecutor(
+    max_workers=settings.ai_max_concurrent, thread_name_prefix="opponent"
+)
 
 
 def ask_opponent(request: ai.OpponentRequest) -> ai.OpponentReply:
@@ -216,14 +219,15 @@ def ask_opponent(request: ai.OpponentRequest) -> ai.OpponentReply:
     tries = 1 + settings.opponent_retries
     for attempt in range(1, tries + 1):
         started = time.monotonic()
+        future = _opponent_calls.submit(opponent.reply, request)
         try:
-            reply = _opponent_calls.submit(opponent.reply, request).result(
-                timeout=settings.ai_timeout_seconds
-            )
+            reply = future.result(timeout=settings.ai_timeout_seconds)
         except ai.OpponentUnavailable:
             _log_try("reply", attempt, tries, started, "unavailable")
             continue
         except TimeoutError:
+            # A call that has not started yet is dropped, so a timed-out try costs nothing.
+            future.cancel()
             _log_try("reply", attempt, tries, started, "timeout")
             continue
         text = reply.text.strip()
@@ -331,6 +335,8 @@ def _pump(
     stop: threading.Event,
 ) -> None:
     """Runs one try in a worker and passes what it writes to stream_opponent."""
+    if stop.is_set():
+        return  # the try's time ran out (or the client left) before a worker was free
     try:
         stream = getattr(opponent, "stream", None)
         items = stream(request) if stream else [opponent.reply(request)]
@@ -402,7 +408,9 @@ class Judgement:
 
 # Like the opponent's calls: a try can be abandoned when its time is up, even if the adapter
 # does not enforce a timeout itself.
-_judge_calls = ThreadPoolExecutor(max_workers=8, thread_name_prefix="judge")
+_judge_calls = ThreadPoolExecutor(
+    max_workers=settings.ai_max_concurrent, thread_name_prefix="judge"
+)
 
 
 def ask_stage[R](
@@ -432,11 +440,12 @@ def ask_stage[R](
             break
         # A try that the budget cuts short leaves no time for another one.
         cut_by_budget = remaining < settings.ai_timeout_seconds
+        started = time.monotonic()
+        future = _judge_calls.submit(ask, replace(request, feedback=feedback))
         try:
-            report = _judge_calls.submit(ask, replace(request, feedback=feedback)).result(
-                timeout=min(settings.ai_timeout_seconds, remaining)
-            )
+            report = future.result(timeout=min(settings.ai_timeout_seconds, remaining))
         except TimeoutError:
+            future.cancel()  # not started yet: dropped, so the timed-out try costs nothing
             if cut_by_budget:
                 reason = "The evaluation ran out of time"
                 logger.warning("Judge %s, try %d of %d: %s", stage, attempt, tries, reason)
@@ -451,9 +460,25 @@ def ask_stage[R](
         else:
             invalid = validate(report)
             if invalid is None:
+                # One line per try with its time, to calibrate the load tests' mock delays; no text.
+                logger.info(
+                    "Judge %s try %d/%d: ok after %.2f s (%s)",
+                    stage,
+                    attempt,
+                    tries,
+                    time.monotonic() - started,
+                    settings.judge_model or "mock",
+                )
                 return report, None, ""
             rejected, reason, feedback = report, invalid, invalid
-        logger.warning("Judge %s, try %d of %d failed: %s", stage, attempt, tries, reason)
+        logger.warning(
+            "Judge %s, try %d of %d failed after %.2f s: %s",
+            stage,
+            attempt,
+            tries,
+            time.monotonic() - started,
+            reason,
+        )
     return None, rejected, reason
 
 

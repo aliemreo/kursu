@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Kürsü API
-  version: 0.10.0
+  version: 0.11.0
   description: >
     Contract for WBS-1.2, aligned with the Requirements Specification v1.0. Any change is
     made here first, in the same pull request as the code. Game metrics are a configurable
@@ -35,6 +35,16 @@ info:
     the next session opens or the game finishes. Long AI calls (opponent, judge) each have
     their own request, and every one of them can be retried without duplicating anything.
     Since 0.10.0 the player can name a game, and delete one that is not finished.
+
+
+    **Capacity (since 0.11.0, ADR 0025).** Only a bounded number of requests wait for a model at
+    once (per kind: opponent, judge, study-room answers); a few more queue for a short time.
+    Beyond that, a request that would call a model is answered at once with 503
+    `SERVER_BUSY` and a `Retry-After` header, and changes nothing: a player's turn sent with
+    it is already stored, and a session waiting for evaluation still waits. Requests that call
+    no model are never turned away for this reason. Password hashing (login, register, reset
+    password) is bounded the same way: in a burst of logins a few wait their turn, and any
+    more are answered 503 `SERVER_BUSY` at once.
 
 
     **Implementation status.** `x-status: planned` marks operations that are not served yet;
@@ -200,6 +210,12 @@ paths:
           description: >
             `EMAIL_NOT_VERIFIED`: the password is right but the email is not verified yet. Only
             sent after a correct password, so it tells nothing to someone without it.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "503":
+          description: >
+            `SERVER_BUSY`: too many logins at once; see Retry-After (since 0.11.0)
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -483,7 +499,10 @@ paths:
               schema: { $ref: "#/components/schemas/Error" }
         "422": { $ref: "#/components/responses/ValidationError" }
         "503":
-          description: "`OPPONENT_UNAVAILABLE`: the player's turn is stored, the reply is pending"
+          description: >
+            `OPPONENT_UNAVAILABLE`: the player's turn is stored, the reply is pending.
+            `SERVER_BUSY`: the same, because too many requests wait for the model; see
+            Retry-After
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -515,7 +534,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
         "503":
-          description: "`OPPONENT_UNAVAILABLE`: nothing stored, try again"
+          description: >
+            `OPPONENT_UNAVAILABLE`: nothing stored, try again. `SERVER_BUSY`: too many requests
+            wait for the model, nothing stored; see Retry-After
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -561,6 +582,13 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+        "503":
+          description: >
+            `SERVER_BUSY`: too many requests wait for the model; nothing stored, no stream
+            started, see Retry-After (since 0.11.0)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
   /games/{game_id}/sessions/{session_no}/evaluation:
     post:
       summary: Judge the session and apply the result
@@ -590,7 +618,10 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
         "503":
-          description: "`EVALUATION_FAILED`: the session is `evaluation_failed`, try again"
+          description: >
+            `EVALUATION_FAILED`: the session is `evaluation_failed`, try again. `SERVER_BUSY`:
+            too many requests wait for the judge; the session still waits for evaluation, see
+            Retry-After
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -732,7 +763,7 @@ paths:
           description: >
             `RESEARCH_UNAVAILABLE`: the retrieval service is down. `ANSWER_UNAVAILABLE`: the
             language model is down, timed out, gave no valid answer or is switched off; search
-            still works.
+            still works. `SERVER_BUSY`: too many answers are being written; see Retry-After.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -817,6 +848,7 @@ components:
             - INVALID_RESET_TOKEN
             - WRONG_PASSWORD
             - USERNAME_TAKEN
+            - SERVER_BUSY
     Health:
       type: object
       required: [status, version]
@@ -825,6 +857,12 @@ components:
         version: { type: string }
         environment: { type: string }
         llm_provider: { type: string, description: "`mock` or the real provider" }
+        opponent_provider:
+          type: string
+          description: "The opponent's provider after OPPONENT_PROVIDER (since 0.11.0)"
+        judge_provider:
+          type: string
+          description: "The judge's provider after JUDGE_PROVIDER (since 0.11.0)"
         research_provider: { type: string, description: "Study room source: `mock` or `http`" }
         answer_provider:
           type: string

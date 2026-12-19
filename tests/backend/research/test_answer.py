@@ -227,6 +227,23 @@ def test_answers_switched_off_answer_503(client, player, monkeypatch) -> None:
     assert response.json()["code"] == "ANSWER_UNAVAILABLE"
 
 
+def test_no_transaction_is_open_while_the_answer_is_written(
+    client, player, db_session, monkeypatch
+) -> None:
+    """The search and the model take seconds; a transaction left open from reading the user would
+    hold a database connection all that time (ADR 0025)."""
+    seen: list[bool] = []
+
+    def writing(*_args: Any, **_kwargs: Any) -> None:
+        seen.append(db_session.in_transaction())
+        raise answers.AnswerUnavailable("stop here")
+
+    monkeypatch.setattr(answers, "answer", writing)
+    response = client.post(ANSWER, json={"q": TRANSPORT + " bağlantı"}, headers=player)
+    assert response.json()["code"] == "ANSWER_UNAVAILABLE"
+    assert seen == [False]
+
+
 def test_a_player_is_limited_per_minute_but_cached_answers_are_free(
     client, player, monkeypatch
 ) -> None:

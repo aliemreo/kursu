@@ -2,11 +2,13 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+from anyio import to_thread
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__, ai
 from app.api import auth, games, health, leaderboard, research, topics
+from app.config import settings
 from app.errors import ApiError, api_error_handler
 
 # The app's own log lines (model calls and their timing, failures) at INFO: uvicorn configures
@@ -21,6 +23,10 @@ if not _app_logger.handlers:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    # Synchronous endpoints run in AnyIO's worker threads (40 by default). Requests that wait
+    # for a model are bounded by app/capacity.py; with more threads than they can hold,
+    # requests that call no model always find a free one (ADR 0025).
+    to_thread.current_default_thread_limiter().total_tokens = settings.request_threads
     ai.preload()
     yield
 

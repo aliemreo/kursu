@@ -1,5 +1,5 @@
 /*
- * Frontend ile backend arasındaki veri sözleşmesi. contracts/openapi.yaml (v0.10.0) ile birebir
+ * Frontend ile backend arasındaki veri sözleşmesi. contracts/openapi.yaml (v0.11.0) ile birebir
  * aynı alan adlarını kullanır; sözleşme değişirse önce orası, sonra bu dosya güncellenir.
  * Mock ve gerçek API bu tipleri kullanır.
  */
@@ -42,7 +42,8 @@ export type ErrorCode =
   | 'INVALID_VERIFICATION_TOKEN'
   | 'INVALID_RESET_TOKEN'
   | 'WRONG_PASSWORD'
-  | 'USERNAME_TAKEN';
+  | 'USERNAME_TAKEN'
+  | 'SERVER_BUSY';
 
 /** Hata gövdesi. 422 doğrulama hatalarında `detail` bir listedir ve `code` yoktur. */
 export interface ApiErrorBody {
@@ -55,6 +56,9 @@ export interface HealthResponse {
   version: string;
   environment?: string;
   llm_provider?: string;
+  /** Since 0.11.0: the providers after OPPONENT_PROVIDER and JUDGE_PROVIDER. */
+  opponent_provider?: string;
+  judge_provider?: string;
   research_provider?: string;
   answer_provider?: string;
 }

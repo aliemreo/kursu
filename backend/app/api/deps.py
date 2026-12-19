@@ -24,6 +24,11 @@ def user_from_token(db: Session, credentials: HTTPAuthorizationCredentials | Non
     except InvalidTokenError:
         return None
     user = db.get(User, claims.user_id)
+    # End the read at once, so the database connection goes back to the pool: otherwise a
+    # request holds it while it waits for a worker thread for its endpoint, and under load the
+    # connections run out and every request fails after the pool's timeout (ADR 0025). The
+    # endpoint takes a connection again for its own queries; the user stays loaded.
+    db.commit()
     # A version behind the user's means the token was issued before a logout.
     if user is None or user.token_version != claims.token_version:
         return None
