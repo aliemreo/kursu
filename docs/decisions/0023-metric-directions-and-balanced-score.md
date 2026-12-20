@@ -112,7 +112,15 @@ Sv public services):
   tends to fall over a game; topic choice (ADR 0017) lets a player avoid the dearest topics.
 - The best final score is now 82.5 (every metric at 100 counts 75). Scores are compared, not
   read as a percentage.
-- The judge evaluation (FR-18, ADR 0018) has to run again on prompt `6-draft` and catalog 4.0
-  before the test report uses it.
+- The judge evaluation (FR-18, ADR 0018) ran again on catalog 4.0 (2026-12-20). On prompt
+  `6-draft` only 52% of evaluations completed: the model answered `metric_effects` as a
+  category, and stage 2 gave the budget a sign against the side's direction (with `json_object`
+  output the model never sees the schema). Prompt `7-draft` explains `metric_effects` apart from
+  the categories, gives stage 2 one `metric_rules` entry per metric with its `allowed_change`
+  range, and says that a "-" budget is a cost against today; the engine ignores category keys
+  that were not asked for, and stage 2 is not called when the adopted side changes nothing. On
+  `7-draft` every threshold is met (99% completed, 96% of answers accepted). A side without
+  effects, such as keeping today's clock, has no benefit or cost to choose: the judge answers
+  "other" there, which gives the same result (no changes).
 - The effects are the team's reading of a fictional country, not a forecast (NFR-10). They are
   to be reviewed with the content owner of WBS-3.4.

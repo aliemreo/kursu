@@ -49,8 +49,8 @@ wants a close debate to go to the player, without making the judge itself partia
   most far-reaching version. How well or how clearly the winner won no longer sets the size;
   it counts in debate performance. The `policy` text is logged, not stored, and
   `JudgeQuantitative` does not change.
-- **Versions.** Every verdict stores the model name, `PROMPT_VERSION` (now `5-draft`) and the
-  bonus, e.g. `deepseek-flash (prompt 5-draft, bonus 4)` (FR-18).
+- **Versions.** Every verdict stores the model name, `PROMPT_VERSION` (now `7-draft`) and the
+  bonus, e.g. `deepseek-flash (prompt 7-draft, bonus 4)` (FR-18).
 
 ## Alternatives
 

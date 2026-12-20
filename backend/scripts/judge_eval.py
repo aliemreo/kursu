@@ -29,7 +29,7 @@ import sys
 import time
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -294,8 +294,18 @@ def plan(items: Iterable[Item], repeats: int) -> list[Run]:
     ]
 
 
-def judge_request(item: Item, player: Side) -> ai.JudgeRequest:
+def topic_config(item: Item) -> TopicConfig:
+    """The topic's settings as the judge and the engine see them. In a mirrored debate each side
+    argues the other side's policy, so the sides' effects change places with the positions."""
     config = TOPICS[item.topic.id]
+    if item.kind != "mirror":
+        return config
+    effects = {"for": config.effects["against"], "against": config.effects["for"]}
+    return replace(config, topic=item.topic, effects=effects)
+
+
+def judge_request(item: Item, player: Side) -> ai.JudgeRequest:
+    config = topic_config(item)
     speakers = ["player" if item.side_of(i) == player else "opponent" for i in range(TURNS)]
     return ai.JudgeRequest(
         topic=item.topic,
@@ -312,7 +322,7 @@ def judge_request(item: Item, player: Side) -> ai.JudgeRequest:
 
 def execute(run: Run, make: Callable[[], ai.Judge]) -> Row:
     """One evaluation as a row of the report, with the sides of the case (Run.side)."""
-    item, config = run.item, TOPICS[run.item.topic.id]
+    item, config = run.item, topic_config(run.item)
     judge = RecordingJudge(make, config)
     started = time.monotonic()
     judgement = rules.run_judge(judge_request(item, run.player), config, judge)

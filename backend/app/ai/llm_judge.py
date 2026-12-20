@@ -35,12 +35,14 @@ from app.schemas import (
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "6-draft"
+PROMPT_VERSION = "7-draft"
 
 CRITERIA = ("reasoning", "support", "rebuttal", "clarity")
 # The winner's lead in points, with the player's bonus counted, up to which a victory is
 # "narrow" and "clear"; above that it is "decisive". A lead of 4 is one point per criterion.
 NARROW_LEAD = 4
+# The reason of every change when the adopted side's policy changes no metric.
+NO_CHANGE_REASON = "Bu politika ülkenin bugünkü durumunu değiştirmiyor."
 CLEAR_LEAD = 10
 
 INTRO = """\
@@ -57,20 +59,26 @@ VERDICT_FIELDS = f"""\
 position leads to in this fictional country. Call the sides "lehte taraf" and "aleyhte taraf". \
 Name no real party or politician. If a side had turns that were too short (fewer than five \
 words), incoherent or insulting, say in one of these sentences that this counted against it.
-- "categories": an object with every key of "category_options". Each value is an object with \
-"choice", the listed option that best describes the winner's policy as debated, and \
-"explanation". The options of "main_benefit" and "main_cost" are the metrics described in \
-"metrics". "metric_effects" gives, for each side, the metrics its policy raises ("+") and \
-lowers ("-") in this game: "main_benefit" must be a metric the winner's side raises, and \
-"main_cost" one it lowers, if it lowers any. Use the choice "{OTHER_CHOICE}" only if no listed \
-option fits, and then explain it in Turkish; otherwise "explanation" is null.
+- "categories": an object with exactly the keys of "category_options", no other key. Each \
+value is an object with "choice", the listed option that best describes the winner's policy as \
+debated, and "explanation". The options of "main_benefit" and "main_cost" are the metrics \
+described in "metrics": "main_benefit" must be one that "metric_effects" lists under "+" for the \
+winner's side, and "main_cost" one it lists under "-", if it lists any. Use the choice \
+"{OTHER_CHOICE}" only if no listed option fits, and then explain it in Turkish; otherwise \
+"explanation" is null.
 - "evidence": one or two objects with "turn", the id of a turn such as "T1", and "quote", one \
 short passage copied word for word from that turn."""
+
+EFFECTS_RULE = """\
+"metric_effects" is information for you, not a category to answer: for each side, it lists the \
+metrics the game makes that side's policy raise ("+") and lower ("-")."""
 
 STAGE_1_PROMPT = f"""\
 You are the impartial judge of a debate. {INTRO}
 
 {DATA_RULE}
+
+{EFFECTS_RULE}
 
 Score each side from 1 to 10 on each criterion, using only what was said in the debate:
 - "reasoning": are the claims relevant to the motion, consistent and explained?
@@ -98,6 +106,8 @@ from the debate, without questioning it.
 
 {DATA_RULE}
 
+{EFFECTS_RULE}
+
 Answer with one JSON object with these fields, in this order:
 {VERDICT_FIELDS}"""
 
@@ -115,11 +125,16 @@ what the winner had to answer; the losing side's own proposals are not adopted. 
 the stage 1 judge's reading of the winner's policy.
 
 Then propose how this policy changes each metric of this fictional country, measured from the \
-country as it is today. A proposal that is not adopted saves nothing and frees nothing:
-- "metrics" says what each metric measures; a higher value is always better for the country.
-- "direction" is fixed by the game for the adopted side: "+" means a change from 0 up to the \
-limit, "-" a change from minus the limit up to 0, and "0" exactly 0. Do not argue with it; \
-your task is the size.
+country as it is today. A proposal that is not adopted saves nothing and frees nothing. \
+"metric_rules" has one entry per metric:
+- "meaning" says what the metric measures; a higher value is always better for the country.
+- "direction" is fixed by the game for the adopted side, and "allowed_change" gives the lowest \
+and highest change it allows: "+" from 0 up to the limit, "-" from minus the limit up to 0, and \
+"0" exactly 0. Do not argue with it; your task is the size. A change outside "allowed_change" \
+is rejected.
+- A "-" for "budget" means that this policy costs public money compared with today, also when \
+it is cheaper than the losing side's proposal: that proposal is not adopted, so not paying for \
+it saves nothing. Name in "reason" what in the adopted policy costs money.
 - "typical_change" is the usual size of the change for this side's policy, and "max_change" \
 the limit. Go above the typical size for a sweeping version that pursues its goal at any cost, \
 and below it, down to 0, for a targeted, phased or carefully safeguarded version.
@@ -131,7 +146,7 @@ metric that pays for it, such as the budget.
 Answer with one JSON object with these fields, in this order:
 - "policy": two or three sentences: what the adopted policy commits to as defended, its scope, \
 and what it gives up.
-- "metrics": an object with every key of "max_change". Each value is an object with "reason", \
+- "metrics": an object with every key of "metric_rules". Each value is an object with "reason", \
 one short sentence in Turkish naming what in the policy causes the change, and "change", a \
 number."""
 
@@ -297,6 +312,42 @@ def change_range(request: JudgeRequest, adopted: Side, metric_id: str) -> tuple[
     return (0, limit) if effect > 0 else (-limit, 0) if effect < 0 else (0, 0)
 
 
+def metric_rules(request: JudgeRequest, adopted: Side) -> dict[str, dict[str, Any]]:
+    """Everything stage 2 must know about each metric, in one place: the model does not see
+    the schema with json_object output, so the allowed range is sent as data too."""
+    meanings = metric_meanings(request)
+    rules: dict[str, dict[str, Any]] = {}
+    for metric_id, limit in request.max_delta.items():
+        effect = request.effect(adopted, metric_id)
+        rules[metric_id] = {
+            "meaning": meanings[metric_id],
+            "direction": _sign(effect) if request.effects else "any",
+            "allowed_change": list(change_range(request, adopted, metric_id)),
+            "typical_change": abs(effect),
+            "max_change": limit,
+        }
+    return rules
+
+
+def known_categories(content: str, request: JudgeRequest) -> str:
+    """The answer without category keys that were never asked for. A model sometimes adds an
+    input field, such as "metric_effects", as a category; that adds nothing, and the engine
+    still checks every category that was asked for (validate_qualitative)."""
+    try:
+        answer = json.loads(content)
+    except ValueError:
+        return content
+    categories = answer.get("categories") if isinstance(answer, dict) else None
+    if not isinstance(categories, dict):
+        return content
+    extra = set(categories) - set(request.category_options)
+    if not extra:
+        return content
+    logger.info("Judge stage 1 answered keys that are no categories: %s", sorted(extra))
+    answer["categories"] = {k: v for k, v in categories.items() if k not in extra}
+    return json.dumps(answer, ensure_ascii=False)
+
+
 def stage_2_schema(request: JudgeRequest, adopted: Side) -> dict[str, Any]:
     ranges = {m: change_range(request, adopted, m) for m in request.max_delta}
     return _object(
@@ -373,7 +424,7 @@ class LLMJudge:
         content = self._ask(
             STAGE_1_PROMPT, data, stage_1_schema(request, list(turns)), request.feedback
         )
-        answer = Stage1Answer.model_validate_json(content, context=texts)
+        answer = Stage1Answer.model_validate_json(known_categories(content, request), context=texts)
         if self.on_scores:
             self.on_scores(answer.scores, answer.winner)
 
@@ -402,7 +453,9 @@ class LLMJudge:
                 verdict_schema(request, list(turns)),
                 request.feedback,
             )
-            verdict = VerdictAnswer.model_validate_json(content, context=texts)
+            verdict = VerdictAnswer.model_validate_json(
+                known_categories(content, request), context=texts
+            )
 
         return JudgeQualitative(
             winner="player" if winner == player else "opponent",
@@ -424,6 +477,16 @@ class LLMJudge:
         self, request: JudgeRequest, qualitative: JudgeQualitative
     ) -> JudgeQuantitative:
         adopted = request.adopted_side(qualitative.winner)
+        if request.effects and all(
+            change_range(request, adopted, m) == (0, 0) for m in request.max_delta
+        ):
+            # The game lets this side's policy change nothing (ADR 0023): no model call needed.
+            return JudgeQuantitative(
+                metric_deltas=[
+                    MetricDelta(metric_id=m, delta=0, reason=NO_CHANGE_REASON)
+                    for m in request.max_delta
+                ]
+            )
         data = {
             "motion": request.topic.motion,
             "adopted_position": request.topic.positions.model_dump()[adopted],
@@ -434,13 +497,7 @@ class LLMJudge:
                 "narrative": qualitative.narrative,
                 "categories": {c.category_id: c.choice_id for c in qualitative.categories},
             },
-            "metrics": metric_meanings(request),
-            "direction": {
-                m: _sign(request.effect(adopted, m)) if request.effects else "any"
-                for m in request.max_delta
-            },
-            "typical_change": {m: abs(request.effect(adopted, m)) for m in request.max_delta},
-            "max_change": request.max_delta,
+            "metric_rules": metric_rules(request, adopted),
             "debate": [shown for _, shown in _debate(request).values()],
         }
         schema = stage_2_schema(request, adopted)
