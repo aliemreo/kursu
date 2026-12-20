@@ -30,20 +30,32 @@ export function partyLabel(party: string | null): string | null {
   return party ? party.split(';').join('/') : null;
 }
 
-type Speakerish = Pick<ResearchHit, 'speaker' | 'speaker_name' | 'party'>;
+type Speakerish = Pick<ResearchHit, 'speaker'> & Partial<Pick<ResearchHit, 'speaker_name' | 'party'>>;
 
 /** "Naci Ağbal (AKP)", isim yoksa yalnızca rol: "Milletvekili". */
 export function speakerName(hit: Speakerish): string {
   if (!hit.speaker_name) return hit.speaker;
-  const party = partyLabel(hit.party);
+  const party = partyLabel(hit.party ?? null);
   return party ? `${hit.speaker_name} (${party})` : hit.speaker_name;
 }
 
-/** "Naci Ağbal (AKP) · Bakan · İktidar"; isim yoksa "Bakan · İktidar". */
-export function speakerLabel(hit: Speakerish & { side: ParliamentSide }): string {
+/** "Naci Ağbal (AKP) · Bakan · İktidar"; isim yoksa "Bakan · İktidar"; taraf bilinmiyorsa yazılmaz. */
+export function speakerLabel(hit: Speakerish & { side?: ParliamentSide }): string {
   const parts = hit.speaker_name ? [speakerName(hit), hit.speaker] : [hit.speaker];
-  return [...parts, PARLIAMENT_SIDE_LABELS[hit.side]].join(' · ');
+  return [...parts, ...(hit.side ? [PARLIAMENT_SIDE_LABELS[hit.side]] : [])].join(' · ');
 }
+
+/** Paragraf kimliğinden konuşmanınki: "tbmm-2022-10-05sit01spe0168par0863" → "…spe0168". */
+export function speechIdOf(paragraphId: string): string {
+  return paragraphId.split('par', 1)[0];
+}
+
+/**
+ * Konuşma panelinin açılması için gereken: bir arama sonucu ya da oyunun seçtiği bir alıntı.
+ * Alıntıda konuşmacının adı, partisi ve tarafı yoktur; panel bunları konuşmanın kendisinden alır.
+ */
+export type SpeechSource = Pick<ResearchHit, 'speech_id' | 'para_ids' | 'speaker'> &
+  Partial<Pick<ResearchHit, 'date' | 'speaker_name' | 'party' | 'side' | 'topic'>>;
 
 export function longDate(iso: string): string {
   // Tarih saat dilimine göre kaymasın diye öğle saatiyle okunur.

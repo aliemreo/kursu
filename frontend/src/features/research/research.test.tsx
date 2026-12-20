@@ -113,7 +113,7 @@ describe('Çalışma Salonu', () => {
     renderAt('/calisma/ara?q=Kanal%20%C4%B0stanbul');
 
     const [first] = await screen.findAllByRole('article', {}, SEARCH_TIMEOUT);
-    const open = within(first).getByRole('button', { name: 'Tamamını gör' });
+    const open = within(first).getByRole('button', { name: 'Konuşmanın tamamını oku' });
     await user.click(open);
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(/Konuşmanın tamamı/)).toBeInTheDocument();
@@ -150,6 +150,30 @@ describe('Çalışma Salonu', () => {
       '/games/7f0c3a1e-2b4d-4c6e-8f10-123456789abc',
     );
     expect(screen.getByLabelText('Konu')).toHaveValue('transportation');
+  });
+
+  it("opens the whole speech of a game excerpt, so the quote can be checked", async () => {
+    await loginDemo();
+    const user = userEvent.setup();
+    renderAt('/calisma/ara?oyun=public-transport&tez=against&oyun_id=7f0c3a1e-2b4d-4c6e-8f10-123456789abc');
+
+    const prep = (await screen.findByRole('heading', { name: 'Tezini destekleyen' }, SEARCH_TIMEOUT)).closest(
+      'section',
+    ) as HTMLElement;
+    const [open] = within(prep).getAllByRole('button', { name: 'Konuşmanın tamamını oku' });
+    const excerpt = (open.closest('li')?.querySelector('blockquote')?.textContent ?? '').replace(/^«|»$/g, '');
+    await user.click(open);
+
+    const dialog = await screen.findByRole('dialog');
+    // The search words are marked in the speech, so the paragraph is matched as a whole.
+    expect(
+      await within(dialog).findByText(
+        (_, el) => !!el?.classList.contains('speech-drawer__para') && el.textContent === excerpt,
+      ),
+    ).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(open).toHaveFocus();
   });
 
   it('filters by legislative term or years and clears every filter at once', async () => {

@@ -19,8 +19,10 @@ function renderPage() {
   );
 }
 
+/** A topic's "Seç" button: its name starts with the topic's title. */
 function topicCard(title: string) {
-  return screen.getByRole('button', { name: new RegExp(title) });
+  const escaped = title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return screen.getByRole('button', { name: new RegExp(`^${escaped}: `) });
 }
 
 describe('TopicSelectPage', () => {
@@ -76,6 +78,32 @@ describe('TopicSelectPage', () => {
     expect(topicCard(third.title)).toBeEnabled();
     expect(screen.getByRole('button', { name: '1 oturumlu oyunu başlat' })).toBeEnabled();
   });
+
+  it('reads a topic without choosing it: the row only opens its positions', async () => {
+    renderPage();
+    fireEvent.click(await screen.findByRole('radio', { name: /Kendim seçeyim/ }));
+
+    const row = screen.getByRole('button', { name: new RegExp(first.motion.slice(0, 20)) });
+    fireEvent.click(row);
+
+    expect(row).toHaveAttribute('aria-expanded', 'true');
+    expect(topicCard(first.title)).toHaveAttribute('aria-pressed', 'false');
+    expect(topicCard(first.title)).toHaveTextContent('Seç');
+    expect(screen.getByRole('button', { name: 'Konu seçin' })).toBeDisabled();
+  });
+
+  it('lets a topic be read even when no more can be chosen', async () => {
+    renderPage();
+    fireEvent.click(await screen.findByRole('radio', { name: /Kendim seçeyim/ }));
+    fireEvent.click(topicCard(first.title));
+    fireEvent.click(topicCard(second.title));
+
+    const row = screen.getByRole('button', { name: new RegExp(third.motion.slice(0, 20)) });
+    expect(topicCard(third.title)).toBeDisabled();
+    expect(row).toBeEnabled();
+    fireEvent.click(row);
+    expect(row).toHaveAttribute('aria-expanded', 'true');
+  });
 });
 
 function renderWithRoutes() {
@@ -113,9 +141,7 @@ describe('Yeni oyun: görünüm ve sahneye geçiş', () => {
   it('lists the agenda openly and reveals both positions of a topic', async () => {
     const user = userEvent.setup();
     renderWithRoutes();
-    const [more] = await screen.findAllByRole('button', {
-      name: 'Lehinde ve aleyhinde tezleri göster',
-    });
+    const [more] = await screen.findAllByRole('button', { expanded: false });
     expect(more).toHaveAttribute('aria-expanded', 'false');
     await user.click(more);
     expect(more).toHaveAttribute('aria-expanded', 'true');

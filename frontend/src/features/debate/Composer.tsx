@@ -162,9 +162,6 @@ export function Composer({
       >
         <header className="composer__head">
           <span className="composer__who">
-            <span className="avatar avatar--sm" aria-hidden="true">
-              S
-            </span>
             <label htmlFor="turn-input">Sizin konuşmanız</label>
             {side && <span className="caption__side">{SIDE_LABELS[side]}</span>}
           </span>

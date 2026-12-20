@@ -35,7 +35,7 @@ import {
   OPPONENT_ARGUMENTS,
 } from './mockData';
 import { MOCK_RESEARCH_OVERVIEW } from './researchOverview';
-import { PARLIAMENT_SIDE_LABELS, queryStems, speakerName } from '../lib/research';
+import { PARLIAMENT_SIDE_LABELS, queryStems, speakerName, speechIdOf } from '../lib/research';
 
 /*
  * MOCK API: Gerçek backend yokken arayüzün çalışmasını sağlar. contracts/openapi.yaml (v0.3)
@@ -870,7 +870,25 @@ export const mockApi: KursuApi = {
     currentUser();
     await wait();
     const hit = (await researchPassages()).find((h) => h.speech_id === speechId);
-    if (!hit) fail(404, 'SPEECH_NOT_FOUND');
+    if (!hit) {
+      // Oyunun seçtiği alıntılar (backend'deki MockResearch.speech gibi): isimsiz, yalnızca alıntı.
+      const curated = MOCK_RESEARCH_OVERVIEW.game_topics.flatMap((t) =>
+        t.excerpts.filter((e) => speechIdOf(e.speech_id) === speechId).map((e) => ({ t, e })),
+      );
+      if (curated.length === 0) fail(404, 'SPEECH_NOT_FOUND');
+      const [{ t, e }] = curated;
+      return {
+        speech_id: speechId,
+        date: e.date ?? '',
+        speaker: e.speaker === 'Bakan' ? 'Bakan' : 'Milletvekili',
+        speaker_name: null,
+        party: null,
+        // Overview tarafı (iktidar/muhalefet) taşımaz; bakan her zaman iktidardadır.
+        side: e.speaker === 'Bakan' ? 'government' : 'other',
+        topic: t.research_topic,
+        paragraphs: curated.map(({ e: part }) => ({ id: part.speech_id, text: part.excerpt })),
+      };
+    }
     return {
       speech_id: hit.speech_id,
       date: hit.date,

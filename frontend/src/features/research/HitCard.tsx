@@ -71,18 +71,17 @@ export function HitCard({ hit, query, topicLabel, saved, onSave, onRemove, onOpe
           {cutAfter && <span className="hit__cut" title="Devamı kesildi"> (…)</span>}
         </p>
       </blockquote>
+      {/* Alıntı konuşmanın bir bölümü: tamamı yan panelde açılır. Metinli, alıntının hemen altında;
+          ikon sırasında kopyala/kaldır ile karışmasın. */}
+      <button type="button" className="hit__more" onClick={(e) => onOpen(e.currentTarget)}>
+        Konuşmanın tamamını oku
+        <span className="hit__more-arrow" aria-hidden="true">
+          →
+        </span>
+      </button>
       {foundWith && <p className="hit__found">Arama: “{foundWith}”</p>}
       <div className="hit__actions">
-        {/* Ana eylem metinli; aç, kopyala ve kaldır ikonlu (adları ekran okuyucuya ve ipucuna gider). */}
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label="Tamamını gör"
-          title="Tamamını gör"
-          onClick={(e) => onOpen(e.currentTarget)}
-        >
-          <Icon name="open" />
-        </button>
+        {/* Ana eylem metinli; kopyala ve kaldır ikonlu (adları ekran okuyucuya ve ipucuna gider). */}
         {onSave && (
           <button
             type="button"

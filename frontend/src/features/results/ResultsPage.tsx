@@ -113,6 +113,10 @@ export function ResultsPage() {
           <h2 id="history-title" className="section-title">
             Metrik gelişimi
           </h2>
+          <p className="chart-card__lead">
+            Her münazaranın ülke metriklerini nasıl değiştirdiği: kazanan tarafın politikası
+            uygulanır.
+          </p>
           <MetricHistoryChart metrics={results.final_metrics} sessions={results.sessions} />
         </section>
       </Reveal>

@@ -278,8 +278,9 @@ export function TopicSelectPage() {
 }
 
 /**
- * Gündemdeki bir konu: numara, başlık ve önerge; "+" iki tarafın tezlerini açar. Seçim modunda
- * (`order` sayı) satırın kendisi seçme düğmesidir ve seçilince oturum sırasını gösterir.
+ * Gündemdeki bir konu: numara, başlık ve önerge. Satıra tıklamak iki tarafın tezlerini açar ya da
+ * kapatır (sağdaki ok bunu gösterir); konuyu oturuma ekleyen, seçim modunda sağdaki ayrı "Seç"
+ * düğmesidir ve seçilince oturum sırasını yazar. Okumak için tıklamak hiçbir şeyi seçmez.
  */
 function AgendaItem({
   topic,
@@ -298,42 +299,44 @@ function AgendaItem({
   const positionsId = `agenda-positions-${topic.id}`;
   const selectable = order !== null;
   const selected = selectable && order >= 0;
-  const body = (
-    <>
-      <span className="agenda__no">{selected ? `${order + 1}. oturum` : no}</span>
-      <span className="agenda__text">
-        <span className="agenda__title">{topic.title}</span>
-        <span className="agenda__motion">{topic.motion}</span>
-      </span>
-    </>
-  );
 
   return (
     <li className={cx('agenda__item', selected && 'is-selected')}>
       <div className="agenda__row">
-        {selectable ? (
+        <button
+          type="button"
+          className="agenda__lead agenda__toggle"
+          aria-expanded={open}
+          aria-controls={positionsId}
+          onClick={() => setOpen((v) => !v)}
+        >
+          <span className="agenda__no">{no}</span>
+          <span className="agenda__text">
+            <span className="agenda__title">{topic.title}</span>
+            <span className="agenda__motion">{topic.motion}</span>
+          </span>
+          <span className="agenda__chevron" aria-hidden="true" />
+        </button>
+        {selectable && (
           <button
             type="button"
-            className="agenda__lead agenda__pick"
+            className="agenda__pick"
             aria-pressed={selected}
+            // Görünen metni de içerir; ekran okuyucu hangi konunun düğmesi olduğunu duyar.
+            aria-label={`${topic.title}: ${selected ? `${order + 1}. oturum` : 'Seç'}`}
             onClick={onToggle}
             disabled={disabled}
           >
-            {body}
+            {selected ? (
+              <>
+                <span aria-hidden="true">✓ </span>
+                {order + 1}. oturum
+              </>
+            ) : (
+              'Seç'
+            )}
           </button>
-        ) : (
-          <div className="agenda__lead">{body}</div>
         )}
-        <button
-          type="button"
-          className="agenda__more"
-          aria-expanded={open}
-          aria-controls={positionsId}
-          aria-label="Lehinde ve aleyhinde tezleri göster"
-          onClick={() => setOpen((v) => !v)}
-        >
-          <span aria-hidden="true">+</span>
-        </button>
       </div>
       <dl id={positionsId} className="agenda__positions" hidden={!open}>
         <div>
