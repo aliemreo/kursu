@@ -15,6 +15,7 @@ import { GAME_NAME_MAX_LENGTH } from '../../lib/validation';
 import { api } from '../../services';
 import type { GameSummary } from '../../types/api';
 import { useAuth } from '../auth/AuthContext';
+import { HowToPlay } from './HowToPlay';
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -100,6 +101,12 @@ export function DashboardPage() {
               </Link>
             }
           />
+        </Reveal>
+      )}
+
+      {data && (
+        <Reveal>
+          <HowToPlay open={data.length === 0} />
         </Reveal>
       )}
 

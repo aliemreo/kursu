@@ -114,3 +114,30 @@ describe('DashboardPage game list', () => {
     expect(within(active).getByRole('heading', { name: 'Oyun 3', level: 3 })).toBeInTheDocument();
   });
 });
+
+describe('DashboardPage how to play', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const guide = () => screen.getByText('Nasıl oynanır?').closest('details')!;
+
+  it('opens the five steps for a player without games', async () => {
+    vi.spyOn(api, 'listGames').mockResolvedValue([]);
+    render(
+      <MemoryRouter>
+        <DashboardPage />
+      </MemoryRouter>,
+    );
+    await screen.findByText('Kürsü sizi bekliyor');
+
+    expect(guide()).toHaveAttribute('open');
+    expect(within(guide()).getAllByRole('listitem')).toHaveLength(5);
+    // The score weights come from the same constant as the results page.
+    expect(within(guide()).getByText(/ülke %70, münazara performansı %30/)).toBeInTheDocument();
+  });
+
+  it('stays folded for a player who has played', async () => {
+    await renderPage();
+
+    expect(guide()).not.toHaveAttribute('open');
+  });
+});
