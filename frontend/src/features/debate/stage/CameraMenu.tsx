@@ -10,10 +10,12 @@ interface CameraMenuProps {
   onThreeD?: (on: boolean) => void;
   /** Oturum girişini yeniden oynatır; undefined ise seçenek gösterilmez. */
   onReplayIntro?: () => void;
+  /** Sahne tanıtımını yeniden gösterir; undefined ise seçenek gösterilmez. */
+  onShowTour?: () => void;
 }
 
 /** Kamera seçimi tek bir düğmenin arkasında: otomatik, dört plan ve 3B salonu aç/kapat. */
-export function CameraMenu({ manualShot, onShot, threeD, onThreeD, onReplayIntro }: CameraMenuProps) {
+export function CameraMenu({ manualShot, onShot, threeD, onThreeD, onReplayIntro, onShowTour }: CameraMenuProps) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -77,6 +79,18 @@ export function CameraMenu({ manualShot, onShot, threeD, onThreeD, onReplayIntro
             }}
           >
             Girişi yeniden izle
+          </button>
+        )}
+        {onShowTour && (
+          <button
+            type="button"
+            className="cam-menu__intro"
+            onClick={() => {
+              setOpen(false);
+              onShowTour();
+            }}
+          >
+            Sahne turunu göster
           </button>
         )}
         {threeD !== undefined && onThreeD && (

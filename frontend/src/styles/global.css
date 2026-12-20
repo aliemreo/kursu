@@ -9042,3 +9042,190 @@ button.answer__cite:hover,
 .study--from-game {
   padding-bottom: 96px;
 }
+
+/* ---------- İlk kullanım tanıtımı (turlar ve ipuçları) ---------- */
+/* Tur: sayfa kararır, sıradaki öğe çevresindeki boşlukla aydınlık kalır; yanında kısa bir kart. */
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+}
+
+.tour__spot {
+  position: fixed;
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 0 0 2px var(--gold-light),
+    0 0 0 9999px rgba(18, 11, 9, 0.66);
+  pointer-events: none;
+  transition:
+    top 0.3s var(--ease),
+    left 0.3s var(--ease),
+    width 0.3s var(--ease),
+    height 0.3s var(--ease);
+}
+
+.tour__backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 11, 9, 0.66);
+}
+
+.tour__card {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-top: 3px solid var(--gold);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 60px rgba(18, 11, 9, 0.45);
+  animation: tour-in 0.25s var(--ease);
+}
+
+.tour__card:focus {
+  outline: none;
+}
+
+.tour__card:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.tour__card--center {
+  top: 50%;
+  left: 50%;
+  width: min(380px, calc(100vw - 32px));
+  transform: translate(-50%, -50%);
+  animation: none;
+}
+
+.tour__count {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--gold-deep);
+}
+
+.tour__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+
+.tour__text {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+
+.tour__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.tour__skip {
+  margin-right: auto;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tour__skip:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tour__skip:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+@keyframes tour-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour__spot {
+    transition: none;
+  }
+
+  .tour__card {
+    animation: none;
+  }
+}
+
+/* İpucu: sayfanın üstünde tek satır; ✕ ile kapanır. */
+.page-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  padding: 10px 10px 10px var(--space-4);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  background: var(--gold-tint);
+}
+
+.page-hint__label {
+  flex: none;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+
+.page-hint__text {
+  flex: 1;
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+
+.page-hint__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--gold-deep);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.page-hint__close:hover {
+  background: rgba(181, 154, 104, 0.2);
+}
+
+.page-hint__close:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media print {
+  .tour,
+  .page-hint {
+    display: none;
+  }
+}
