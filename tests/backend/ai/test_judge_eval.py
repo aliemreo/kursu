@@ -59,17 +59,17 @@ class FakeChat:
         return SimpleNamespace(text=json.dumps(self.answer(data)))
 
     def answer(self, data: dict[str, Any]) -> dict[str, Any]:
-        if "max_change" in data:
+        if "metric_rules" in data:
             sign = {"+": 1, "-": -1, "0": 0}
             return {
                 "policy": "x",
                 "metrics": {
                     metric: {
                         "reason": "Kısa neden.",
-                        "change": self.change(limit, data)
-                        * (sign.get(data["direction"][metric], 1) if self.directed else 1),
+                        "change": self.change(rule["max_change"], data)
+                        * (sign.get(rule["direction"], 1) if self.directed else 1),
                     }
-                    for metric, limit in data["max_change"].items()
+                    for metric, rule in data["metric_rules"].items()
                 },
             }
         if "winner" in data:  # the verdict for a winner that the bonus changed
@@ -176,6 +176,18 @@ def test_the_judge_is_not_told_the_label_or_the_player(tool, cases) -> None:
     assert [line.speaker for _, line in request.transcript] == ["player", "opponent"] * 3
     assert request.topic.positions.for_ == tool.TOPICS[item.topic.id].topic.positions.against
     assert item.case not in str(request)
+
+
+def test_a_mirrored_debate_swaps_the_sides_effects(tool, cases) -> None:
+    item = next(item for item in cases.items if item.kind == "mirror")
+    original = tool.TOPICS[item.topic.id].effects
+    request = tool.judge_request(item, "for")
+
+    # The same arguments keep the same metric directions, whichever side they are on.
+    assert request.effects == {"for": original["against"], "against": original["for"]}
+    assert tool.topic_config(item).effects == request.effects
+    base = next(i for i in cases.items if i.id == item.case)
+    assert tool.topic_config(base).effects == original
 
 
 @pytest.mark.parametrize(
@@ -313,7 +325,11 @@ def test_changes_over_the_limit_are_counted_and_never_applied(evaluate, perfect:
 
     assert {"schema_valid_answers", "evaluations_completed"} <= statuses(data, "FAIL")
     assert data["measures"]["bound_violations_applied"]["value"] == 0
-    assert all(row["result_kind"] == "narrative_only" for row in data["rows"])
+    # Only a side whose policy changes nothing (no stage 2 call) gets a full result.
+    assert all(
+        row["result_kind"] == "narrative_only" or not any(row["deltas"].values())
+        for row in data["rows"]
+    )
 
 
 # Runs that stop, and runs that cost money

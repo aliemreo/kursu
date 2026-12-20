@@ -196,7 +196,7 @@ def test_stage_2_reads_the_debate_but_not_the_victory_strength(server: FakeServe
     rules.run_judge(REQUEST, CONFIG)
 
     data = server.data(1)
-    assert data["max_change"] == CONFIG.max_delta
+    assert {m: rule["max_change"] for m, rule in data["metric_rules"].items()} == CONFIG.max_delta
     assert data["adopted_side"] == "for"
     assert [(t["side"], t["text"]) for t in data["debate"]] == [
         ("for", PLAYER_TEXT),
@@ -206,8 +206,11 @@ def test_stage_2_reads_the_debate_but_not_the_victory_strength(server: FakeServe
     assert "narrow" not in server.system(1)
     assert "policy's content" in server.system(1)
     # Both stages say what the topic's metrics measure, and only those metrics.
-    for stage in (0, 1):
-        meanings = server.data(stage)["metrics"]
+    stage_2_rules = server.data(1)["metric_rules"]
+    for meanings in (
+        server.data(0)["metrics"],
+        {m: rule["meaning"] for m, rule in stage_2_rules.items()},
+    ):
         assert list(meanings) == list(CONFIG.max_delta)
         assert meanings == {m: METRIC_BY_ID[m].description for m in CONFIG.max_delta}
 
@@ -493,14 +496,18 @@ def test_stage_2_gets_the_adopted_sides_direction_and_typical_size(server: FakeS
     rules.run_judge(DIRECTED_REQUEST, DIRECTED)
 
     data, schema = server.data(1), server.calls[1]["response_format"]["json_schema"]["schema"]
-    assert data["direction"] == {
+    given = data["metric_rules"]
+    assert {m: rule["direction"] for m, rule in given.items()} == {
         "urban_satisfaction": "+",
         "budget": "-",
         "income_equality": "-",
         "public_services": "+",
         "public_welfare": "0",
     }
-    assert data["typical_change"]["budget"] == 5
+    assert given["budget"]["typical_change"] == 5
+    # The model gets no schema with json_object output, so the range is in the data as well.
+    assert given["budget"]["allowed_change"] == [-10, 0]
+    assert given["public_welfare"]["allowed_change"] == [0, 0]
     change = {
         m: (field["properties"]["change"]["minimum"], field["properties"]["change"]["maximum"])
         for m, field in schema["properties"]["metrics"]["properties"].items()
@@ -508,3 +515,31 @@ def test_stage_2_gets_the_adopted_sides_direction_and_typical_size(server: FakeS
     assert change["budget"] == (-10, 0)
     assert change["public_services"] == (0, 6)
     assert change["public_welfare"] == (0, 0)
+
+
+def test_an_input_field_answered_as_a_category_is_ignored(server: FakeServer) -> None:
+    """Prompt 6-draft: the model often copied "metric_effects" into its categories, and the
+    whole answer was rejected. The categories that were asked for are still all checked."""
+    answer = stage_1()
+    answer["categories"] = answer["categories"] | {"metric_effects": {"for": {"+": []}}}
+    server.answers = [answer, stage_2()]
+
+    judgement = rules.run_judge(REQUEST, CONFIG)
+
+    assert judgement.result_kind == "full"
+    assert len(server.calls) == 2
+    assert "metric_effects" not in {c.category_id for c in judgement.qualitative.categories}
+
+
+def test_stage_2_is_not_asked_when_the_adopted_side_changes_nothing(server: FakeServer) -> None:
+    """Like the "against" side of daylight saving: every change must be 0 anyway."""
+    effects = {"for": DIRECTED.effects["for"], "against": {}}
+    config = replace(DIRECTED, effects=effects)
+    lost = stage_1(winner="against")
+    server.answers = [lost | {"winner": "against"}]
+
+    judgement = rules.run_judge(replace(DIRECTED_REQUEST, effects=effects), config)
+
+    assert judgement.result_kind == "full"
+    assert len(server.calls) == 1
+    assert set(judgement.deltas.values()) == {0}
