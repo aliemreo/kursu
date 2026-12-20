@@ -8631,3 +8631,101 @@ button.answer__cite:hover,
 .game-card__confirm p {
   color: var(--ink-soft);
 }
+
+/* Nasıl oynanır: panelde beş adımlık kısa anlatım (oyunu olmayan oyuncuya açık gelir). */
+.how-to {
+  border-bottom: 1px solid var(--line);
+}
+
+.how-to__summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.how-to__summary::-webkit-details-marker {
+  display: none;
+}
+
+.how-to__summary::after {
+  content: '+';
+  margin-left: auto;
+  font-size: 1.3rem;
+  color: var(--gold-deep);
+}
+
+.how-to[open] > .how-to__summary::after {
+  content: '–';
+}
+
+.how-to__summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.how-to__hint {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--gold-deep);
+}
+
+.how-to__steps {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-3) 0 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.how-to__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--gold);
+  border-radius: var(--radius);
+}
+
+.how-to__no {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--wine);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.how-to__card h3 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.how-to__card p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.how-to__tip {
+  margin: var(--space-3) 0 var(--space-4);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+@media (max-width: 1000px) {
+  .how-to__steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .how-to__steps {
+    grid-template-columns: 1fr;
+  }
+}
