@@ -1,4 +1,5 @@
-import { SPEAKER_LABELS } from '../../lib/labels';
+import { useCurrentUser } from '../auth/AuthContext';
+import { initialOf, SPEAKER_LABELS } from '../../lib/labels';
 import { cx } from '../../lib/cx';
 import type { Turn } from '../../types/api';
 
@@ -13,14 +14,24 @@ interface TurnMessageProps {
 
 export function TurnMessage({ turn, number, pending = false, note }: TurnMessageProps) {
   const isPlayer = turn.speaker === 'player';
+  const user = useCurrentUser();
 
   return (
     <li
       className={cx('turn', isPlayer ? 'turn--player' : 'turn--opponent', pending && 'turn--pending')}
     >
-      <span className={cx('avatar', !isPlayer && 'avatar--opponent')} aria-hidden="true">
-        {isPlayer ? 'S' : 'YZ'}
-      </span>
+      {isPlayer ? (
+        // Oyuncu, başlıktaki hesap avatarıyla görünür (baş harf); kullanıcı bilinmiyorsa avatar yok.
+        user && (
+          <span className="avatar avatar--user" aria-hidden="true">
+            {initialOf(user.username)}
+          </span>
+        )
+      ) : (
+        <span className="avatar avatar--opponent" aria-hidden="true">
+          YZ
+        </span>
+      )}
       <div className="turn__content">
         <div className="turn__meta">
           <span>{SPEAKER_LABELS[turn.speaker]}</span>

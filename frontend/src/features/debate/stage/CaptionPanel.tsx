@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { cx } from '../../../lib/cx';
-import { SIDE_LABELS, SPEAKER_LABELS } from '../../../lib/labels';
+import { useCurrentUser } from '../../auth/AuthContext';
+import { initialOf, SIDE_LABELS, SPEAKER_LABELS } from '../../../lib/labels';
 import type { Side, Speaker } from '../../../types/api';
 
 interface CaptionPanelProps {
@@ -43,6 +44,7 @@ export function CaptionPanel({
     if (streaming && body) body.scrollTop = body.scrollHeight;
   }, [streaming, text]);
 
+  const user = useCurrentUser();
   const paragraphs = text ? text.split(/\n{2,}/) : [];
 
   return (
@@ -52,9 +54,18 @@ export function CaptionPanel({
     >
       <header className="caption__head">
         <span className="caption__who">
-          <span className={cx('avatar avatar--sm', speaker === 'opponent' && 'avatar--opponent')} aria-hidden="true">
-            {speaker === 'player' ? 'S' : 'YZ'}
-          </span>
+          {speaker === 'opponent' ? (
+            <span className="avatar avatar--sm avatar--opponent" aria-hidden="true">
+              YZ
+            </span>
+          ) : (
+            // Oyuncu, başlıktaki hesap avatarıyla görünür (baş harf).
+            user && (
+              <span className="avatar avatar--sm avatar--user" aria-hidden="true">
+                {initialOf(user.username)}
+              </span>
+            )
+          )}
           <b>{SPEAKER_LABELS[speaker]}</b>
           {side && <span className={cx('caption__side', `is-${side}`)}>{SIDE_LABELS[side]}</span>}
         </span>

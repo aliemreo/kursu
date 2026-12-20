@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { initialOf } from '../../lib/labels';
 
 interface AccountMenuProps {
   username: string;
@@ -51,7 +52,7 @@ export function AccountMenu({ username, onLogout, loggingOut }: AccountMenuProps
         onClick={() => setOpen((v) => !v)}
       >
         <span className="account__avatar" aria-hidden="true">
-          {username.slice(0, 1).toLocaleUpperCase('tr-TR')}
+          {initialOf(username)}
         </span>
         <span className="account__name">{username}</span>
         <svg className="account__caret" viewBox="0 0 12 8" aria-hidden="true">

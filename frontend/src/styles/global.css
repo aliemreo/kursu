@@ -607,6 +607,13 @@ a:hover {
   letter-spacing: 0.04em;
 }
 
+/* Oyuncunun avatarı: başlıktaki hesap avatarıyla aynı (bordo zemin, açık altın harf). */
+.avatar--user {
+  background: linear-gradient(160deg, var(--wine), var(--burgundy));
+  color: var(--gold-pale);
+  border-color: transparent;
+}
+
 .avatar--sm {
   width: 28px;
   height: 28px;
@@ -2464,6 +2471,220 @@ a:hover {
   width: 100%;
   min-width: 0;
   font-size: 0.82rem;
+}
+
+/* Metrik gelişimi: oturumların metriklere etkisi tablosu (satır metrik, sütun oturum). */
+.chart-card__lead {
+  margin-top: calc(-1 * var(--space-2));
+  color: var(--ink-soft);
+}
+
+.impact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.impact__scroll {
+  overflow-x: auto;
+}
+
+.impact__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 2px;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.impact__table th,
+.impact__table td {
+  padding: 8px 12px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.impact__table thead th {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  vertical-align: bottom;
+}
+
+.impact__table tbody th {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.impact__metric {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 1%;
+  background: var(--surface);
+}
+
+/* Sayı sütunları içeriği kadar; kalan genişlik oturum sütunlarına (çubuklara) kalır. */
+.impact__num {
+  width: 1%;
+  text-align: right !important;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.impact__session {
+  min-width: 150px;
+  text-align: center !important;
+}
+
+.impact__session > span {
+  display: block;
+}
+
+.impact__session-no {
+  color: var(--ink);
+}
+
+.impact__session-topic {
+  max-width: 220px;
+  margin: 2px auto 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-soft);
+}
+
+.impact__session-winner {
+  margin-top: 2px;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.impact__session-winner.is-win {
+  color: var(--success);
+}
+
+.impact__session-winner.is-loss {
+  color: var(--muted);
+}
+
+.impact__cell {
+  cursor: default;
+}
+
+.impact__cellbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Sıfır ortada: artış sağa, düşüş sola uzanır. */
+.impact__bar {
+  position: relative;
+  flex: 1;
+  height: 14px;
+  background: linear-gradient(var(--line-strong), var(--line-strong)) center / 1px 100% no-repeat;
+}
+
+.impact__fill {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  min-width: 2px;
+}
+
+.impact__fill.is-up {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--up-deep);
+}
+
+.impact__fill.is-down {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  background: var(--down-deep);
+}
+
+.impact__delta {
+  flex: none;
+  width: 5ch;
+  text-align: right;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.impact__capped {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.impact__final {
+  border-left: 1px solid var(--line);
+}
+
+.impact__final-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.impact__final-value strong {
+  min-width: 3ch;
+  font-size: 1.05rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink);
+}
+
+.impact__final-value .delta {
+  min-width: 4ch;
+  font-size: 0.82rem;
+}
+
+.impact__trend polyline {
+  stroke: var(--ink-soft);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.impact__trend circle {
+  fill: var(--wine);
+}
+
+.impact__table tr.is-still th,
+.impact__table tr.is-still td {
+  color: var(--muted);
+}
+
+.impact__table tr.is-still .impact__delta,
+.impact__table tr.is-still .impact__final-value strong {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Oyuncunun kendi metriği (münazara performansı): ülke metriklerinden bir çizgiyle ayrılır. */
+.impact__own tr:first-child th,
+.impact__own tr:first-child td {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.impact__note {
+  font-size: 0.8rem;
 }
 
 /* ---------- Sıralama ---------- */
@@ -6165,6 +6386,42 @@ button.answer__cite:hover,
   color: var(--muted);
 }
 
+/* Alıntının altında: konuşmanın tamamını yan panelde açar. */
+.hit__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--wine);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hit__more:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hit__more-arrow {
+  transition: transform 0.2s var(--ease);
+}
+
+.hit__more:hover .hit__more-arrow {
+  transform: translateX(3px);
+}
+
+.hit__more:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
 .hit__quote mark {
   padding: 0 1px;
   border-radius: 2px;
@@ -6254,6 +6511,29 @@ button.answer__cite:hover,
 
 .study-prep__head h2 {
   margin-bottom: var(--space-2);
+}
+
+/* Oyundan gelen oyuncunun dönüş düğmesi: sağ altta sabit, sayfa kayarken hep görünür. Konuşma
+ * paneli (z-index 60) açıkken onun altında kalır. */
+.study-return {
+  position: fixed;
+  right: max(var(--space-5), env(safe-area-inset-right));
+  bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  z-index: 40;
+  box-shadow:
+    0 12px 32px rgba(42, 26, 20, 0.28),
+    0 2px 6px rgba(42, 26, 20, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.study-return:focus-visible {
+  outline-color: var(--gold-deep);
+}
+
+@media print {
+  .study-return {
+    display: none;
+  }
 }
 
 .study-prep__columns {
@@ -7287,21 +7567,23 @@ button.answer__cite:hover,
 
 .agenda__row {
   display: grid;
-  grid-template-columns: 1fr 36px;
-  align-items: start;
+  grid-template-columns: 1fr auto;
+  align-items: center;
   gap: var(--space-2);
+  border-radius: var(--radius);
+  transition: background-color 0.2s var(--ease);
 }
 
 .agenda__lead {
   display: grid;
-  grid-template-columns: 76px 1fr;
+  grid-template-columns: 76px 1fr 20px;
   align-items: start;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-2);
 }
 
-/* Seçim modunda satırın kendisi düğmedir. */
-.agenda__pick {
+/* Satırın kendisi tezleri açıp kapatır; seçmez. */
+.agenda__toggle {
   width: 100%;
   margin: 0;
   border: 0;
@@ -7314,8 +7596,60 @@ button.answer__cite:hover,
   transition: background-color 0.2s var(--ease);
 }
 
-.agenda__pick:hover:not(:disabled) {
+.agenda__toggle:hover {
   background: var(--gold-tint);
+}
+
+.agenda__chevron {
+  justify-self: center;
+  width: 8px;
+  height: 8px;
+  margin-top: 8px;
+  border-right: 2px solid var(--gold-deep);
+  border-bottom: 2px solid var(--gold-deep);
+  transform: rotate(45deg);
+  transition: transform 0.2s var(--ease);
+}
+
+.agenda__toggle[aria-expanded='true'] .agenda__chevron {
+  margin-top: 12px;
+  transform: rotate(-135deg);
+}
+
+/* Seçim modunda konuyu oturuma ekleyen ayrı düğme; seçilince oturum sırasını yazar. */
+.agenda__pick {
+  min-width: 104px;
+  min-height: 36px;
+  margin-right: var(--space-2);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--gold);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--wine);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+
+.agenda__pick:hover:not(:disabled) {
+  border-color: var(--wine);
+  background: var(--wine-tint);
+}
+
+.agenda__pick[aria-pressed='true'] {
+  border-color: var(--wine);
+  background: var(--wine);
+  color: var(--on-dark);
+}
+
+.agenda__pick[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--burgundy);
 }
 
 .agenda__pick:disabled {
@@ -7323,46 +7657,14 @@ button.answer__cite:hover,
   opacity: 0.45;
 }
 
-.agenda__pick:focus-visible,
-.agenda__more:focus-visible {
+.agenda__toggle:focus-visible,
+.agenda__pick:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
-.agenda__item.is-selected .agenda__pick {
+.agenda__item.is-selected .agenda__row {
   background: var(--wine-tint);
-}
-
-.agenda__item.is-selected .agenda__no {
-  font-family: var(--font-body);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--wine);
-  line-height: 1.9;
-}
-
-.agenda__more {
-  width: 36px;
-  height: 36px;
-  margin-top: var(--space-3);
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: var(--gold-deep);
-  font-size: 1.2rem;
-  cursor: pointer;
-  transition:
-    background-color 0.2s var(--ease),
-    transform 0.2s var(--ease);
-}
-
-.agenda__more:hover {
-  background: var(--gold-tint);
-}
-
-.agenda__more[aria-expanded='true'] {
-  transform: rotate(45deg);
 }
 
 .agenda__no {
@@ -8377,7 +8679,13 @@ button.answer__cite:hover,
 
 @media (max-width: 760px) {
   .agenda__lead {
-    grid-template-columns: 64px 1fr;
+    grid-template-columns: 40px 1fr 16px;
+    gap: var(--space-2);
+  }
+
+  .agenda__pick {
+    min-width: 0;
+    padding: 0 var(--space-3);
   }
 }
 
@@ -8728,4 +9036,9 @@ button.answer__cite:hover,
   .how-to__steps {
     grid-template-columns: 1fr;
   }
+}
+
+/* Sabit "Oyuna dön" düğmesi sayfanın son satırlarını örtmesin. */
+.study--from-game {
+  padding-bottom: 96px;
 }
