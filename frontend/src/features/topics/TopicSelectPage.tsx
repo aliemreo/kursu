@@ -10,6 +10,7 @@ import { toUserMessage } from '../../lib/errors';
 import { api } from '../../services';
 import type { Topic } from '../../types/api';
 import { prefersReducedMotion } from '../debate/stage/useStage3D';
+import { PageHint } from '../onboarding/PageHint';
 
 const RECOMMENDED_SESSIONS = 3;
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -135,6 +136,7 @@ export function TopicSelectPage() {
       </section>
 
       <div className="newgame__body narrow">
+        <PageHint id="hint-new-game" />
         {loading && <LoadingState label="Oyun ayarları yükleniyor…" />}
         {error && <ErrorState message={error} onRetry={reload} />}
 

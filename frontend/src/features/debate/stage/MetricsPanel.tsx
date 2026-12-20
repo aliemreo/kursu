@@ -27,7 +27,7 @@ export function MetricsPanel({ metrics, deltaOf, defaultOpen }: MetricsPanelProp
   const changed = metrics.filter((m) => (deltaOf(m.id) ?? 0) !== 0).length;
 
   return (
-    <section className={cx('mpanel', open && 'is-open')} aria-label="Metrikler">
+    <section className={cx('mpanel', open && 'is-open')} aria-label="Metrikler" data-tour="stage-metrics">
       <button
         type="button"
         className="mpanel__toggle"

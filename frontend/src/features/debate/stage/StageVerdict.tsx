@@ -97,7 +97,7 @@ export function StageVerdict({ verdict, topicTitle, playerSide, metrics, next }:
           {verdict.rejection_reason && (
             <p className="sverdict__note">Öneri uygulanmadı: {verdict.rejection_reason}</p>
           )}
-          <ul className="sverdict__bars" aria-label="Metrik değişimleri">
+          <ul className="sverdict__bars" aria-label="Metrik değişimleri" data-tour="verdict-bars">
             {country.map((change, i) => (
               <DeltaBar key={change.metric_id} change={change} range={range(change.metric_id)} index={i} />
             ))}

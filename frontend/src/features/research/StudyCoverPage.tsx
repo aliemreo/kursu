@@ -5,6 +5,7 @@ import { studyUrl } from '../../lib/research';
 import { useAuth } from '../auth/AuthContext';
 import { useEvidenceCards, useResearchOverview } from './hooks';
 import { StudyNotes } from './StudyNotes';
+import { PageHint } from '../onboarding/PageHint';
 import { StudySearchForm } from './StudySearchForm';
 
 const STEPS = [
@@ -46,6 +47,8 @@ export function StudyCoverPage() {
           </div>
         </div>
       </section>
+
+      <PageHint id="hint-study" />
 
       <section className="section" aria-labelledby="study-topics">
         <header className="section-head">
