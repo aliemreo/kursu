@@ -6,7 +6,9 @@ set -euo pipefail
 
 REF="${1:?usage: deploy.sh <commit or branch>}"
 APP_DIR="${APP_DIR:-$HOME/kursu}"
-HEALTH_URL="${HEALTH_URL:-http://localhost/api/health}"
+# The public name (the certificate is for it), but always asked of this server itself.
+DOMAIN="kursu.duckdns.org"
+HEALTH_URL="https://$DOMAIN/api/health"
 
 cd "$APP_DIR"
 compose() { docker compose -f docker-compose.yml -f docker-compose.staging.yml "$@"; }
@@ -35,8 +37,9 @@ echo "== Start"
 compose up -d --remove-orphans
 
 echo "== Health check: $HEALTH_URL"
-for _ in $(seq 1 30); do
-  if body=$(curl -fsS "$HEALTH_URL" 2> /dev/null); then
+# The first start also waits for the certificate.
+for _ in $(seq 1 60); do
+  if body=$(curl -fsS --max-time 5 --resolve "$DOMAIN:443:127.0.0.1" "$HEALTH_URL" 2> /dev/null); then
     echo "$body"
     if echo "$body" | jq -e '.status == "ok"' > /dev/null; then
       docker image prune -f > /dev/null
@@ -47,7 +50,7 @@ for _ in $(seq 1 30); do
   sleep 2
 done
 
-echo "Health check failed within 60 s." >&2
+echo "Health check failed after 60 tries." >&2
 compose ps
-compose logs --tail 100 backend frontend
+compose logs --tail 100 backend frontend caddy
 exit 1

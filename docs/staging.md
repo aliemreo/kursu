@@ -16,16 +16,18 @@ It runs the same Docker Compose setup as local development (NFR-08), on one Orac
 4. **CD** (`.github/workflows/deploy.yml`) starts when CI passes on main. It copies
    `deploy/deploy.sh` to the server over SSH and runs it with the commit's SHA:
    `git checkout` → `docker compose build` → `alembic upgrade head` → `docker compose up -d` → health check.
-   It then checks `http://<server>/api/health` from outside and writes the answer to the run's summary.
+   It then checks `https://kursu.duckdns.org/api/health` from outside and writes the answer to the run's summary.
 
 A deployment can also be started by hand: **Actions → Deploy to staging → Run workflow**, with a
-branch or commit. Running it with an older commit of main is the rollback.
+branch or commit. Running it with an older commit of main is the rollback. Commits from before HTTPS
+serve only `http://`, so the workflow's outside health check fails for them.
 
 Services on the server (`docker-compose.yml` with `docker-compose.staging.yml`):
 
 | Service | Reached at | Notes |
 |---|---|---|
-| frontend (Nginx) | `http://<server>/` | Serves the app; `/api/*` goes to the backend. Built with `VITE_USE_MOCKS=false`. |
+| caddy | `https://kursu.duckdns.org/` | HTTPS: gets and renews the Let's Encrypt certificate, redirects `http://`, passes everything to the frontend. |
+| frontend (Nginx) | through Caddy | Serves the app; `/api/*` goes to the backend. Built with `VITE_USE_MOCKS=false`. |
 | backend (FastAPI) | `/api` through Nginx | Port 8000 listens only on the server's 127.0.0.1 (API docs through an SSH tunnel). |
 | kursu-research | only from the backend | Study room search; answers 503 until its data bundle is in `rag/serve`. |
 
@@ -40,6 +42,8 @@ Nothing secret is in the repository: the server's `backend/.env` holds the setti
   person setting it up.
 - VCN → Security → Default Security List → **Add Ingress Rules**: source `0.0.0.0/0`, TCP,
   destination ports `80` and `443` (22 is there already).
+- On duckdns.org, the domain `kursu` points to the server's public IP. If the IP changes, update it there.
+  The domain itself is written in `docker-compose.staging.yml`, `deploy/deploy.sh` and `deploy.yml`.
 - On the server, as `ubuntu`:
 
   ```bash
@@ -62,7 +66,7 @@ committed. Start from `backend/.env.example`; the staging values:
 | `DATABASE_URL` | Neon. A separate Neon branch for staging keeps demo games out of development data. |
 | `JWT_SECRET` | A new value: `python3 -c "import secrets; print(secrets.token_urlsafe(48))"` |
 | `MAIL_BACKEND` | `smtp`, with `SMTP_*` and `MAIL_FROM`. The backend does not start with `console` outside development. |
-| `FRONTEND_BASE_URL` | `http://<server>`, so that the verification and password reset links open staging |
+| `FRONTEND_BASE_URL` | `https://kursu.duckdns.org`, so that the verification and password reset links open staging |
 | `OPPONENT_*` | The Modal v8 deployment (see the comments in `backend/.env.example`) |
 | `JUDGE_PROVIDER`, `LLM_BASE_URL`, `LLM_API_KEY`, `JUDGE_MODEL` | Gemini |
 | `RESEARCH_PROVIDER`, `RESEARCH_BASE_URL` | `http` and `http://kursu-research:8092` once the bundle is in `rag/serve`; `mock` until then |
@@ -76,7 +80,7 @@ After a change to `.env`, restart: `cd ~/kursu && docker compose -f docker-compo
 
 | Kind | Name | Value |
 |---|---|---|
-| Variable | `STAGING_HOST` | The server's public IP address (or its domain name) |
+| Variable | `STAGING_HOST` | The server's public IP address, used for SSH |
 | Variable | `STAGING_USER` | `ubuntu` (the default when unset) |
 | Secret | `STAGING_SSH_KEY` | Private key of a key pair used only for deployments |
 | Secret | `STAGING_KNOWN_HOSTS` | Output of `ssh-keyscan -t ed25519 <server>`, so that the workflow only talks to this server |
@@ -95,7 +99,7 @@ checks `secret-scan`, `backend`, `frontend` and `compose-smoke` (CONTRIBUTING.md
 
 ## Verify a deployment (UC-12)
 
-1. `http://<server>/api/health` reports `"status": "ok"`, the version and the intended AI provider.
+1. `https://kursu.duckdns.org/api/health` reports `"status": "ok"`, the version and the intended AI provider.
 2. The interactive API documentation answers a test request. It is not public; open a tunnel with
    `ssh -L 8000:127.0.0.1:8000 ubuntu@<server>` and go to `http://localhost:8000/docs`.
 3. Register, verify the email, and play one whole game in the browser: the smoke test.
@@ -107,6 +111,7 @@ checks `secret-scan`, `backend`, `frontend` and `compose-smoke` (CONTRIBUTING.md
 |---|---|
 | Deploy fails at "Health check" | The workflow prints `docker compose logs`; on the server `docker compose -f docker-compose.yml -f docker-compose.staging.yml logs backend` |
 | Backend restarts in a loop | A settings error in `backend/.env` (e.g. `JWT_SECRET`, `MAIL_BACKEND`); it is the first line of the backend's log |
+| HTTPS or certificate error | `docker compose -f docker-compose.yml -f docker-compose.staging.yml logs caddy`; the DuckDNS domain must point to the server, and ports 80 and 443 must be open |
 | Page does not open from outside | Security list rules for 80/443, and `sudo iptables -L INPUT -n` on the server |
 | The page shows "Mock mod" | The frontend was built without the staging overrides: deploy with `deploy/deploy.sh` |
 | Study room says the archive is closed | The serve bundle is not in `~/kursu/rag/serve` (rag/README.md) |
