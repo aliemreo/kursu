@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Kürsü API
-  version: 0.11.0
+  version: 0.12.0
   description: >
     Contract for WBS-1.2, aligned with the Requirements Specification v1.0. Any change is
     made here first, in the same pull request as the code. Game metrics are a configurable
@@ -45,6 +45,14 @@ info:
     no model are never turned away for this reason. Password hashing (login, register, reset
     password) is bounded the same way: in a burst of logins a few wait their turn, and any
     more are answered 503 `SERVER_BUSY` at once.
+
+
+    **Monitoring (since 0.12.0, ADR 0026).** The accounts named in the server's `ADMIN_EMAILS`
+    setting get `is_admin: true` and may read `/admin/stats`: online and playing players, games,
+    request and model times, the server's and the database's load, and how often each page was
+    opened and each button clicked. Anyone else gets the plain 404 of an unknown path. The
+    client sends page views and clicks to `/events`; the server keeps only a count per name and
+    day, nothing about who sent it.
 
 
     **Implementation status.** `x-status: planned` marks operations that are not served yet;
@@ -794,6 +802,42 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+  /events:
+    post:
+      summary: Count page views and button clicks
+      description: >
+        Public. The client sends what was opened and clicked, in batches of up to 50, for
+        example every few seconds and when the tab is hidden. The server adds them to the day's
+        count per name and stores nothing about the sender. Only the names of `UiPageName` and
+        `UiClickName` are counted, and one address may send a limited number of batches a
+        minute; anything else is dropped, still with 204, since the client has nothing to do
+        about it. Pages are the client's route templates (`/games/:gameId`), never a URL with ids.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UiEventBatch" }
+      responses:
+        "204": { description: Counted, or dropped }
+        "422": { $ref: "#/components/responses/ValidationError" }
+  /admin/stats:
+    get:
+      summary: Everything the admin page shows
+      description: >
+        Only for the accounts in `ADMIN_EMAILS` (`User.is_admin`); for anyone else, with or
+        without a token, the same 404 as an unknown path. Requests, model calls and online
+        players are counted by the serving process over the last `window_minutes` and start
+        again with every deployment; the rest comes from the database. Percentiles are in
+        milliseconds and null when nothing was counted; server fields are null where the server
+        cannot read them (only Linux shows its load and memory).
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Admin statistics
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminStats" }
+        "404": { description: Not an admin, or no valid token }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer }
@@ -952,12 +996,15 @@ components:
         user: { $ref: "#/components/schemas/User" }
     User:
       type: object
-      required: [id, email, username, created_at]
+      required: [id, email, username, created_at, is_admin]
       properties:
         id: { type: string, format: uuid }
         email: { type: string, format: email }
         username: { type: string, description: Lowercase }
         created_at: { type: string, format: date-time }
+        is_admin:
+          type: boolean
+          description: Named in the server's ADMIN_EMAILS; the client shows the admin page's link (since 0.12.0)
     Side:
       type: string
       enum: [for, against]
@@ -1549,3 +1596,252 @@ components:
           oneOf:
             - { $ref: "#/components/schemas/LeaderboardEntry" }
             - { type: "null" }
+    UiEventBatch:
+      type: object
+      required: [events]
+      properties:
+        events:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items: { $ref: "#/components/schemas/UiEvent" }
+    UiEvent:
+      type: object
+      required: [kind, name]
+      properties:
+        kind: { type: string, enum: [page, click] }
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: A `UiPageName` for a page, a `UiClickName` for a click; other names are not counted
+    UiPageName:
+      type: string
+      description: The client's route templates that are counted
+      enum:
+        - "/"
+        - "/login"
+        - "/register"
+        - "/verify-email"
+        - "/forgot-password"
+        - "/reset-password"
+        - "/calisma"
+        - "/calisma/ara"
+        - "/calisma/kartlar"
+        - "/games/new"
+        - "/games/:gameId"
+        - "/games/:gameId/results"
+        - "/leaderboard"
+        - "/profile"
+        - "/admin"
+        - "not-found"
+    UiClickName:
+      type: string
+      description: The buttons that are counted (the client marks them with `data-track`)
+      enum:
+        - "topics-random"
+        - "topics-choose"
+        - "game-start"
+        - "side-for"
+        - "side-against"
+        - "turn-send"
+        - "opponent-retry"
+        - "evaluation-retry"
+        - "results-open"
+        - "next-session"
+        - "game-new"
+        - "game-rename"
+        - "game-delete"
+        - "study-search"
+        - "study-answer"
+        - "study-open-cards"
+        - "study-from-debate"
+        - "onboarding-skip"
+        - "onboarding-finish"
+        - "password-change"
+        - "username-change"
+        - "account-delete"
+        - "logout"
+    Latency:
+      type: object
+      required: [count, errors, client_errors, p50_ms, p95_ms, p99_ms]
+      properties:
+        count: { type: integer }
+        errors: { type: integer, description: 5xx answers }
+        client_errors: { type: integer, description: 4xx answers }
+        p50_ms: { type: ["number", "null"] }
+        p95_ms: { type: ["number", "null"] }
+        p99_ms: { type: ["number", "null"] }
+    RouteStats:
+      allOf:
+        - { $ref: "#/components/schemas/Latency" }
+        - type: object
+          required: [method, route, kind]
+          properties:
+            method: { type: string }
+            route: { type: string, description: "The route template, e.g. /games/{game_id}; `(no route)` for unknown paths" }
+            kind: { $ref: "#/components/schemas/RequestKind" }
+    RequestKind:
+      type: string
+      enum: [ordinary, model, search, admin]
+      description: >
+        `ordinary` requests call no model and are held to NFR-11's 1 s at the 95th percentile;
+        `model` requests wait for the opponent, the judge or the study room's answer model;
+        `search` is the study room's search (1-5 s); `admin` the admin page's own requests.
+    MinuteStats:
+      type: object
+      required: [minute, requests, errors, ordinary_p95_ms]
+      properties:
+        minute: { type: string, format: date-time }
+        requests: { type: integer, description: All but the admin page's }
+        errors: { type: integer }
+        ordinary_p95_ms: { type: ["number", "null"] }
+    RequestStats:
+      type: object
+      required: [ordinary, model, search, per_minute, routes]
+      properties:
+        ordinary: { $ref: "#/components/schemas/Latency" }
+        model: { $ref: "#/components/schemas/Latency" }
+        search: { $ref: "#/components/schemas/Latency" }
+        per_minute:
+          type: array
+          description: Oldest first; minutes without requests are left out
+          items: { $ref: "#/components/schemas/MinuteStats" }
+        routes:
+          type: array
+          description: Most requested first
+          items: { $ref: "#/components/schemas/RouteStats" }
+    ModelStats:
+      type: object
+      required: [kind, count, failures, p50_ms, p95_ms]
+      properties:
+        kind:
+          type: string
+          description: "`opponent` (a try), `opponent_first_piece` (to the first streamed piece), `judge` (a stage try), `side_check` or `answer`"
+        count: { type: integer }
+        failures: { type: integer }
+        p50_ms: { type: ["number", "null"] }
+        p95_ms: { type: ["number", "null"] }
+    GateStats:
+      type: object
+      description: A bound on requests that wait for a model or a password hash (ADR 0025)
+      required: [kind, limit, max_waiting, in_use, waiting, busy]
+      properties:
+        kind: { type: string, description: "`opponent`, `judge`, `answer` or `password`" }
+        limit: { type: integer }
+        max_waiting: { type: integer }
+        in_use: { type: integer }
+        waiting: { type: integer }
+        busy: { type: integer, description: Answered 503 SERVER_BUSY since the process started }
+    ServerStats:
+      type: object
+      required: [cpu_count, cpu_percent, load_1m, load_5m, load_15m, memory_total_mb, memory_available_mb, swap_used_mb, disk_total_gb, disk_free_gb, process_memory_mb]
+      properties:
+        cpu_count: { type: integer }
+        cpu_percent: { type: ["number", "null"], description: The whole machine's since the previous request }
+        load_1m: { type: ["number", "null"] }
+        load_5m: { type: ["number", "null"] }
+        load_15m: { type: ["number", "null"] }
+        memory_total_mb: { type: ["number", "null"] }
+        memory_available_mb: { type: ["number", "null"] }
+        swap_used_mb: { type: ["number", "null"] }
+        disk_total_gb: { type: number }
+        disk_free_gb: { type: number }
+        process_memory_mb: { type: ["number", "null"], description: The backend process }
+    DatabaseStats:
+      type: object
+      required: [dialect, ping_ms, pool_size, pool_checked_out, pool_overflow, connections, size_mb]
+      properties:
+        dialect: { type: string }
+        ping_ms: { type: number, description: "Time of a SELECT 1" }
+        pool_size: { type: ["integer", "null"] }
+        pool_checked_out: { type: ["integer", "null"] }
+        pool_overflow: { type: ["integer", "null"] }
+        connections: { type: ["integer", "null"], description: "Open connections to the database (PostgreSQL)" }
+        size_mb: { type: ["number", "null"] }
+    UserStats:
+      type: object
+      required: [online, playing, total, verified, registered_24h]
+      properties:
+        online: { type: integer, description: Sent a logged-in request in the last 5 minutes }
+        playing: { type: integer, description: Stored a turn in the last 10 minutes }
+        total: { type: integer }
+        verified: { type: integer }
+        registered_24h: { type: integer }
+    TopicCount:
+      type: object
+      required: [topic_id, sessions]
+      properties:
+        topic_id: { type: string }
+        sessions: { type: integer, description: Sessions with a chosen side }
+    GameStats:
+      type: object
+      required: [started_24h, finished_24h, active_1h, waiting_for_evaluation, evaluation_failed, verdicts_24h, narrative_only_24h, needs_review_24h, average_game_minutes, top_topics]
+      properties:
+        started_24h: { type: integer }
+        finished_24h: { type: integer }
+        active_1h: { type: integer, description: Games with a turn in the last hour }
+        waiting_for_evaluation: { type: integer }
+        evaluation_failed: { type: integer }
+        verdicts_24h: { type: integer }
+        narrative_only_24h: { type: integer }
+        needs_review_24h: { type: integer }
+        average_game_minutes: { type: ["number", "null"], description: Over the games finished in the last 30 days }
+        top_topics:
+          type: array
+          items: { $ref: "#/components/schemas/TopicCount" }
+    Funnel:
+      type: object
+      description: Accounts that reached each step
+      required: [registered, verified, started_game, got_verdict, finished_game]
+      properties:
+        registered: { type: integer }
+        verified: { type: integer }
+        started_game: { type: integer }
+        got_verdict: { type: integer }
+        finished_game: { type: integer }
+    NameCount:
+      type: object
+      required: [name, count]
+      properties:
+        name: { type: string }
+        count: { type: integer }
+    UiCounts:
+      type: object
+      required: [pages, clicks]
+      properties:
+        pages:
+          type: array
+          description: The 10 most opened, most first
+          items: { $ref: "#/components/schemas/NameCount" }
+        clicks:
+          type: array
+          description: The 10 most clicked, most first
+          items: { $ref: "#/components/schemas/NameCount" }
+    UiStats:
+      type: object
+      description: Days in Turkey (UTC+3)
+      required: [today, last_7_days]
+      properties:
+        today: { $ref: "#/components/schemas/UiCounts" }
+        last_7_days: { $ref: "#/components/schemas/UiCounts" }
+    AdminStats:
+      type: object
+      required: [generated_at, started_at, window_minutes, users, games, funnel, requests, models, capacity, server, database, ui]
+      properties:
+        generated_at: { type: string, format: date-time }
+        started_at: { type: string, format: date-time, description: When the serving process started }
+        window_minutes: { type: integer, description: How far back requests and model calls are counted }
+        users: { $ref: "#/components/schemas/UserStats" }
+        games: { $ref: "#/components/schemas/GameStats" }
+        funnel: { $ref: "#/components/schemas/Funnel" }
+        requests: { $ref: "#/components/schemas/RequestStats" }
+        models:
+          type: array
+          items: { $ref: "#/components/schemas/ModelStats" }
+        capacity:
+          type: array
+          items: { $ref: "#/components/schemas/GateStats" }
+        server: { $ref: "#/components/schemas/ServerStats" }
+        database: { $ref: "#/components/schemas/DatabaseStats" }
+        ui: { $ref: "#/components/schemas/UiStats" }

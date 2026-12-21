@@ -105,6 +105,21 @@ checks `secret-scan`, `backend`, `frontend` and `compose-smoke` (CONTRIBUTING.md
 3. Register, verify the email, and play one whole game in the browser: the smoke test.
 4. Only then mark staging ready. With `LLM_PROVIDER=mock` the run does not count as AI acceptance (Plan D-04).
 
+## Monitoring (ADR 0026)
+
+- **Admin page:** `https://kursu.duckdns.org/admin`, for the accounts in `ADMIN_EMAILS` in the
+  server's `backend/.env` (comma-separated; restart the backend after a change:
+  `docker compose -f docker-compose.yml -f docker-compose.staging.yml up -d backend`). It shows
+  online and playing players, games, request and model times against NFR-11's 1 s, the gates'
+  busy answers, the server's CPU, memory and disk, the database's pool and answer time, and the
+  most opened pages and clicked buttons. Request and model numbers cover the last hour and start
+  again with every deployment.
+- **Logs:** `docker compose -f docker-compose.yml -f docker-compose.staging.yml logs --tail 200 backend`.
+  Each container keeps at most 5 files of 10 MB, and a deployment that replaces a container
+  removes its logs.
+- **Outside the app:** the Oracle Cloud console's instance metrics (CPU, memory, network over
+  days) and the Neon console's *Monitoring* page (the database's CPU, memory and connections).
+
 ## Troubleshooting
 
 | Symptom | Look at |

@@ -14,9 +14,11 @@ call fails or takes longer than TIMEOUT_SECONDS, the reply is kept.
 import json
 import logging
 import re
+import time
 
 import httpx
 
+from app import monitoring
 from app.ai.opponent import OpponentRequest
 from app.config import settings
 
@@ -53,6 +55,7 @@ def on_side(request: OpponentRequest, text: str) -> bool:
         pos_against=topic.positions.against,
         reply=text,
     )
+    started = time.monotonic()
     try:
         with httpx.Client(timeout=TIMEOUT_SECONDS) as client:
             model = chat_model(
@@ -66,6 +69,8 @@ def on_side(request: OpponentRequest, text: str) -> bool:
             answer = model.invoke([("human", prompt)]).text
         side = json.loads(re.sub(r"^```(json)?|```$", "", answer.strip()).strip())["side"]
     except Exception as exc:  # noqa: BLE001 - any failure keeps the reply
+        monitoring.record_model("side_check", time.monotonic() - started, ok=False)
         logger.warning("Opponent side check failed, reply kept: %s", type(exc).__name__)
         return True
+    monitoring.record_model("side_check", time.monotonic() - started)
     return side in (request.side, "unclear")

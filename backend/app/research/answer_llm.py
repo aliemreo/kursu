@@ -5,11 +5,13 @@ this module only asks and parses. The question and the passages are sent as JSON
 
 import json
 import logging
+import time
 from typing import Any
 
 from langchain_core.language_models import BaseChatModel
 from pydantic import BaseModel, Field, ValidationError
 
+from app import monitoring
 from app.ai.llm import as_data, chat_model, json_text
 from app.config import settings
 from app.research.answer import MAX_SENTENCES, REFUSAL, AnswerUnavailable, Draft, source_card
@@ -141,18 +143,22 @@ class LLMWriter:
                 "type": "json_schema",
                 "json_schema": {"name": "study_room_answer", "schema": SCHEMA},
             }
+        started = time.monotonic()
         try:
             reply = self.chat.invoke(
                 [("system", prompt), ("human", as_data(data))], response_format=response_format
             )
             parsed = _Answer.model_validate(json.loads(json_text(reply.text)))
         except (ValidationError, ValueError) as exc:
+            monitoring.record_model("answer", time.monotonic() - started, ok=False)
             logger.warning("Answer model gave no valid answer: %s", type(exc).__name__)
             raise AnswerUnavailable("no valid answer") from exc
         except Exception as exc:
+            monitoring.record_model("answer", time.monotonic() - started, ok=False)
             # Down, timed out, rate-limited: only logged, the player sees ANSWER_UNAVAILABLE.
             logger.warning("Answer model call failed: %s: %s", type(exc).__name__, str(exc)[:200])
             raise AnswerUnavailable("the model call failed") from exc
+        monitoring.record_model("answer", time.monotonic() - started)
         sentences = [(s.text.strip(), s.sources) for s in parsed.sentences if s.text.strip()]
         # A refusal written out as a sentence counts as a refusal.
         if sentences and all(text.rstrip(".") == REFUSAL.rstrip(".") for text, _ in sentences):

@@ -1,10 +1,11 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from sqlalchemy import (
     JSON,
     Boolean,
+    Date,
     DateTime,
     Float,
     ForeignKey,
@@ -161,3 +162,17 @@ class Verdict(Base):
     )
 
     session: Mapped[DebateSession] = relationship(back_populates="verdict")
+
+
+class UiEventCount(Base):
+    """How often a page was opened or a button clicked on one day (ADR 0026): a count per
+    name and day, nothing about who did it."""
+
+    __tablename__ = "ui_event_counts"
+
+    # The day in Turkey (UTC+3).
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    # "page" or "click" (contract UiEvent).
+    kind: Mapped[str] = mapped_column(String(8), primary_key=True)
+    name: Mapped[str] = mapped_column(String(64), primary_key=True)
+    count: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
