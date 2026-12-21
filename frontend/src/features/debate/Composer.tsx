@@ -206,7 +206,13 @@ export function Composer({
               · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> ile gönderin
             </span>
           </span>
-          <button type="submit" className="composer__send" disabled={empty || sending || overLimit} aria-busy={sending}>
+          <button
+            type="submit"
+            className="composer__send"
+            disabled={empty || sending || overLimit}
+            aria-busy={sending}
+            data-track="turn-send"
+          >
             {sending ? 'Gönderiliyor…' : 'Gönder'}
             {!sending && <span aria-hidden="true">↵</span>}
           </button>

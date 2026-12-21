@@ -99,7 +99,7 @@ export function StudyCoverPage() {
         </ol>
         <div className="study-cta">
           {user ? (
-            <Link className="pill-btn" to="/calisma/kartlar">
+            <Link className="pill-btn" to="/calisma/kartlar" data-track="study-open-cards">
               Kartlarım{cards.length > 0 && ` (${cards.length})`}
             </Link>
           ) : (

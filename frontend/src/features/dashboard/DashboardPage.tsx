@@ -63,7 +63,7 @@ export function DashboardPage() {
           ) : (
             data && (
               <Reveal delay={300} className="stage__cta">
-                <Link to="/games/new" className="btn btn--gold btn--lg" data-tour="start">
+                <Link to="/games/new" className="btn btn--gold btn--lg" data-tour="start" data-track="game-new">
                   Yeni oyun başlat
                 </Link>
               </Reveal>
@@ -145,7 +145,7 @@ function ResumeCard({ game, number }: { game: GameSummary; number: number }) {
         <Link to={`/games/${game.id}`} className="btn btn--gold btn--lg" data-tour="start">
           Kaldığınız yerden devam edin
         </Link>
-        <Link to="/games/new" className="btn btn--on-dark">
+        <Link to="/games/new" className="btn btn--on-dark" data-track="game-new">
           Yeni oyun
         </Link>
       </div>
@@ -303,7 +303,7 @@ function GameItem({ game, number, delay, onRenamed, onDeleted }: GameItemProps) 
           <div className="game-card__confirm" role="group" aria-label={`${name} silinsin mi?`}>
             <p>Bu oyun ve münazara metinleri silinecek. Bu işlem geri alınamaz.</p>
             <div className="game-card__tools">
-              <Button variant="danger" onClick={remove} loading={busy}>
+              <Button variant="danger" onClick={remove} loading={busy} data-track="game-delete">
                 Oyunu sil
               </Button>
               <Button variant="ghost" onClick={close} disabled={busy}>
@@ -315,7 +315,12 @@ function GameItem({ game, number, delay, onRenamed, onDeleted }: GameItemProps) 
         {error && <Alert tone="error">{error}</Alert>}
         {mode === 'view' && (
           <div className="game-card__tools">
-            <button type="button" className="game-card__tool" onClick={() => open('rename')}>
+            <button
+              type="button"
+              className="game-card__tool"
+              data-track="game-rename"
+              onClick={() => open('rename')}
+            >
               Adını değiştir<span className="visually-hidden">: {name}</span>
             </button>
             {!isFinished && (
@@ -339,6 +344,7 @@ function GameItem({ game, number, delay, onRenamed, onDeleted }: GameItemProps) 
       <Link
         to={isFinished ? `/games/${game.id}/results` : `/games/${game.id}`}
         className="btn btn--secondary"
+        data-track={isFinished ? 'results-open' : undefined}
       >
         {isFinished ? 'Sonuçlar' : 'Devam et'}
       </Link>

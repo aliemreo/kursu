@@ -1,5 +1,5 @@
 /*
- * Frontend ile backend arasındaki veri sözleşmesi. contracts/openapi.yaml (v0.11.0) ile birebir
+ * Frontend ile backend arasındaki veri sözleşmesi. contracts/openapi.yaml (v0.12.0) ile birebir
  * aynı alan adlarını kullanır; sözleşme değişirse önce orası, sonra bu dosya güncellenir.
  * Mock ve gerçek API bu tipleri kullanır.
  */
@@ -77,6 +77,8 @@ export interface User {
   email: string;
   username: string;
   created_at: string;
+  /** Sunucunun ADMIN_EMAILS listesinde: menüde yönetim paneli bağlantısı görünür (sözleşme 0.12.0). */
+  is_admin: boolean;
 }
 
 /** E-posta doğrulama bağlantısındaki token. */
@@ -429,4 +431,205 @@ export interface ResearchAnswer {
   sources: ResearchHit[];
   problems: AnswerProblem[];
   model: string;
+}
+
+/* ---- İzleme (sözleşme 0.12.0, ADR 0026) ---- */
+
+export type UiEventKind = 'page' | 'click';
+
+/** Sayılan sayfalar: istemcinin route şablonları (sözleşme UiPageName). */
+export const UI_PAGES = [
+  '/',
+  '/login',
+  '/register',
+  '/verify-email',
+  '/forgot-password',
+  '/reset-password',
+  '/calisma',
+  '/calisma/ara',
+  '/calisma/kartlar',
+  '/games/new',
+  '/games/:gameId',
+  '/games/:gameId/results',
+  '/leaderboard',
+  '/profile',
+  '/admin',
+  'not-found',
+] as const;
+export type UiPageName = (typeof UI_PAGES)[number];
+
+/** Sayılan butonlar; bileşende data-track="..." ile işaretlenir (sözleşme UiClickName). */
+export const UI_CLICKS = [
+  'topics-random',
+  'topics-choose',
+  'game-start',
+  'side-for',
+  'side-against',
+  'turn-send',
+  'opponent-retry',
+  'evaluation-retry',
+  'results-open',
+  'next-session',
+  'game-new',
+  'game-rename',
+  'game-delete',
+  'study-search',
+  'study-answer',
+  'study-open-cards',
+  'study-from-debate',
+  'onboarding-skip',
+  'onboarding-finish',
+  'password-change',
+  'username-change',
+  'account-delete',
+  'logout',
+] as const;
+export type UiClickName = (typeof UI_CLICKS)[number];
+
+export interface UiEvent {
+  kind: UiEventKind;
+  name: string;
+}
+
+export interface UiEventBatch {
+  events: UiEvent[];
+}
+
+export type RequestKind = 'ordinary' | 'model' | 'search' | 'admin';
+
+export interface Latency {
+  count: number;
+  /** 5xx yanıtlar. */
+  errors: number;
+  /** 4xx yanıtlar. */
+  client_errors: number;
+  p50_ms: number | null;
+  p95_ms: number | null;
+  p99_ms: number | null;
+}
+
+export interface RouteStats extends Latency {
+  method: string;
+  route: string;
+  kind: RequestKind;
+}
+
+export interface MinuteStats {
+  minute: string;
+  requests: number;
+  errors: number;
+  ordinary_p95_ms: number | null;
+}
+
+export interface RequestStats {
+  ordinary: Latency;
+  model: Latency;
+  search: Latency;
+  per_minute: MinuteStats[];
+  routes: RouteStats[];
+}
+
+export interface ModelStats {
+  kind: string;
+  count: number;
+  failures: number;
+  p50_ms: number | null;
+  p95_ms: number | null;
+}
+
+export interface GateStats {
+  kind: string;
+  limit: number;
+  max_waiting: number;
+  in_use: number;
+  waiting: number;
+  busy: number;
+}
+
+export interface ServerStats {
+  cpu_count: number;
+  cpu_percent: number | null;
+  load_1m: number | null;
+  load_5m: number | null;
+  load_15m: number | null;
+  memory_total_mb: number | null;
+  memory_available_mb: number | null;
+  swap_used_mb: number | null;
+  disk_total_gb: number;
+  disk_free_gb: number;
+  process_memory_mb: number | null;
+}
+
+export interface DatabaseStats {
+  dialect: string;
+  ping_ms: number;
+  pool_size: number | null;
+  pool_checked_out: number | null;
+  pool_overflow: number | null;
+  connections: number | null;
+  size_mb: number | null;
+}
+
+export interface UserStats {
+  online: number;
+  playing: number;
+  total: number;
+  verified: number;
+  registered_24h: number;
+}
+
+export interface TopicCount {
+  topic_id: string;
+  sessions: number;
+}
+
+export interface GameStats {
+  started_24h: number;
+  finished_24h: number;
+  active_1h: number;
+  waiting_for_evaluation: number;
+  evaluation_failed: number;
+  verdicts_24h: number;
+  narrative_only_24h: number;
+  needs_review_24h: number;
+  average_game_minutes: number | null;
+  top_topics: TopicCount[];
+}
+
+export interface Funnel {
+  registered: number;
+  verified: number;
+  started_game: number;
+  got_verdict: number;
+  finished_game: number;
+}
+
+export interface NameCount {
+  name: string;
+  count: number;
+}
+
+export interface UiCounts {
+  pages: NameCount[];
+  clicks: NameCount[];
+}
+
+export interface UiStats {
+  today: UiCounts;
+  last_7_days: UiCounts;
+}
+
+export interface AdminStats {
+  generated_at: string;
+  started_at: string;
+  window_minutes: number;
+  users: UserStats;
+  games: GameStats;
+  funnel: Funnel;
+  requests: RequestStats;
+  models: ModelStats[];
+  capacity: GateStats[];
+  server: ServerStats;
+  database: DatabaseStats;
+  ui: UiStats;
 }

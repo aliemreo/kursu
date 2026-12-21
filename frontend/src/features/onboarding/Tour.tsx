@@ -139,7 +139,7 @@ export function Tour({ steps, label, onClose }: TourProps) {
         </p>
         <div className="tour__actions">
           {!last && (
-            <button type="button" className="tour__skip" onClick={close}>
+            <button type="button" className="tour__skip" data-track="onboarding-skip" onClick={close}>
               Geç
             </button>
           )}
@@ -151,6 +151,7 @@ export function Tour({ steps, label, onClose }: TourProps) {
           <button
             type="button"
             className="btn btn--gold btn--sm"
+            data-track={last ? 'onboarding-finish' : undefined}
             onClick={() => (last ? close() : setIndex(index + 1))}
           >
             {last ? 'Anladım' : 'İleri'}

@@ -135,7 +135,7 @@ export function StudyResultsPage() {
             Çalışma Salonu
           </Link>
           <StudySearchForm initial={query.q} base={{ ...query }} />
-          <Link to="/calisma/kartlar" className="pill-btn pill-btn--on-dark">
+          <Link to="/calisma/kartlar" className="pill-btn pill-btn--on-dark" data-track="study-open-cards">
             Kartlarım{cards.cards.length > 0 && ` (${cards.cards.length})`}
           </Link>
         </div>
