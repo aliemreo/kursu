@@ -155,6 +155,16 @@ class Settings(BaseSettings):
     # for DeepSeek; "" sends none.
     research_answer_extra_body: str = ""
     research_answer_per_minute: int = 6
+    # Monitoring (ADR 0026): the accounts that may open the admin page, as a comma-separated
+    # list of emails. Empty: nobody. Anyone else gets 404 from /admin/stats.
+    admin_emails: str = ""
+    # The page's click and page-view counters (POST /events) accept this many batches a minute
+    # from one address.
+    ui_events_per_minute: PositiveInt = 30
+
+    @property
+    def admin_email_set(self) -> frozenset[str]:
+        return frozenset(e.strip().lower() for e in self.admin_emails.split(",") if e.strip())
 
     @property
     def active_judge_provider(self) -> str:

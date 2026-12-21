@@ -134,7 +134,13 @@ export function SessionIntro({
         <div className="intro__sides">
           {SIDES.map((side) => (
             // Kartın tamamı Çalışma Salonu'na, o tezin kaynaklarına götürür.
-            <Link key={side} to={url(side)} onClick={onPrepare} className={cx('intro__side', `is-${side}`)}>
+            <Link
+              key={side}
+              to={url(side)}
+              onClick={onPrepare}
+              className={cx('intro__side', `is-${side}`)}
+              data-track="study-from-debate"
+            >
               <small>{SIDE_LABELS[side]}</small>
               <p>{topic.positions[side]}</p>
               <span className="intro__side-cta">

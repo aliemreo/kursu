@@ -79,6 +79,11 @@ export function AccountMenu({ username, onLogout, loggingOut }: AccountMenuProps
         <Link to="/leaderboard" className="account__item">
           Sıralamadaki yerim
         </Link>
+        {user?.is_admin && (
+          <Link to="/admin" className="account__item">
+            Yönetim paneli
+          </Link>
+        )}
         <button
           type="button"
           className="account__item"
@@ -94,6 +99,7 @@ export function AccountMenu({ username, onLogout, loggingOut }: AccountMenuProps
         <button
           type="button"
           className="account__item account__item--logout"
+          data-track="logout"
           onClick={onLogout}
           disabled={loggingOut}
         >

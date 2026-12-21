@@ -2,8 +2,18 @@
 # only what differs on the staging server. Used by deploy/deploy.sh:
 #   docker compose -f docker-compose.yml -f docker-compose.staging.yml up -d
 # Needs Docker Compose 2.24.4 or newer for !reset and !override.
+
+# Docker keeps every container's output without a limit by default; on the small server that
+# fills the disk in time. At most 5 files of 10 MB per container (ADR 0026).
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   backend:
+    logging: *logging
     # Not reachable from outside: the app reaches it through the frontend's Nginx (/api), and the
     # team reaches its API docs (/docs) through an SSH tunnel to the server's own 127.0.0.1:8000.
     ports: !override
@@ -11,6 +21,7 @@ services:
     restart: unless-stopped
 
   frontend:
+    logging: *logging
     build:
       args:
         # The real backend, not the mock API.
@@ -22,6 +33,7 @@ services:
   # and passes everything to the frontend's Nginx. Needs ports 80 and 443 open to the internet.
   caddy:
     image: caddy:2-alpine
+    logging: *logging
     command: caddy reverse-proxy --from kursu.duckdns.org --to frontend:80
     restart: unless-stopped
     # Also makes the frontend release port 80 first on the deployment that introduces Caddy.
@@ -33,6 +45,9 @@ services:
     volumes:
       # The certificate and its key. Keep this volume: Let's Encrypt limits new certificates per week.
       - caddy_data:/data
+
+  kursu-research:
+    logging: *logging
 
 volumes:
   caddy_data:

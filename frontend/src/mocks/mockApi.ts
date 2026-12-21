@@ -35,6 +35,7 @@ import {
   OPPONENT_ARGUMENTS,
 } from './mockData';
 import { MOCK_RESEARCH_OVERVIEW } from './researchOverview';
+import { mockAdminStats } from './mockAdmin';
 import { PARLIAMENT_SIDE_LABELS, queryStems, speakerName, speechIdOf } from '../lib/research';
 
 /*
@@ -64,7 +65,8 @@ const VICTORY_FACTOR: Record<VictoryStrength, number> = {
 };
 
 interface StoredUser {
-  user: User;
+  /** is_admin saklanmaz, döndürülürken hesaplanır (publicUser). */
+  user: Omit<User, 'is_admin'>;
   password: string;
   tokenVersion: number;
   /** false: e-posta henüz doğrulanmadı. Eski kayıtlarda alan yoktur; onlar doğrulanmış sayılır. */
@@ -136,6 +138,12 @@ if (state.users.length === 0) {
 }
 
 const wait = () => new Promise<void>((resolve) => setTimeout(resolve, LATENCY_MS));
+/** Mock modda demo hesabı yöneticidir; böylece yönetim paneli backend'siz de açılır. */
+const isMockAdmin = (email: string) => email === DEMO_USER.email;
+const publicUser = (user: Omit<User, 'is_admin'>): User => ({
+  ...structuredClone(user),
+  is_admin: isMockAdmin(user.email),
+});
 const nowIso = () => new Date().toISOString();
 const clone = <T,>(value: T): T => structuredClone(value);
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -213,7 +221,7 @@ function authResult(stored: StoredUser): AuthResult {
   const token = `mock-token-${newUuid()}`;
   state.tokens[token] = { userId: stored.user.id, version: stored.tokenVersion };
   persist();
-  return { access_token: token, token_type: 'bearer', user: clone(stored.user) };
+  return { access_token: token, token_type: 'bearer', user: publicUser(stored.user) };
 }
 
 /** `for` tarafı her zaman önce konuşur; her taraf max_rounds kez konuşur. */
@@ -442,7 +450,7 @@ export const mockApi: KursuApi = {
     state.users.push(stored);
     persist();
     sendVerification(stored);
-    return clone(stored.user);
+    return publicUser(stored.user);
   },
 
   async verifyEmail(token) {
@@ -512,7 +520,7 @@ export const mockApi: KursuApi = {
     }
     stored.user.username = name;
     persist();
-    return clone(stored.user);
+    return publicUser(stored.user);
   },
 
   async deleteAccount(password) {
@@ -552,7 +560,7 @@ export const mockApi: KursuApi = {
 
   async me() {
     await wait();
-    return clone(currentUser().user);
+    return publicUser(currentUser().user);
   },
 
   async listTopics() {
@@ -899,6 +907,17 @@ export const mockApi: KursuApi = {
       topic: hit.topic,
       paragraphs: [{ id: hit.para_ids.join(','), text: hit.passage }],
     };
+  },
+  async getAdminStats() {
+    await wait();
+    const { user } = currentUser();
+    // Backend gibi: yönetici olmayan, bilinmeyen bir yol gibi 404 alır.
+    if (!isMockAdmin(user.email)) throw new ApiError(404, 'REQUEST_FAILED', messageFor(404));
+    return mockAdminStats({
+      users: state.users.length,
+      verified: state.users.filter((u) => u.verified !== false).length,
+      games: Object.values(state.games).map((entry) => entry.game),
+    });
   },
   async answerResearch(payload) {
     currentUser();

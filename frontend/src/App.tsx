@@ -1,4 +1,5 @@
-import { Link, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout';
 import { Colonnade } from './components/layout/Colonnade';
 import { MockBanner } from './components/layout/MockBanner';
@@ -17,8 +18,17 @@ import { StudyCoverPage } from './features/research/StudyCoverPage';
 import { StudyResultsPage } from './features/research/StudyResultsPage';
 import { ResultsPage } from './features/results/ResultsPage';
 import { TopicSelectPage } from './features/topics/TopicSelectPage';
+import { LoadingState } from './components/ui/StateViews';
+import { startAnalytics, trackPage } from './lib/analytics';
+
+// Yalnızca yöneticiler açar; oyuncuların indirdiği koda girmesin diye ayrı yüklenir (ADR 0026).
+const AdminPage = lazy(() => import('./features/admin/AdminPage'));
 
 export default function App() {
+  const { pathname } = useLocation();
+  useEffect(() => startAnalytics(), []);
+  useEffect(() => trackPage(pathname), [pathname]);
+
   return (
     <>
       <MockBanner />
@@ -44,6 +54,14 @@ export default function App() {
             <Route path="profile" element={<ProfilePage />} />
             <Route path="calisma/ara" element={<StudyResultsPage />} />
             <Route path="calisma/kartlar" element={<StudyCardsPage />} />
+            <Route
+              path="admin"
+              element={
+                <Suspense fallback={<LoadingState label="Yönetim paneli yükleniyor…" />}>
+                  <AdminPage />
+                </Suspense>
+              }
+            />
           </Route>
         </Route>
 

@@ -154,6 +154,7 @@ export function TopicSelectPage() {
                     role="radio"
                     aria-checked={mode === option.id}
                     className={cx('mode-pills__option', mode === option.id && 'is-selected')}
+                    data-track={option.id === 'random' ? 'topics-random' : 'topics-choose'}
                     onClick={() => setMode(option.id)}
                     disabled={submitting}
                   >
@@ -252,6 +253,7 @@ export function TopicSelectPage() {
               ref={startRef}
               type="button"
               className="stage-cta"
+              data-track="game-start"
               onClick={handleCreate}
               disabled={!ready || submitting || !!curtain}
               aria-busy={submitting}

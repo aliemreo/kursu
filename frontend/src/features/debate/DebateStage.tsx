@@ -576,6 +576,7 @@ function SideCard({
       className={cx('side-card', `is-${side}`, saving && 'is-picked', disabled && picked && picked !== side && 'is-dimmed')}
       disabled={disabled || !onChoose}
       aria-busy={saving}
+      data-track={side === 'for' ? 'side-for' : 'side-against'}
       onClick={() => onChoose?.(side)}
     >
       <span className="side-card__label">{SIDE_LABELS[side]}</span>

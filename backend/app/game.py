@@ -20,7 +20,7 @@ from typing import Any, Literal
 from fastapi import status
 from pydantic import ValidationError
 
-from app import ai, content
+from app import ai, content, monitoring
 from app.ai import side_check
 from app.config import settings
 from app.content import (
@@ -313,6 +313,11 @@ def _log_try(
 ) -> None:
     """One line per opponent try, for latency and cost measurements (WBS-4.6). No debate text:
     only the outcome, the times and the reply's length."""
+    elapsed = time.monotonic() - started
+    failed = outcome in ("unavailable", "timeout", "empty")
+    monitoring.record_model("opponent", elapsed, ok=not failed)
+    if first is not None:
+        monitoring.record_model("opponent_first_piece", first - started)
     first_piece = f", first piece after {first - started:.2f} s" if first is not None else ""
     logger.info(
         "Opponent %s try %d/%d: %s after %.2f s%s, %d characters (%s, %s)",
@@ -320,7 +325,7 @@ def _log_try(
         attempt,
         tries,
         outcome,
-        time.monotonic() - started,
+        elapsed,
         first_piece,
         chars,
         settings.active_opponent_provider,
@@ -448,6 +453,7 @@ def ask_stage[R](
             future.cancel()  # not started yet: dropped, so the timed-out try costs nothing
             if cut_by_budget:
                 reason = "The evaluation ran out of time"
+                monitoring.record_model("judge", time.monotonic() - started, ok=False)
                 logger.warning("Judge %s, try %d of %d: %s", stage, attempt, tries, reason)
                 break
             reason = "The judge did not answer in time"
@@ -460,6 +466,7 @@ def ask_stage[R](
         else:
             invalid = validate(report)
             if invalid is None:
+                monitoring.record_model("judge", time.monotonic() - started)
                 # One line per try with its time, to calibrate the load tests' mock delays; no text.
                 logger.info(
                     "Judge %s try %d/%d: ok after %.2f s (%s)",
@@ -471,6 +478,7 @@ def ask_stage[R](
                 )
                 return report, None, ""
             rejected, reason, feedback = report, invalid, invalid
+        monitoring.record_model("judge", time.monotonic() - started, ok=False)
         logger.warning(
             "Judge %s, try %d of %d failed after %.2f s: %s",
             stage,

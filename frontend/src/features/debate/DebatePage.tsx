@@ -160,7 +160,7 @@ export function DebatePage() {
                   : {
                       note: `Sıradaki: ${game.current_session}. oturum · ${session.topic.title}`,
                       action: (
-                        <button type="button" className="stage-cta" onClick={() => setLastVerdict(null)}>
+                        <button type="button" className="stage-cta" data-track="next-session" onClick={() => setLastVerdict(null)}>
                           Sonraki oturuma geç <span aria-hidden="true">→</span>
                         </button>
                       ),
@@ -324,6 +324,7 @@ export function DebatePage() {
         <div className="row">
           <Button
             variant="secondary"
+            data-track="opponent-retry"
             onClick={() => void requestOpponent(current, session.session_no)}
           >
             Rakip yanıtını tekrar iste
@@ -388,6 +389,7 @@ export function DebatePage() {
         </div>
         <Button
           className="btn--lg btn--gold"
+          data-track={session.status === 'evaluation_failed' ? 'evaluation-retry' : undefined}
           onClick={handleEvaluate}
           loading={busy === 'evaluate'}
         >

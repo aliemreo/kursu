@@ -57,6 +57,9 @@ class Permit:
 
 MODEL_BUSY = "Too many requests are waiting for the model; try again shortly"
 
+# Every gate, in the order they were made, for the admin page (ADR 0026).
+GATES: list["Gate"] = []
+
 
 class Gate:
     def __init__(
@@ -78,6 +81,9 @@ class Gate:
         self._lock = threading.Lock()
         self.in_use = 0
         self.waiting = 0
+        # Requests answered 503 SERVER_BUSY since the process started.
+        self.busy = 0
+        GATES.append(self)
 
     def enter(self) -> Permit:
         """A permit, or ApiError 503 SERVER_BUSY when the gate and its queue are full or no
@@ -87,6 +93,7 @@ class Gate:
                 self.in_use += 1
                 return Permit(self)
             if self.waiting >= self.max_waiting:
+                self.busy += 1
                 raise self._busy("queue full")
             self.waiting += 1
         admitted = False
@@ -97,6 +104,8 @@ class Gate:
                 self.waiting -= 1
                 if admitted:
                     self.in_use += 1
+                else:
+                    self.busy += 1
         if not admitted:
             raise self._busy("no place within the wait")
         return Permit(self)

@@ -1,4 +1,5 @@
 import type {
+  AdminStats,
   AuthResult,
   CreateGameRequest,
   Credentials,
@@ -95,4 +96,10 @@ export interface KursuApi {
    * Model kapalıysa ANSWER_UNAVAILABLE (503), sınır aşılırsa ANSWER_RATE_LIMITED (429).
    */
   answerResearch(payload: AnswerRequest): Promise<ResearchAnswer>;
+  /**
+   * Yönetim panelinin tüm sayıları (sözleşme 0.12.0, ADR 0026). Yalnızca `is_admin` hesaplar;
+   * diğerleri bilinmeyen bir yol gibi 404 alır. Sayfa ve buton olayları bu arayüzden değil,
+   * lib/analytics.ts ile toplu gönderilir.
+   */
+  getAdminStats(): Promise<AdminStats>;
 }

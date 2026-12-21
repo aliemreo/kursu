@@ -107,7 +107,12 @@ export function AnswerPanel({ query, queryKey, onOpenSource }: AnswerPanelProps)
         <div className="answer__error">
           <p>{state.message}</p>
           {state.retry && (
-            <Button variant="secondary" className="btn--sm" onClick={() => setAttempt((n) => n + 1)}>
+            <Button
+              variant="secondary"
+              className="btn--sm"
+              data-track="study-answer"
+              onClick={() => setAttempt((n) => n + 1)}
+            >
               Özeti tekrar dene
             </Button>
           )}
