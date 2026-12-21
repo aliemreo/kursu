@@ -6,7 +6,11 @@ import { api } from '../../services';
 import type { GameSummary } from '../../types/api';
 import { DashboardPage } from './DashboardPage';
 
-vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ user: { username: 'oyuncu' } }) }));
+vi.mock('../auth/AuthContext', () => ({
+  useAuth: () => ({ user: { username: 'oyuncu' } }),
+  // The first-run tour asks for the user; it is off in tests (onboardingStorage).
+  useCurrentUser: () => ({ username: 'oyuncu' }),
+}));
 
 function summary(id: string, status: 'active' | 'finished', name: string | null = null): GameSummary {
   return {

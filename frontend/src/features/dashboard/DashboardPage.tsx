@@ -15,11 +15,15 @@ import { GAME_NAME_MAX_LENGTH } from '../../lib/validation';
 import { api } from '../../services';
 import type { GameSummary } from '../../types/api';
 import { useAuth } from '../auth/AuthContext';
+import { siteSteps } from '../onboarding/steps';
+import { Tour } from '../onboarding/Tour';
+import { useOnboarding } from '../onboarding/useOnboarding';
 import { HowToPlay } from './HowToPlay';
 
 export function DashboardPage() {
   const { user } = useAuth();
   const { data, error, loading, reload, setData } = useAsync(() => api.listGames(), []);
+  const siteTour = useOnboarding('site');
 
   const games = data ?? [];
   // Liste en yeniden eskiye gelir; numaralar en eskiden başlar.
@@ -59,7 +63,7 @@ export function DashboardPage() {
           ) : (
             data && (
               <Reveal delay={300} className="stage__cta">
-                <Link to="/games/new" className="btn btn--gold btn--lg">
+                <Link to="/games/new" className="btn btn--gold btn--lg" data-tour="start">
                   Yeni oyun başlat
                 </Link>
               </Reveal>
@@ -67,6 +71,9 @@ export function DashboardPage() {
           )}
         </div>
       </section>
+
+      {/* İlk ziyarette kısa site turu; oyun listesi gelince (başlat düğmesi yerindeyken) başlar. */}
+      {data && siteTour.due && <Tour steps={siteSteps()} label="Site tanıtımı" onClose={siteTour.finish} />}
 
       {loading && <LoadingState label="Oyunlar yükleniyor…" />}
       {error && <ErrorState message={error} onRetry={reload} />}
@@ -135,7 +142,7 @@ function ResumeCard({ game, number }: { game: GameSummary; number: number }) {
         label={`${game.completed_sessions} / ${game.session_count} oturum tamamlandı`}
       />
       <div className="resume-card__actions">
-        <Link to={`/games/${game.id}`} className="btn btn--gold btn--lg">
+        <Link to={`/games/${game.id}`} className="btn btn--gold btn--lg" data-tour="start">
           Kaldığınız yerden devam edin
         </Link>
         <Link to="/games/new" className="btn btn--on-dark">

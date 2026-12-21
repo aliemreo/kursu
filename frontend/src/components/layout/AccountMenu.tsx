@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useCurrentUser } from '../../features/auth/AuthContext';
+import { resetOnboarding } from '../../features/onboarding/onboardingStorage';
 import { initialOf } from '../../lib/labels';
 
 interface AccountMenuProps {
@@ -19,6 +21,8 @@ export function AccountMenu({ username, onLogout, loggingOut }: AccountMenuProps
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const location = useLocation();
+  const navigate = useNavigate();
+  const user = useCurrentUser();
 
   useEffect(() => setOpen(false), [location.pathname]);
 
@@ -75,6 +79,18 @@ export function AccountMenu({ username, onLogout, loggingOut }: AccountMenuProps
         <Link to="/leaderboard" className="account__item">
           Sıralamadaki yerim
         </Link>
+        <button
+          type="button"
+          className="account__item"
+          onClick={() => {
+            // Turlar ve ipuçları yeniden gösterilir: site turu panelde hemen başlar.
+            resetOnboarding(user?.id ?? 'guest');
+            setOpen(false);
+            navigate('/');
+          }}
+        >
+          Tanıtımı yeniden göster
+        </button>
         <button
           type="button"
           className="account__item account__item--logout"
