@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { ERROR_MESSAGES, messageFor } from './errors';
 import { DEBATE_PERFORMANCE, countryValue, finalScore } from './score';
+import { roman } from './roman';
 import { newUuid } from './uuid';
 import { isValidNewPassword, isValidUsername, validateRegister } from './validation';
+
+describe('roman', () => {
+  it('writes ordinals as roman numerals', () => {
+    expect([1, 4, 9, 14, 40, 99].map(roman)).toEqual(['I', 'IV', 'IX', 'XIV', 'XL', 'XCIX']);
+  });
+});
 
 describe('validation', () => {
   it('follows the contract username rule', () => {

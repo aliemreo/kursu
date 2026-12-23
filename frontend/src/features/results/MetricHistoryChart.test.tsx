@@ -54,7 +54,7 @@ describe('MetricHistoryChart', () => {
     );
 
     const table = screen.getByRole('table');
-    expect(within(table).getByRole('columnheader', { name: /1\. oturum.*Okul kantini/ })).toBeInTheDocument();
+    expect(within(table).getByRole('columnheader', { name: /^I\. oturum.*Okul kantini/ })).toBeInTheDocument();
     const health = within(table).getByRole('row', { name: /Sağlık/ });
     expect(within(health).getAllByText('+6')).toHaveLength(2); // the session's cell and the net
     const budget = within(table).getByRole('row', { name: /Bütçe/ });

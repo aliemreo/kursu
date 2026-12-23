@@ -66,7 +66,7 @@ describe('DebateStage', () => {
     const first = renderStage({ session: choosing });
 
     const intro = screen.getByRole('region', { name: 'Oturum girişi' });
-    expect(within(intro).getByText('Oturum 1 / 1')).toBeInTheDocument();
+    expect(within(intro).getByText('Oturum I / I')).toBeInTheDocument();
     // Giriş sürerken paneller ve taraf kartları gösterilmez.
     expect(screen.queryByText('Hangi kürsüye çıkacaksınız?')).not.toBeInTheDocument();
 
@@ -161,7 +161,7 @@ describe('DebateStage', () => {
     expect(scene()).toHaveClass('is-focus-player');
 
     // Bir konuşmayı yeniden oynatmak okuma hâlidir.
-    await userEvent.click(screen.getByRole('button', { name: /2\. konuşma, açılış, rakip: yeniden oynat/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^II\. konuşma, açılış, rakip: yeniden oynat/ }));
     expect(stage()).toHaveClass('is-reading');
     expect(stage()).not.toHaveClass('is-writing');
     expect(scene()).toHaveClass('is-focus-opponent');
@@ -184,7 +184,7 @@ describe('DebateStage', () => {
     renderStage();
     expect(screen.getByText('Yazma alanı')).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: /2\. konuşma, açılış, rakip: yeniden oynat/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^II\. konuşma, açılış, rakip: yeniden oynat/ }));
     const caption = screen.getByRole('article', { name: 'Yapay zekâ rakibi konuşuyor' });
     expect(within(caption).getByText('Aleyhinde')).toBeInTheDocument();
     expect(within(caption).getByText(MOCK_TOPICS[0].positions.against)).toBeInTheDocument();
@@ -205,7 +205,7 @@ describe('DebateStage', () => {
     });
     const caption = screen.getByRole('article', { name: 'Yapay zekâ rakibi konuşuyor' });
     expect(within(caption).getByText('Karşı tarafın önerisi')).toBeInTheDocument();
-    expect(within(caption).getByText('2. konuşma · Açılış')).toBeInTheDocument();
+    expect(within(caption).getByText('II. konuşma · Açılış')).toBeInTheDocument();
   });
 
   it('lists every metric with a bar and shows the verdict changes', async () => {
@@ -234,7 +234,7 @@ describe('DebateStage', () => {
     renderStage();
     const flow = screen.getByRole('list', { name: 'Oturumun akışı' });
     const current = within(flow).getAllByRole('listitem').find((li) => li.getAttribute('aria-current') === 'step');
-    expect(current).toHaveTextContent('3. konuşma');
+    expect(current).toHaveTextContent('III. konuşma');
     expect(screen.getByText('Sıra sizde')).toBeInTheDocument();
   });
 

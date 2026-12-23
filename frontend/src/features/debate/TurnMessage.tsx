@@ -1,6 +1,7 @@
 import { useCurrentUser } from '../auth/AuthContext';
 import { initialOf, SPEAKER_LABELS } from '../../lib/labels';
 import { cx } from '../../lib/cx';
+import { roman } from '../../lib/roman';
 import type { Turn } from '../../types/api';
 
 interface TurnMessageProps {
@@ -35,7 +36,7 @@ export function TurnMessage({ turn, number, pending = false, note }: TurnMessage
       <div className="turn__content">
         <div className="turn__meta">
           <span>{SPEAKER_LABELS[turn.speaker]}</span>
-          <span>{pending ? 'Gönderiliyor…' : `Konuşma ${number}`}</span>
+          <span>{pending ? 'Gönderiliyor…' : `Konuşma ${roman(number)}`}</span>
         </div>
         <p className="turn__bubble">{turn.text}</p>
         {note && <p className="turn__note">{note}</p>}

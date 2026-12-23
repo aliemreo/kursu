@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { PERFORMANCE_WEIGHT } from '../../lib/score';
+import { roman } from '../../lib/roman';
 
 const COUNTRY = Math.round((1 - PERFORMANCE_WEIGHT) * 100);
 const PERFORMANCE = Math.round(PERFORMANCE_WEIGHT * 100);
@@ -39,7 +40,7 @@ export function HowToPlay({ open }: { open: boolean }) {
         {STEPS.map((step, index) => (
           <li key={step.title} className="how-to__card">
             <span className="how-to__no" aria-hidden="true">
-              {String(index + 1).padStart(2, '0')}
+              {roman(index + 1)}
             </span>
             <h3>{step.title}</h3>
             <p>{step.text}</p>

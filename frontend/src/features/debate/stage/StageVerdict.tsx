@@ -10,6 +10,7 @@ import {
   formatDelta,
 } from '../../../lib/labels';
 import { isCountryMetric } from '../../../lib/score';
+import { roman } from '../../../lib/roman';
 import type { Metric, MetricChange, Side, Verdict } from '../../../types/api';
 
 interface StageVerdictProps {
@@ -45,7 +46,7 @@ export function StageVerdict({ verdict, topicTitle, playerSide, metrics, next }:
     <article className={cx('sverdict', won ? 'is-won' : 'is-lost')} aria-labelledby={titleId}>
       <header className="sverdict__head">
         <p className="sverdict__meta">
-          Oturum {verdict.session_no} · {topicTitle}
+          Oturum {roman(verdict.session_no)} · {topicTitle}
           {playerSide && ` · Tarafınız: ${SIDE_LABELS[playerSide]}`}
         </p>
         <div className="sverdict__result">
@@ -57,9 +58,9 @@ export function StageVerdict({ verdict, topicTitle, playerSide, metrics, next }:
       </header>
 
       <div className="sverdict__body">
-        <section className="sverdict__col" aria-label="1. aşama: hakemin değerlendirmesi">
+        <section className="sverdict__col" aria-label="I. aşama: hakemin değerlendirmesi">
           <p className="sverdict__step">
-            <span>1</span> Hakemin değerlendirmesi
+            <span>I</span> Hakemin değerlendirmesi
           </p>
           <p className="sverdict__narrative">{qualitative.narrative}</p>
 
@@ -84,9 +85,9 @@ export function StageVerdict({ verdict, topicTitle, playerSide, metrics, next }:
           )}
         </section>
 
-        <section className="sverdict__col" aria-label="2. aşama: metrik değişimleri">
+        <section className="sverdict__col" aria-label="II. aşama: metrik değişimleri">
           <p className="sverdict__step">
-            <span>2</span> Metriklere etkisi
+            <span>II</span> Metriklere etkisi
           </p>
           <p className="sverdict__kind">
             {RESULT_KIND_LABELS[verdict.result_kind]}

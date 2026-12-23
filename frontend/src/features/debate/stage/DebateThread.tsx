@@ -1,5 +1,6 @@
 import { cx } from '../../../lib/cx';
 import { SESSION_STATUS_LABELS } from '../../../lib/labels';
+import { roman } from '../../../lib/roman';
 import type { Session } from '../../../types/api';
 import { EVALUATION_STATUSES, turnOrder, turnRole } from './stageModel';
 
@@ -52,7 +53,9 @@ export function DebateThread({ session, mode, replay, onReplay, sending }: Debat
         {order.map((speaker, i) => {
           const turn = turns[i];
           const isCurrent = current === i;
-          const label = `${i + 1}. konuşma, ${turnRole(i, order.length).toLowerCase()}, ${speaker === 'player' ? 'siz' : 'rakip'}`;
+          // Yalnızca sözcüğün baş harfi küçülür; "II. tur" içindeki Roma rakamı kalır.
+          const role = turnRole(i, order.length).replace(/^\p{Lu}(?=\p{Ll})/u, (c) => c.toLowerCase());
+          const label = `${roman(i + 1)}. konuşma, ${role}, ${speaker === 'player' ? 'siz' : 'rakip'}`;
           return (
             <li
               key={i}

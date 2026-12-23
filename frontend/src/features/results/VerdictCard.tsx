@@ -9,6 +9,7 @@ import {
   WINNER_LABELS,
   formatDelta,
 } from '../../lib/labels';
+import { roman } from '../../lib/roman';
 import type { Side, Verdict } from '../../types/api';
 
 interface VerdictCardProps {
@@ -40,7 +41,7 @@ export function VerdictCard({
       <header className="verdict__band">
         <div>
           <p className="verdict__meta">
-            Oturum {verdict.session_no} · {topicTitle}
+            Oturum {roman(verdict.session_no)} · {topicTitle}
             {playerSide && ` · Tarafınız: ${SIDE_LABELS[playerSide]}`}
           </p>
           <h3 id={titleId} className="verdict__title">
@@ -50,9 +51,9 @@ export function VerdictCard({
         <span className="verdict__strength">{VICTORY_LABELS[qualitative.victory_strength]}</span>
       </header>
 
-      <section className="verdict__stage" aria-label="1. aşama: niteliksel değerlendirme">
+      <section className="verdict__stage" aria-label="I. aşama: niteliksel değerlendirme">
         <p className="verdict__stage-title">
-          <span className="verdict__step">1</span> Hakemin değerlendirmesi
+          <span className="verdict__step">I</span> Hakemin değerlendirmesi
         </p>
         <p className="verdict__narrative">{qualitative.narrative}</p>
 
@@ -77,9 +78,9 @@ export function VerdictCard({
         )}
       </section>
 
-      <section className="verdict__stage" aria-label="2. aşama: metrik değişimleri">
+      <section className="verdict__stage" aria-label="II. aşama: metrik değişimleri">
         <p className="verdict__stage-title">
-          <span className="verdict__step">2</span> Metriklere etkisi
+          <span className="verdict__step">II</span> Metriklere etkisi
         </p>
         <p className="muted">
           {RESULT_KIND_LABELS[verdict.result_kind]}
@@ -121,9 +122,9 @@ export function VerdictCard({
       </section>
 
       {transcript && (
-        <section className="verdict__stage" aria-label="3. bölüm: konuşma metni">
+        <section className="verdict__stage" aria-label="III. bölüm: konuşma metni">
           <p className="verdict__stage-title">
-            <span className="verdict__step">3</span> Konuşma metni
+            <span className="verdict__step">III</span> Konuşma metni
           </p>
           {transcript}
         </section>
