@@ -35,14 +35,20 @@ export function AppLayout() {
           <nav className="site-nav" aria-label="Ana gezinme">
             {user && (
               <>
-                <NavLink to="/" end>
+                <NavLink to="/" end data-tour="nav-panel">
                   Panel
                 </NavLink>
-                <NavLink to="/games/new">Yeni oyun</NavLink>
+                <NavLink to="/games/new" data-tour="nav-new">
+                  Yeni oyun
+                </NavLink>
               </>
             )}
-            <NavLink to="/calisma">Çalışma Salonu</NavLink>
-            {user && <NavLink to="/leaderboard">Sıralama</NavLink>}
+            <NavLink to="/calisma" data-tour="nav-study">
+              Çalışma Salonu
+            </NavLink>
+            <NavLink to="/leaderboard" data-tour="nav-leaderboard">
+              Sıralama
+            </NavLink>
           </nav>
 
           {!user && !isLoading && (

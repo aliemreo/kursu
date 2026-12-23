@@ -51,6 +51,7 @@ function Harness({
         maxLength={4000}
         side="for"
         thesis="Ücretsiz toplu taşıma eğitime erişimi kolaylaştırır."
+        motion="Büyükşehirlerde toplu taşıma öğrencilere ücretsiz olmalıdır."
         turnNumber={3}
         turnRole="2. tur"
         maxRounds={3}
@@ -72,6 +73,13 @@ describe('Composer', () => {
     expect(screen.getByText('3. konuşma · 2. tur')).toBeInTheDocument();
     expect(screen.getByText('2 konuşma hakkınız kaldı')).toBeInTheDocument();
     expect(screen.getByText('Ücretsiz toplu taşıma eğitime erişimi kolaylaştırır.')).toBeInTheDocument();
+  });
+
+  it('shows the motion while the player writes', () => {
+    render(<Harness />);
+    expect(screen.getByText('Önerge:').closest('p')).toHaveTextContent(
+      'Önerge: Büyükşehirlerde toplu taşıma öğrencilere ücretsiz olmalıdır.',
+    );
   });
 
   it('sends only when there is text, also with Ctrl+Enter', async () => {

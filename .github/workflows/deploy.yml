@@ -33,10 +33,12 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: staging
-      url: http://${{ vars.STAGING_HOST }}
+      url: https://kursu.duckdns.org
     env:
       REF: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.event.workflow_run.head_sha }}
+      # HOST is for SSH; people and the health check use SITE_URL.
       HOST: ${{ vars.STAGING_HOST }}
+      SITE_URL: https://kursu.duckdns.org
       SSH_USER: ${{ vars.STAGING_USER || 'ubuntu' }}
     steps:
       # The ref is passed to a shell on the server: allow only branch and commit characters.
@@ -69,11 +71,11 @@ jobs:
       # it is meant to use.
       - name: Health check from outside
         run: |
-          body=$(curl -fsS --retry 5 --retry-delay 3 --retry-all-errors "http://$HOST/api/health")
+          body=$(curl -fsS --retry 5 --retry-delay 3 --retry-all-errors "$SITE_URL/api/health")
           echo "$body"
           echo "$body" | jq -e '.status == "ok"' > /dev/null
           {
-            echo "### Staging: http://$HOST"
+            echo "### Staging: $SITE_URL"
             echo
             echo '```json'
             echo "$body" | jq .

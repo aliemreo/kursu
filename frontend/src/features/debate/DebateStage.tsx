@@ -43,6 +43,9 @@ import {
   type Shot,
 } from './stage/stageModel';
 import { useStage3D } from './stage/useStage3D';
+import { stageSteps, verdictSteps } from '../onboarding/steps';
+import { Tour } from '../onboarding/Tour';
+import { useOnboarding } from '../onboarding/useOnboarding';
 
 /** 3B salon ayrı bir parça olarak, yalnızca gerektiğinde yüklenir. */
 const HallScene3D = lazy(() => import('./stage/HallScene3D'));
@@ -218,6 +221,14 @@ export function DebateStage({
   const deltaOf = (id: string) => metricChanges.find((c) => c.metric_id === id)?.applied_delta;
 
   const choosing = mode === 'live' && session.status === 'choosing_side';
+
+  // İlk kullanım: taraf seçiminde (giriş bittikten sonra) sahne turu, ilk kararda tek adımlık not.
+  // Araçlar menüsünden tur yeniden açılabilir; o zaman hedefi olmayan adımlar atlanır.
+  const stageTour = useOnboarding('stage');
+  const verdictTour = useOnboarding('verdict');
+  const [tourAgain, setTourAgain] = useState(false);
+  const showStageTour = !intro && mode === 'live' && ((stageTour.due && choosing) || tourAgain);
+  const showVerdictTour = !intro && mode === 'verdict' && verdictTour.due;
   const sideBusy = busy === 'side';
   const sideOf = (speaker: Speaker): Side | null =>
     speaker === 'player' ? playerSide : playerSide ? opposite(playerSide) : null;
@@ -264,7 +275,7 @@ export function DebateStage({
               : `Tezlerden birini seçin; rakip diğer tarafı savunur. Her taraf ${session.max_rounds} kez konuşur.`}
           </p>
         </header>
-        <div className="dstage__choices">
+        <div className="dstage__choices" data-tour="stage-sides">
           {SIDES.map((side) => (
             <SideCard
               key={side}
@@ -405,7 +416,7 @@ export function DebateStage({
           <PhaseCue session={session} mode={mode} busy={busy} />
         )}
 
-        <header className="dstage__title">
+        <header className="dstage__title" data-tour="stage-topic">
           <div className="dstage__progress">
             <p className="eyebrow eyebrow--gold">
               Oturum {session.session_no} / {sessions.length}
@@ -443,7 +454,7 @@ export function DebateStage({
           )}
         </div>
 
-        <footer className="dstage__rail">
+        <footer className="dstage__rail" data-tour="stage-rail">
           <DebateThread
             session={session}
             mode={mode}
@@ -473,6 +484,7 @@ export function DebateStage({
               onReplayIntro={
                 mode === 'live' && !busy && !intro ? () => setIntro({ beat: 0, leaving: false }) : undefined
               }
+              onShowTour={mode === 'live' && !intro ? () => setTourAgain(true) : undefined}
             />
           </div>
         </footer>
@@ -494,6 +506,18 @@ export function DebateStage({
           </div>
         </aside>
       </div>
+
+      {showStageTour && (
+        <Tour
+          steps={stageSteps(session.max_rounds)}
+          label="Sahne tanıtımı"
+          onClose={() => {
+            stageTour.finish();
+            setTourAgain(false);
+          }}
+        />
+      )}
+      {showVerdictTour && <Tour steps={verdictSteps()} label="Karar tanıtımı" onClose={verdictTour.finish} />}
     </section>
   );
 }
@@ -552,6 +576,7 @@ function SideCard({
       className={cx('side-card', `is-${side}`, saving && 'is-picked', disabled && picked && picked !== side && 'is-dimmed')}
       disabled={disabled || !onChoose}
       aria-busy={saving}
+      data-track={side === 'for' ? 'side-for' : 'side-against'}
       onClick={() => onChoose?.(side)}
     >
       <span className="side-card__label">{SIDE_LABELS[side]}</span>

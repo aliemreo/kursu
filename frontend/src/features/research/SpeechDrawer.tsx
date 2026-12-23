@@ -3,12 +3,19 @@ import { createPortal } from 'react-dom';
 import { ErrorState } from '../../components/ui/StateViews';
 import { cx } from '../../lib/cx';
 import { toUserMessage } from '../../lib/errors';
-import { PARLIAMENT_SIDE_LABELS, highlight, longDate, SOURCE_LINE, speakerLabel } from '../../lib/research';
+import {
+  PARLIAMENT_SIDE_LABELS,
+  highlight,
+  longDate,
+  SOURCE_LINE,
+  speakerLabel,
+  type SpeechSource,
+} from '../../lib/research';
 import { api, isMockMode } from '../../services';
-import type { ResearchHit, ResearchSpeech } from '../../types/api';
+import type { ResearchSpeech } from '../../types/api';
 
 interface SpeechDrawerProps {
-  hit: ResearchHit;
+  hit: SpeechSource;
   /** Aramanın kelimeleri konuşmada da işaretlenir. */
   query: string;
   topicLabel?: string;
@@ -16,7 +23,7 @@ interface SpeechDrawerProps {
 }
 
 /**
- * "Tamamını gör": konuşmanın tamamı yan panelde, bulunan bölümün paragrafları işaretli.
+ * "Konuşmanın tamamını oku": konuşmanın tamamı yan panelde, bulunan bölümün paragrafları işaretli.
  * Esc kapatır; odak panelin içinde kalır ve kapanınca açan düğmeye döner (açan sayfa yapar).
  * Sayfa içeriği kendi katmanında olduğu için panel doğrudan body'ye çizilir; başlık çubuğunun
  * da üstünde kalır.
@@ -75,6 +82,8 @@ export function SpeechDrawer({ hit, query, topicLabel, onClose }: SpeechDrawerPr
     }
   }
 
+  // Konuşmacı ve taraf yüklenen konuşmadan gelir: oyunun seçtiği alıntılarda bunlar yoktur.
+  const who = speech ?? hit;
   const matched = new Set(hit.para_ids);
   const several = (speech?.paragraphs.length ?? 0) > 1;
   let firstMarked = false;
@@ -92,10 +101,12 @@ export function SpeechDrawer({ hit, query, topicLabel, onClose }: SpeechDrawerPr
         <header className="speech-drawer__head">
           <div>
             <p className="eyebrow">Konuşmanın tamamı</p>
-            <h2 id="speech-drawer-title">{speakerLabel(hit)}</h2>
-            <span className={`side-pill is-${hit.side}`}>{PARLIAMENT_SIDE_LABELS[hit.side]}</span>
+            <h2 id="speech-drawer-title">{speakerLabel(who)}</h2>
+            {who.side && (
+              <span className={`side-pill is-${who.side}`}>{PARLIAMENT_SIDE_LABELS[who.side]}</span>
+            )}
             <p className="muted">
-              TBMM Genel Kurulu · {longDate(hit.date)}
+              TBMM Genel Kurulu{who.date && ` · ${longDate(who.date)}`}
               {topicLabel && ` · ${topicLabel}`}
             </p>
           </div>

@@ -5,6 +5,7 @@ import { tokenStorage } from '../lib/tokenStorage';
 import type { KursuApi } from './contracts';
 import { readOpponentStream } from './opponentStream';
 import type {
+  AdminStats,
   ApiErrorBody,
   AuthResult,
   EvaluationResult,
@@ -204,6 +205,10 @@ export const liveApi: KursuApi = {
     const { data } = await http.post<ResearchAnswer>('/research/answer', payload, {
       timeout: AI_TIMEOUT_MS,
     });
+    return data;
+  },
+  async getAdminStats() {
+    const { data } = await http.get<AdminStats>('/admin/stats');
     return data;
   },
   async getResearchSpeech(speechId) {

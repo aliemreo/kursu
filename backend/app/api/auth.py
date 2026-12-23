@@ -4,12 +4,21 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Response, status
-from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, StringConstraints
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    StringConstraints,
+    computed_field,
+)
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 
 from app import mail
 from app.api.deps import CurrentUser, DbSession
+from app.config import settings
 from app.errors import ApiError
 from app.models import Game, User
 from app.security import (
@@ -68,6 +77,12 @@ class UserOut(BaseModel):
     email: EmailStr
     username: str
     created_at: datetime
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def is_admin(self) -> bool:
+        """Named in ADMIN_EMAILS: the client shows the link to the admin page (ADR 0026)."""
+        return self.email.lower() in settings.admin_email_set
 
 
 class AuthResult(BaseModel):

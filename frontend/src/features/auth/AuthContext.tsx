@@ -109,6 +109,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+/** Oturum açmış kullanıcı; AuthProvider dışında (ör. tek bileşen testlerinde) null döner. */
+export function useCurrentUser(): User | null {
+  return useContext(AuthContext)?.user ?? null;
+}
+
 export function useAuth(): AuthContextValue {
   const context = useContext(AuthContext);
   if (!context) {

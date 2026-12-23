@@ -8,6 +8,7 @@ import { toUserMessage } from '../../lib/errors';
 import { formatDate } from '../../lib/labels';
 import {
   PASSWORD_HINT,
+  USERNAME_HINT,
   validatePasswordChange,
   validateUsername,
   type FieldErrors,
@@ -106,10 +107,16 @@ function AccountSection({ user }: { user: User }) {
             setDone(false);
           }}
           error={fieldError}
-          hint="Sıralamada görünen ad. Girişte e-postanızı kullanırsınız."
+          hint={`Sıralamada görünen ad; girişte e-postanızı kullanırsınız. ${USERNAME_HINT}`}
           disabled={submitting}
         />
-        <Button type="submit" variant="secondary" loading={submitting} disabled={unchanged}>
+        <Button
+          type="submit"
+          variant="secondary"
+          loading={submitting}
+          disabled={unchanged}
+          data-track="username-change"
+        >
           {submitting ? 'Kaydediliyor…' : 'Kullanıcı adını kaydet'}
         </Button>
       </form>
@@ -205,7 +212,7 @@ function PasswordSection() {
           error={fieldErrors.newPasswordRepeat}
           disabled={submitting}
         />
-        <Button type="submit" loading={submitting}>
+        <Button type="submit" loading={submitting} data-track="password-change">
           {submitting ? 'Kaydediliyor…' : 'Şifreyi değiştir'}
         </Button>
       </form>
@@ -289,6 +296,7 @@ function DeleteSection() {
               <Button
                 type="submit"
                 variant="danger"
+                data-track="account-delete"
                 loading={submitting}
                 disabled={!confirmed}
               >

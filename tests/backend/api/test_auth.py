@@ -91,7 +91,8 @@ def test_register_returns_the_user_without_password_or_token(client: TestClient)
     body = response.json()
     assert body["email"] == EMAIL
     assert body["username"] == USERNAME
-    assert set(body) == {"id", "email", "username", "created_at"}
+    assert set(body) == {"id", "email", "username", "created_at", "is_admin"}
+    assert body["is_admin"] is False
 
 
 def test_register_sends_a_verification_link(client: TestClient, outbox: list[Email]) -> None:

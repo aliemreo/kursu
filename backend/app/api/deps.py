@@ -1,9 +1,11 @@
 from typing import Annotated
 
-from fastapi import Depends, status
+from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app import monitoring
+from app.config import settings
 from app.db import get_db
 from app.errors import ApiError
 from app.models import User
@@ -32,6 +34,7 @@ def user_from_token(db: Session, credentials: HTTPAuthorizationCredentials | Non
     # A version behind the user's means the token was issued before a logout.
     if user is None or user.token_version != claims.token_version:
         return None
+    monitoring.users.seen(user.id)  # for the admin page's online count; the id only
     return user
 
 
@@ -54,5 +57,19 @@ def get_optional_user(db: DbSession, credentials: Credentials) -> User | None:
     return user_from_token(db, credentials)
 
 
+def is_admin(user: User) -> bool:
+    return user.email.lower() in settings.admin_email_set
+
+
+def get_admin(db: DbSession, credentials: Credentials) -> User:
+    """An account named in ADMIN_EMAILS (ADR 0026). Anyone else, logged in or not, gets the
+    same 404 as an unknown path, so the admin routes do not show that they exist."""
+    user = user_from_token(db, credentials)
+    if user is None or not is_admin(user):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not Found")
+    return user
+
+
 CurrentUser = Annotated[User, Depends(get_current_user)]
 OptionalUser = Annotated[User | None, Depends(get_optional_user)]
+AdminUser = Annotated[User, Depends(get_admin)]

@@ -98,6 +98,11 @@ export const CHOICE_LABELS: Record<string, string> = {
 
 export const opposite = (side: Side): Side => (side === 'for' ? 'against' : 'for');
 
+/** Kullanıcı adının baş harfi: başlıktaki hesap ve konuşmalardaki avatar aynı harfi gösterir. */
+export function initialOf(username: string): string {
+  return username.slice(0, 1).toLocaleUpperCase('tr-TR');
+}
+
 export function formatDelta(delta: number): string {
   const rounded = Math.round(delta * 10) / 10;
   if (rounded > 0) return `+${rounded}`;

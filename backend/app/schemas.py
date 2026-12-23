@@ -245,3 +245,201 @@ class Leaderboard(BaseModel):
     entries: list[LeaderboardEntry]
     # The caller's own entry; None without a valid token or without a finished game.
     me: LeaderboardEntry | None
+
+
+# --- Monitoring (ADR 0026) ---------------------------------------------------------------------
+
+UiEventKind = Literal["page", "click"]
+RequestKind = Literal["ordinary", "model", "search", "admin"]
+
+# The names the server counts (contract UiPageName and UiClickName); any other is ignored, so
+# nobody can fill the table with names of their own. Pages are the client's route templates.
+UI_PAGES: tuple[str, ...] = (
+    "/",
+    "/login",
+    "/register",
+    "/verify-email",
+    "/forgot-password",
+    "/reset-password",
+    "/calisma",
+    "/calisma/ara",
+    "/calisma/kartlar",
+    "/games/new",
+    "/games/:gameId",
+    "/games/:gameId/results",
+    "/leaderboard",
+    "/profile",
+    "/admin",
+    "not-found",
+)
+UI_CLICKS: tuple[str, ...] = (
+    "topics-random",
+    "topics-choose",
+    "game-start",
+    "side-for",
+    "side-against",
+    "turn-send",
+    "opponent-retry",
+    "evaluation-retry",
+    "results-open",
+    "next-session",
+    "game-new",
+    "game-rename",
+    "game-delete",
+    "study-search",
+    "study-answer",
+    "study-open-cards",
+    "study-from-debate",
+    "onboarding-skip",
+    "onboarding-finish",
+    "password-change",
+    "username-change",
+    "account-delete",
+    "logout",
+)
+UI_EVENTS_PER_BATCH = 50
+
+
+class UiEvent(BaseModel):
+    kind: UiEventKind
+    name: str = Field(min_length=1, max_length=64)
+
+
+class UiEventBatch(BaseModel):
+    events: list[UiEvent] = Field(min_length=1, max_length=UI_EVENTS_PER_BATCH)
+
+
+class Latency(BaseModel):
+    count: int
+    # 5xx answers (or failed model calls) and 4xx answers.
+    errors: int
+    client_errors: int
+    p50_ms: float | None
+    p95_ms: float | None
+    p99_ms: float | None
+
+
+class RouteStats(Latency):
+    method: str
+    route: str
+    kind: RequestKind
+
+
+class MinuteStats(BaseModel):
+    minute: dt.datetime
+    requests: int
+    errors: int
+    ordinary_p95_ms: float | None
+
+
+class RequestStats(BaseModel):
+    ordinary: Latency
+    model: Latency
+    search: Latency
+    per_minute: list[MinuteStats]
+    routes: list[RouteStats]
+
+
+class ModelStats(BaseModel):
+    kind: str
+    count: int
+    failures: int
+    p50_ms: float | None
+    p95_ms: float | None
+
+
+class GateStats(BaseModel):
+    kind: str
+    limit: int
+    max_waiting: int
+    in_use: int
+    waiting: int
+    busy: int
+
+
+class ServerStats(BaseModel):
+    cpu_count: int
+    cpu_percent: float | None
+    load_1m: float | None
+    load_5m: float | None
+    load_15m: float | None
+    memory_total_mb: float | None
+    memory_available_mb: float | None
+    swap_used_mb: float | None
+    disk_total_gb: float
+    disk_free_gb: float
+    process_memory_mb: float | None
+
+
+class DatabaseStats(BaseModel):
+    dialect: str
+    ping_ms: float
+    pool_size: int | None
+    pool_checked_out: int | None
+    pool_overflow: int | None
+    connections: int | None
+    size_mb: float | None
+
+
+class UserStats(BaseModel):
+    online: int
+    playing: int
+    total: int
+    verified: int
+    registered_24h: int
+
+
+class TopicCount(BaseModel):
+    topic_id: str
+    sessions: int
+
+
+class GameStats(BaseModel):
+    started_24h: int
+    finished_24h: int
+    active_1h: int
+    waiting_for_evaluation: int
+    evaluation_failed: int
+    verdicts_24h: int
+    narrative_only_24h: int
+    needs_review_24h: int
+    average_game_minutes: float | None
+    top_topics: list[TopicCount]
+
+
+class Funnel(BaseModel):
+    registered: int
+    verified: int
+    started_game: int
+    got_verdict: int
+    finished_game: int
+
+
+class NameCount(BaseModel):
+    name: str
+    count: int
+
+
+class UiCounts(BaseModel):
+    pages: list[NameCount]
+    clicks: list[NameCount]
+
+
+class UiStats(BaseModel):
+    today: UiCounts
+    last_7_days: UiCounts
+
+
+class AdminStats(BaseModel):
+    generated_at: dt.datetime
+    started_at: dt.datetime
+    window_minutes: int
+    users: UserStats
+    games: GameStats
+    funnel: Funnel
+    requests: RequestStats
+    models: list[ModelStats]
+    capacity: list[GateStats]
+    server: ServerStats
+    database: DatabaseStats
+    ui: UiStats

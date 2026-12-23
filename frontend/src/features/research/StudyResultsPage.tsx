@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorState, LoadingState } from '../../components/ui/StateViews';
 import { useAsync } from '../../hooks/useAsync';
+import { cx } from '../../lib/cx';
 import { isApiError, toUserMessage } from '../../lib/errors';
 import { SIDE_LABELS, opposite } from '../../lib/labels';
 import {
@@ -12,15 +13,16 @@ import {
   TRANSPARENCY_LINE,
   longDate,
   parseStudyQuery,
+  speechIdOf,
   studyUrl,
   toSearchParams,
+  type SpeechSource,
   type StudyQuery,
 } from '../../lib/research';
 import { api } from '../../services';
 import type {
   GameTopicResearch,
   ParliamentSide,
-  ResearchHit,
   ResearchOverview,
   ResearchResults,
 } from '../../types/api';
@@ -56,7 +58,7 @@ export function StudyResultsPage() {
   const [perSide, setPerSide] = useState(PER_SIDE);
   const [state, setState] = useState<SearchState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
-  const [open, setOpen] = useState<ResearchHit | null>(null);
+  const [open, setOpen] = useState<SpeechSource | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const cards = useEvidenceCards();
   const labels = useMemo(() => new Map(overview?.topics.map((t) => [t.id, t.label])), [overview]);
@@ -126,14 +128,14 @@ export function StudyResultsPage() {
   }
 
   return (
-    <div className="page study study--results">
+    <div className={cx('page study study--results', query.gameId && 'study--from-game')}>
       <section className="study-bar bleed surface-dark chamber-band chamber-band--record" aria-label="Arama">
         <div className="container study-bar__inner">
           <Link to="/calisma" className="eyebrow eyebrow--gold study-bar__home">
             Çalışma Salonu
           </Link>
           <StudySearchForm initial={query.q} base={{ ...query }} />
-          <Link to="/calisma/kartlar" className="pill-btn pill-btn--on-dark">
+          <Link to="/calisma/kartlar" className="pill-btn pill-btn--on-dark" data-track="study-open-cards">
             Kartlarım{cards.cards.length > 0 && ` (${cards.cards.length})`}
           </Link>
         </div>
@@ -142,7 +144,21 @@ export function StudyResultsPage() {
       <h1 className="study-question">{query.q}</h1>
 
       {query.gameTopic && gameTopic && (
-        <GamePrep topic={gameTopic} thesis={query.thesis} gameId={query.gameId} />
+        <GamePrep
+          topic={gameTopic}
+          thesis={query.thesis}
+          onOpenSource={(source, button) => {
+            opener.current = button;
+            setOpen(source);
+          }}
+        />
+      )}
+
+      {query.gameId && (
+        // Sayfanın neresinde olursa olsun oyuna tek tıkla dönülsün: köşede sabit durur.
+        <Link to={`/games/${query.gameId}`} className="stage-cta stage-cta--sm study-return">
+          <span aria-hidden="true">←</span> Oyuna dön
+        </Link>
       )}
 
       <Filters query={query} overview={overview} onChange={update} />
@@ -453,11 +469,11 @@ function Filters({
 function GamePrep({
   topic,
   thesis,
-  gameId,
+  onOpenSource,
 }: {
   topic: GameTopicResearch;
   thesis?: 'for' | 'against';
-  gameId?: string;
+  onOpenSource: (source: SpeechSource, opener: HTMLButtonElement) => void;
 }) {
   const { data: topics } = useAsync(() => api.listTopics(), []);
   const gameTopic = topics?.find((t) => t.id === topic.topic_id);
@@ -486,11 +502,6 @@ function GamePrep({
             aynı konunun Meclis’teki geniş kaydı var.
           </p>
         </div>
-        {gameId && (
-          <Link to={`/games/${gameId}`} className="stage-cta stage-cta--sm">
-            Oyuna dön
-          </Link>
-        )}
       </header>
       <div className="study-prep__columns">
         {columns.map((column) => (
@@ -505,6 +516,28 @@ function GamePrep({
                     <p className="muted">
                       {e.speaker} · {e.date && longDate(e.date)} · <code>{e.speech_id}</code>
                     </p>
+                    {/* Konuşmanın tamamı ve kaydı (konuşmacısıyla) yan panelde: alıntı doğrulanabilir. */}
+                    <button
+                      type="button"
+                      className="hit__more"
+                      onClick={(event) =>
+                        onOpenSource(
+                          {
+                            speech_id: speechIdOf(e.speech_id),
+                            para_ids: [e.speech_id],
+                            speaker: e.speaker === 'Bakan' ? 'Bakan' : 'Milletvekili',
+                            date: e.date ?? undefined,
+                            // Konu verilmez: oyun konusunun etiketi konuşmanın kayıttaki konusu değildir.
+                          },
+                          event.currentTarget,
+                        )
+                      }
+                    >
+                      Konuşmanın tamamını oku
+                      <span className="hit__more-arrow" aria-hidden="true">
+                        →
+                      </span>
+                    </button>
                   </li>
                 ))}
             </ul>

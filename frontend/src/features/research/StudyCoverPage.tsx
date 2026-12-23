@@ -5,6 +5,7 @@ import { studyUrl } from '../../lib/research';
 import { useAuth } from '../auth/AuthContext';
 import { useEvidenceCards, useResearchOverview } from './hooks';
 import { StudyNotes } from './StudyNotes';
+import { PageHint } from '../onboarding/PageHint';
 import { StudySearchForm } from './StudySearchForm';
 
 const STEPS = [
@@ -46,6 +47,8 @@ export function StudyCoverPage() {
           </div>
         </div>
       </section>
+
+      <PageHint id="hint-study" />
 
       <section className="section" aria-labelledby="study-topics">
         <header className="section-head">
@@ -96,7 +99,7 @@ export function StudyCoverPage() {
         </ol>
         <div className="study-cta">
           {user ? (
-            <Link className="pill-btn" to="/calisma/kartlar">
+            <Link className="pill-btn" to="/calisma/kartlar" data-track="study-open-cards">
               Kartlarım{cards.length > 0 && ` (${cards.length})`}
             </Link>
           ) : (

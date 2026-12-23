@@ -6,8 +6,8 @@ from anyio import to_thread
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import __version__, ai
-from app.api import auth, games, health, leaderboard, research, topics
+from app import __version__, ai, monitoring
+from app.api import admin, auth, events, games, health, leaderboard, research, topics
 from app.config import settings
 from app.errors import ApiError, api_error_handler
 
@@ -40,6 +40,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+# Times every request for the admin page (ADR 0026); outermost, so it counts CORS answers too.
+app.add_middleware(monitoring.RequestTimer)
 
 app.include_router(health.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
@@ -47,3 +49,5 @@ app.include_router(topics.router, prefix="/api/v1")
 app.include_router(games.router, prefix="/api/v1")
 app.include_router(leaderboard.router, prefix="/api/v1")
 app.include_router(research.router, prefix="/api/v1")
+app.include_router(events.router, prefix="/api/v1")
+app.include_router(admin.router, prefix="/api/v1")

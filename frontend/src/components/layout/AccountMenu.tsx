@@ -1,5 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useCurrentUser } from '../../features/auth/AuthContext';
+import { resetOnboarding } from '../../features/onboarding/onboardingStorage';
+import { initialOf } from '../../lib/labels';
 
 interface AccountMenuProps {
   username: string;
@@ -18,6 +21,8 @@ export function AccountMenu({ username, onLogout, loggingOut }: AccountMenuProps
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const location = useLocation();
+  const navigate = useNavigate();
+  const user = useCurrentUser();
 
   useEffect(() => setOpen(false), [location.pathname]);
 
@@ -51,7 +56,7 @@ export function AccountMenu({ username, onLogout, loggingOut }: AccountMenuProps
         onClick={() => setOpen((v) => !v)}
       >
         <span className="account__avatar" aria-hidden="true">
-          {username.slice(0, 1).toLocaleUpperCase('tr-TR')}
+          {initialOf(username)}
         </span>
         <span className="account__name">{username}</span>
         <svg className="account__caret" viewBox="0 0 12 8" aria-hidden="true">
@@ -74,9 +79,27 @@ export function AccountMenu({ username, onLogout, loggingOut }: AccountMenuProps
         <Link to="/leaderboard" className="account__item">
           Sıralamadaki yerim
         </Link>
+        {user?.is_admin && (
+          <Link to="/admin" className="account__item">
+            Yönetim paneli
+          </Link>
+        )}
+        <button
+          type="button"
+          className="account__item"
+          onClick={() => {
+            // Turlar ve ipuçları yeniden gösterilir: site turu panelde hemen başlar.
+            resetOnboarding(user?.id ?? 'guest');
+            setOpen(false);
+            navigate('/');
+          }}
+        >
+          Tanıtımı yeniden göster
+        </button>
         <button
           type="button"
           className="account__item account__item--logout"
+          data-track="logout"
           onClick={onLogout}
           disabled={loggingOut}
         >

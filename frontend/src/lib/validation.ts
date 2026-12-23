@@ -9,6 +9,10 @@ export function isValidUsername(value: string): boolean {
   return /^[A-Za-z0-9_.]{3,30}$/.test(value.trim());
 }
 
+/** Kural hata alınmadan önce de görünsün: "Elif Şahin" gibi bir ad ilk denemede reddediliyordu. */
+export const USERNAME_HINT =
+  '3-30 karakter: İngilizce harf, rakam, "_" ve "."; boşluk ve Türkçe harf (ç, ğ, ı, ö, ş, ü) olmaz.';
+
 /** Yeni şifre kuralı (sözleşmede NewPassword): en az 7 karakter ve en az bir rakam. */
 export const PASSWORD_MIN_LENGTH = 7;
 export const PASSWORD_RULE_MESSAGE = `Şifre en az ${PASSWORD_MIN_LENGTH} karakter olmalı ve en az bir rakam içermelidir.`;

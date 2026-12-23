@@ -80,7 +80,7 @@ export function ResultsPage() {
               altındaki her puan üç kat, üstündeki her puan yarım sayılır: dengeli bir ülke kazanır.
             </p>
             <div className="row">
-              <Link to="/games/new" className="btn btn--gold btn--lg">
+              <Link to="/games/new" className="btn btn--gold btn--lg" data-track="game-new">
                 Yeni oyun başlat
               </Link>
               <Link to="/leaderboard" className="btn btn--on-dark">
@@ -113,6 +113,10 @@ export function ResultsPage() {
           <h2 id="history-title" className="section-title">
             Metrik gelişimi
           </h2>
+          <p className="chart-card__lead">
+            Her münazaranın ülke metriklerini nasıl değiştirdiği: kazanan tarafın politikası
+            uygulanır.
+          </p>
           <MetricHistoryChart metrics={results.final_metrics} sessions={results.sessions} />
         </section>
       </Reveal>

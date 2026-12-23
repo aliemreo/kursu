@@ -39,6 +39,8 @@ Requirements: Python 3.12, Node.js 22 and a PostgreSQL database on [Neon](https:
    - Nothing for email in development: a new account must open the link in its verification email
      before it can log in, and with `MAIL_BACKEND=console` (the default) that link is written to
      the backend's log instead of being sent. Real sending needs the `SMTP_*` settings (ADR 0014).
+   - Optionally `ADMIN_EMAILS`: your own account's email, to open the admin page (`/admin`)
+     with the server's load, request times and page counts (ADR 0026).
 
    In `frontend/.env`, `VITE_USE_MOCKS=false` uses the backend started below; `true` runs the frontend alone on mock data.
 3. Start the backend and the frontend in two terminals:
