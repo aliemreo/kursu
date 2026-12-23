@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../features/auth/AuthContext';
-import { Ornament } from '../ui/Ornament';
 import { PodiumMark } from '../ui/PodiumMark';
 import { LogoMark, LogoWordmark } from '../ui/KursuLogo';
 import { AccountMenu } from './AccountMenu';
@@ -80,8 +79,7 @@ export function AppLayout() {
           <div className="site-footer__brand">
             <PodiumMark size="sm" caption="Birlikte düşünelim" />
           </div>
-          <Ornament className="ornament--footer" />
-          <p>
+          <p className="site-footer__note">
             Kürsü kurgusal bir eğitim oyunudur; hakem kararları gerçek politika tahmini değildir.
             Konu içerikleri ParlaMint-TR (CC BY 4.0) temel alınarak hazırlanır.
           </p>

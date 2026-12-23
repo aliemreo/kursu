@@ -531,28 +531,43 @@ a:hover {
 
 .site-footer {
   border-top: 1px solid rgba(181, 154, 104, 0.32);
-  padding: var(--space-7) 0 var(--space-6);
-  font-size: 0.86rem;
+  padding: var(--space-4) 0;
+  font-size: 0.8rem;
   color: var(--on-dark-soft);
 }
 
+/* Geniş ekranda tek satır: marka | not | künye. */
 .site-footer__inner {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--space-4);
-  text-align: center;
+  justify-content: space-between;
+  gap: var(--space-5);
 }
 
-.site-footer__inner p {
+.site-footer__brand {
+  flex-shrink: 0;
+}
+
+.site-footer__note {
   max-width: 62ch;
+  text-align: center;
+  line-height: 1.45;
 }
 
 .site-footer__meta {
-  font-size: 0.76rem;
+  flex-shrink: 0;
+  font-size: 0.72rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--gold);
+}
+
+@media (max-width: 800px) {
+  .site-footer__inner {
+    flex-direction: column;
+    gap: var(--space-2);
+    text-align: center;
+  }
 }
 
 .mock-banner {
@@ -718,10 +733,6 @@ a:hover {
 .ornament circle {
   fill: currentColor;
   stroke: none;
-}
-
-.ornament--footer {
-  width: min(420px, 100%);
 }
 
 /* ---------- Ortaya çıkma animasyonları ---------- */
