@@ -12,6 +12,7 @@ import { useAsync } from '../../hooks/useAsync';
 import { toUserMessage } from '../../lib/errors';
 import { formatDate } from '../../lib/labels';
 import { GAME_NAME_MAX_LENGTH } from '../../lib/validation';
+import { roman } from '../../lib/roman';
 import { api } from '../../services';
 import type { GameSummary } from '../../types/api';
 import { useAuth } from '../auth/AuthContext';
@@ -140,7 +141,7 @@ function ResumeCard({ game, number }: { game: GameSummary; number: number }) {
       <h2 className="resume-card__title">
         {gameName(game, number)}
         <span>
-          {game.current_session}. oturum sizi bekliyor
+          {roman(game.current_session)}. oturum sizi bekliyor
           {topic && `: ${topic}`}
         </span>
       </h2>
@@ -161,9 +162,9 @@ function ResumeCard({ game, number }: { game: GameSummary; number: number }) {
   );
 }
 
-/** Oyunun adı: oyuncunun verdiği ad, yoksa sıra numarası ("Oyun 3"). */
+/** Oyunun adı: oyuncunun verdiği ad, yoksa sıra numarası ("Oyun III"). */
 function gameName(game: GameSummary, number: number): string {
-  return game.name ?? `Oyun ${number}`;
+  return game.name ?? `Oyun ${roman(number)}`;
 }
 
 interface GameActions {
@@ -267,7 +268,7 @@ function GameItem({ game, number, delay, onRenamed, onDeleted }: GameItemProps) 
 
   return (
     <Reveal as="li" className="game-card" delay={delay}>
-      <span className="game-card__no">{String(number).padStart(2, '0')}</span>
+      <span className="game-card__no">{roman(number)}</span>
       <div className="game-card__body">
         {mode === 'rename' ? (
           <form className="game-card__rename" onSubmit={rename} onKeyDown={cancelOnEscape}>
@@ -279,7 +280,7 @@ function GameItem({ game, number, delay, onRenamed, onDeleted }: GameItemProps) 
               className="input"
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
-              placeholder={`Oyun ${number}`}
+              placeholder={`Oyun ${roman(number)}`}
               maxLength={GAME_NAME_MAX_LENGTH}
               disabled={busy}
               autoFocus

@@ -13,6 +13,7 @@ import { useAsync } from '../../hooks/useAsync';
 import { cx } from '../../lib/cx';
 import { isApiError, toUserMessage } from '../../lib/errors';
 import { newUuid } from '../../lib/uuid';
+import { roman } from '../../lib/roman';
 import { api } from '../../services';
 import type { Game, Session, Side, Verdict } from '../../types/api';
 import { useEvidenceCards, useResearchOverview } from '../research/hooks';
@@ -158,7 +159,7 @@ export function DebatePage() {
                       ),
                     }
                   : {
-                      note: `Sıradaki: ${game.current_session}. oturum · ${session.topic.title}`,
+                      note: `Sıradaki: ${roman(game.current_session)}. oturum · ${session.topic.title}`,
                       action: (
                         <button type="button" className="stage-cta" data-track="next-session" onClick={() => setLastVerdict(null)}>
                           Sonraki oturuma geç <span aria-hidden="true">→</span>
@@ -357,7 +358,7 @@ export function DebatePage() {
         opponentLast={
           lastOpponentTurn && {
             text: lastOpponentTurn.text,
-            note: `${session.turns.indexOf(lastOpponentTurn) + 1}. konuşma · ${turnRole(
+            note: `${roman(session.turns.indexOf(lastOpponentTurn) + 1)}. konuşma · ${turnRole(
               session.turns.indexOf(lastOpponentTurn),
               session.max_rounds * 2,
             )}`,

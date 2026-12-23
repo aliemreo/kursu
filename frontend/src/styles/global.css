@@ -7577,6 +7577,63 @@ button.answer__cite:hover,
   margin-bottom: var(--space-3);
 }
 
+.agenda__heading {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.agenda__heading:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.agenda__heading-mark {
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--gold-deep);
+}
+
+/* Açılıp kapanma: satır yüksekliği 0fr ile 1fr arasında kayar. */
+.collapse {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.35s var(--ease),
+    opacity 0.35s var(--ease),
+    visibility 0.35s;
+}
+
+.collapse.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.collapse__inner {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+
+/* "Önerilen" notu hapın altına taşar: kırpılmasın diye yer açılır, düzen değişmez. */
+.collapse--count {
+  margin-bottom: calc(-1 * var(--space-6));
+}
+
+.collapse--count > .collapse__inner {
+  padding-bottom: var(--space-6);
+}
+
 .agenda__list {
   margin: 0;
   padding: 0;

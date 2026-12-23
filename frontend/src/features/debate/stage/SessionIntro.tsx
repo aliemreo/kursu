@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { cx } from '../../../lib/cx';
 import { SIDE_LABELS } from '../../../lib/labels';
+import { roman } from '../../../lib/roman';
 import type { Session, Side } from '../../../types/api';
 import type { CameraShot } from './stageModel';
 
@@ -98,7 +99,7 @@ export function SessionIntro({
     content = (
       <>
         <p className="intro__eyebrow">
-          Oturum {session.session_no} / {total}
+          Oturum {roman(session.session_no)} / {roman(total)}
         </p>
         <p className="intro__line">Genel Kurul toplanıyor</p>
       </>
@@ -125,7 +126,7 @@ export function SessionIntro({
     content = (
       <>
         <p className="intro__eyebrow">
-          Oturum {session.session_no} / {total} · Hazırlık
+          Oturum {roman(session.session_no)} / {roman(total)} · Hazırlık
         </p>
         <h2 className="intro__brief-title">{topic.title}</h2>
         <p className="intro__brief-lead">

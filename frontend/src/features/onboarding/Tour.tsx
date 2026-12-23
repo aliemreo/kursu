@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import type { TourStep } from './steps';
+import { roman } from '../../lib/roman';
 
 interface TourProps {
   steps: TourStep[];
@@ -130,7 +131,7 @@ export function Tour({ steps, label, onClose }: TourProps) {
       >
         {list.length > 1 && (
           <p className="tour__count">
-            {index + 1} / {list.length}
+            {roman(index + 1)} / {roman(list.length)}
           </p>
         )}
         <h2 className="tour__title">{step.title}</h2>

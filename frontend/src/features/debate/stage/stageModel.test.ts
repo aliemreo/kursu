@@ -34,8 +34,8 @@ describe('stage model', () => {
     expect([0, 1, 2, 3, 4, 5].map((i) => turnRole(i, 6))).toEqual([
       'Açılış',
       'Açılış',
-      '2. tur',
-      '2. tur',
+      'II. tur',
+      'II. tur',
       'Kapanış',
       'Kapanış',
     ]);

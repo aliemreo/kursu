@@ -48,10 +48,10 @@ describe('DashboardPage game list', () => {
     await renderPage();
 
     expect(screen.getByRole('heading', { name: 'İlk zafer', level: 3 })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Oyun 1', level: 3 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Oyun I', level: 3 })).toBeInTheDocument();
     // The unfinished game is listed too, so it can be renamed or deleted.
     const active = screen.getByRole('region', { name: 'Devam eden oyunlar' });
-    expect(within(active).getByRole('heading', { name: 'Oyun 3', level: 3 })).toBeInTheDocument();
+    expect(within(active).getByRole('heading', { name: 'Oyun III', level: 3 })).toBeInTheDocument();
   });
 
   it('names the topic of the unfinished game on its card', async () => {
@@ -62,7 +62,7 @@ describe('DashboardPage game list', () => {
     } as unknown as Game);
     await renderPage();
 
-    expect(await screen.findByText('2. oturum sizi bekliyor: Yenilenebilir enerji')).toBeInTheDocument();
+    expect(await screen.findByText('II. oturum sizi bekliyor: Yenilenebilir enerji')).toBeInTheDocument();
     expect(api.getGame).toHaveBeenCalledWith('3');
   });
 
@@ -70,7 +70,7 @@ describe('DashboardPage game list', () => {
     vi.spyOn(api, 'getGame').mockRejectedValue(new ApiError(503, 'SERVER_BUSY', 'meşgul'));
     await renderPage();
 
-    expect(screen.getByText('2. oturum sizi bekliyor')).toBeInTheDocument();
+    expect(screen.getByText('II. oturum sizi bekliyor')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Kaldığınız yerden devam edin' })).toBeInTheDocument();
   });
 
@@ -80,8 +80,8 @@ describe('DashboardPage game list', () => {
       .mockResolvedValue(summary('1', 'finished', 'Vergi turu'));
     await renderPage();
 
-    fireEvent.click(within(card('Oyun 1')).getByRole('button', { name: /Adını değiştir/ }));
-    fireEvent.change(screen.getByLabelText('Oyun 1 için yeni ad'), {
+    fireEvent.click(within(card('Oyun I')).getByRole('button', { name: /Adını değiştir/ }));
+    fireEvent.change(screen.getByLabelText('Oyun I için yeni ad'), {
       target: { value: '  Vergi turu ' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Kaydet' }));
@@ -98,14 +98,14 @@ describe('DashboardPage game list', () => {
     fireEvent.change(screen.getByLabelText('İlk zafer için yeni ad'), { target: { value: ' ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Kaydet' }));
 
-    expect(await screen.findByRole('heading', { name: 'Oyun 2', level: 3 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Oyun II', level: 3 })).toBeInTheDocument();
     expect(rename).toHaveBeenCalledWith('2', null);
   });
 
   it('offers deleting only for unfinished games', async () => {
     await renderPage();
 
-    expect(within(card('Oyun 1')).queryByRole('button', { name: /^Sil/ })).not.toBeInTheDocument();
+    expect(within(card('Oyun I')).queryByRole('button', { name: /^Sil/ })).not.toBeInTheDocument();
     const active = screen.getByRole('region', { name: 'Devam eden oyunlar' });
     expect(within(active).getByRole('button', { name: /^Sil/ })).toBeInTheDocument();
   });
@@ -135,7 +135,7 @@ describe('DashboardPage game list', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Oyunu sil' }));
 
     expect(await screen.findByText(ERROR_MESSAGES.GAME_FINISHED)).toBeInTheDocument();
-    expect(within(active).getByRole('heading', { name: 'Oyun 3', level: 3 })).toBeInTheDocument();
+    expect(within(active).getByRole('heading', { name: 'Oyun III', level: 3 })).toBeInTheDocument();
   });
 });
 
