@@ -53,8 +53,8 @@ describe('TopicSelectPage', () => {
     fireEvent.click(topicCard(first.title));
 
     expect(topicCard(second.title)).toHaveAttribute('aria-pressed', 'true');
-    expect(topicCard(second.title)).toHaveTextContent('1. oturum');
-    expect(topicCard(first.title)).toHaveTextContent('2. oturum');
+    expect(topicCard(second.title)).toHaveTextContent(/(^|\s)I\. oturum/);
+    expect(topicCard(first.title)).toHaveTextContent('II. oturum');
     fireEvent.click(screen.getByRole('button', { name: '2 oturumlu oyunu başlat' }));
 
     await waitFor(() =>
@@ -138,9 +138,25 @@ describe('Yeni oyun: görünüm ve sahneye geçiş', () => {
     expect(screen.getByRole('button', { name: '2 oturumlu oyunu başlat' })).toBeInTheDocument();
   });
 
-  it('lists the agenda openly and reveals both positions of a topic', async () => {
+  it('keeps the agenda closed for random topics and opens it for choosing', async () => {
     const user = userEvent.setup();
     renderWithRoutes();
+    const agenda = await screen.findByRole('button', { name: 'Gündemdeki konular' });
+    expect(agenda).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText(first.title)).not.toBeVisible();
+
+    await user.click(screen.getByRole('radio', { name: /Kendim seçeyim/ }));
+    expect(agenda).toHaveAttribute('aria-expanded', 'true');
+    expect(topicCard(first.title)).toBeVisible();
+
+    await user.click(screen.getByRole('radio', { name: /Rastgele/ }));
+    expect(agenda).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('opens the agenda on request and reveals both positions of a topic', async () => {
+    const user = userEvent.setup();
+    renderWithRoutes();
+    await user.click(await screen.findByRole('button', { name: 'Gündemdeki konular' }));
     const [more] = await screen.findAllByRole('button', { expanded: false });
     expect(more).toHaveAttribute('aria-expanded', 'false');
     await user.click(more);

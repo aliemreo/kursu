@@ -29,7 +29,7 @@ const CARDS = [
   card('b', 'education', 'Okul servisleri ücretsiz olmalıdır.', 'Mehmet Demir'),
 ];
 
-const OPPONENT = { text: 'Rakibin ilk paragrafı.\n\nRakibin ikinci paragrafı.', note: '2. konuşma · Açılış', source: 'Kaynak konuşma · ParlaMint-TR' };
+const OPPONENT = { text: 'Rakibin ilk paragrafı.\n\nRakibin ikinci paragrafı.', note: 'II. konuşma · Açılış', source: 'Kaynak konuşma · ParlaMint-TR' };
 
 function Harness({
   cards = CARDS,
@@ -53,7 +53,7 @@ function Harness({
         thesis="Ücretsiz toplu taşıma eğitime erişimi kolaylaştırır."
         motion="Büyükşehirlerde toplu taşıma öğrencilere ücretsiz olmalıdır."
         turnNumber={3}
-        turnRole="2. tur"
+        turnRole="II. tur"
         maxRounds={3}
         remaining={2}
         opponentLast={opponentLast ?? undefined}
@@ -70,7 +70,7 @@ describe('Composer', () => {
     render(<Harness />);
     expect(screen.getByLabelText('Sizin konuşmanız')).toBeInTheDocument();
     expect(screen.getByText('Lehinde')).toBeInTheDocument();
-    expect(screen.getByText('3. konuşma · 2. tur')).toBeInTheDocument();
+    expect(screen.getByText('III. konuşma · II. tur')).toBeInTheDocument();
     expect(screen.getByText('2 konuşma hakkınız kaldı')).toBeInTheDocument();
     expect(screen.getByText('Ücretsiz toplu taşıma eğitime erişimi kolaylaştırır.')).toBeInTheDocument();
   });
@@ -126,7 +126,7 @@ describe('Composer', () => {
     const reference = screen.getByRole('complementary', { name: 'Rakibin son konuşması' });
     expect(within(reference).getByText('Rakibin ilk paragrafı.')).toBeInTheDocument();
     expect(within(reference).getByText('Rakibin ikinci paragrafı.')).toBeInTheDocument();
-    expect(within(reference).getByText('2. konuşma · Açılış')).toBeInTheDocument();
+    expect(within(reference).getByText('II. konuşma · Açılış')).toBeInTheDocument();
     expect(within(reference).getByText('Kaynak konuşma · ParlaMint-TR')).toBeInTheDocument();
   });
 

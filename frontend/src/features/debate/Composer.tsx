@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, ty
 import { Link } from 'react-router-dom';
 import { cx } from '../../lib/cx';
 import { SIDE_LABELS, formatDate } from '../../lib/labels';
+import { roman } from '../../lib/roman';
 import type { EvidenceCard } from '../../services/evidenceCards';
 import type { ResearchTopic, Side } from '../../types/api';
 
@@ -16,7 +17,7 @@ interface ComposerProps {
   thesis?: string;
   /** Tartışılan önerge: yazarken sahne başlığında gizlidir, bu yüzden burada durur. */
   motion?: string;
-  /** Oturumdaki konuşma sırası (1'den) ve yeri: "Açılış", "2. tur", "Kapanış". */
+  /** Oturumdaki konuşma sırası (1'den) ve yeri: "Açılış", "II. tur", "Kapanış". */
   turnNumber: number;
   turnRole: string;
   maxRounds: number;
@@ -169,7 +170,7 @@ export function Composer({
             {side && <span className="caption__side">{SIDE_LABELS[side]}</span>}
           </span>
           <span className="composer__turn">
-            {turnNumber}. konuşma · {turnRole}
+            {roman(turnNumber)}. konuşma · {turnRole}
           </span>
         </header>
 

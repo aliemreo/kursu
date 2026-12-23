@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { cx } from '../../lib/cx';
 import { formatDelta, WINNER_LABELS } from '../../lib/labels';
+import { roman } from '../../lib/roman';
 import { isCountryMetric } from '../../lib/score';
 import type { Metric, MetricChange, SessionResult } from '../../types/api';
 
@@ -134,7 +135,7 @@ export function MetricHistoryChart({ metrics, sessions }: MetricHistoryChartProp
               </th>
               {sessions.map((s) => (
                 <th key={s.session_no} scope="col" className="impact__session">
-                  <span className="impact__session-no">{s.session_no}. oturum</span>
+                  <span className="impact__session-no">{roman(s.session_no)}. oturum</span>
                   <span className="impact__session-topic" title={s.topic_title}>
                     {s.topic_title}
                   </span>

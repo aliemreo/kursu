@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Reveal, RevealTitle } from '../../components/ui/Reveal';
 import { ErrorState } from '../../components/ui/StateViews';
 import { studyUrl } from '../../lib/research';
+import { roman } from '../../lib/roman';
 import { useAuth } from '../auth/AuthContext';
 import { useEvidenceCards, useResearchOverview } from './hooks';
 import { StudyNotes } from './StudyNotes';
@@ -91,7 +92,7 @@ export function StudyCoverPage() {
         <ol className="study-steps">
           {STEPS.map((step, index) => (
             <li key={step.title} className="study-step">
-              <span className="study-step__no">{index + 1}</span>
+              <span className="study-step__no">{roman(index + 1)}</span>
               <strong>{step.title}</strong>
               <p>{step.text}</p>
             </li>

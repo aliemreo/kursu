@@ -93,7 +93,7 @@ describe('First-run onboarding', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Deneme turu' });
     expect(dialog).toHaveFocus();
-    expect(within(dialog).getByText('1 / 2')).toBeInTheDocument();
+    expect(within(dialog).getByText('I / II')).toBeInTheDocument();
     expect(within(dialog).getByRole('heading', { name: 'Birinci' })).toBeInTheDocument();
 
     await user.click(within(dialog).getByRole('button', { name: 'İleri' }));
@@ -152,7 +152,7 @@ describe('First-run onboarding', () => {
     setIntroState('', 1, 'seen');
     const stage = renderStage();
     const dialog = await screen.findByRole('dialog', { name: 'Sahne tanıtımı' });
-    expect(within(dialog).getByText('1 / 5')).toBeInTheDocument();
+    expect(within(dialog).getByText('I / V')).toBeInTheDocument();
     expect(within(dialog).getByRole('heading', { name: 'Bu oturumun konusu' })).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'İleri' }));
     expect(within(dialog).getByRole('heading', { name: 'Ülke göstergeleri' })).toBeInTheDocument();

@@ -43,11 +43,11 @@ describe('StageVerdict', () => {
         topicTitle="Yenilenebilir enerji"
         playerSide="for"
         metrics={METRICS}
-        next={{ note: 'Sıradaki: 2. oturum', action: <button type="button">Sonraki oturuma geç</button> }}
+        next={{ note: 'Sıradaki: II. oturum', action: <button type="button">Sonraki oturuma geç</button> }}
       />,
     );
     expect(screen.getByRole('heading', { name: 'Rakip kazandı' })).toBeInTheDocument();
-    expect(screen.getByText('Oturum 1 · Yenilenebilir enerji · Tarafınız: Lehinde')).toBeInTheDocument();
+    expect(screen.getByText('Oturum I · Yenilenebilir enerji · Tarafınız: Lehinde')).toBeInTheDocument();
     expect(screen.getByText('Kabul edilen politika: Aleyhinde')).toBeInTheDocument();
     // Kesik alıntı "…" ile biter.
     expect(screen.getByText('Uzun vadeli etkileri yeterince değerlendirmiyor…')).toBeInTheDocument();

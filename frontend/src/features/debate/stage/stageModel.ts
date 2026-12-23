@@ -1,4 +1,5 @@
 import type { Metric, Session, Side, Speaker, Turn } from '../../../types/api';
+import { roman } from '../../../lib/roman';
 
 /** Kameranın baktığı yer; düz ve 3B sahne aynı planları kullanır. */
 export type Shot = 'wide' | 'player' | 'opponent' | 'judge';
@@ -45,7 +46,7 @@ export function turnOrder(maxRounds: number, playerSide: Side | null): Speaker[]
 export function turnRole(index: number, slots: number): string {
   if (index < 2) return 'Açılış';
   if (index >= slots - 2) return 'Kapanış';
-  return `${Math.floor(index / 2) + 1}. tur`;
+  return `${roman(Math.floor(index / 2) + 1)}. tur`;
 }
 
 /** Metriğin aralığı içindeki yeri, 0..1. */

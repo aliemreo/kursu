@@ -9,7 +9,7 @@ interface CaptionPanelProps {
   side: Side | null;
   /** Konuşanın savunduğu tez. */
   position?: string;
-  /** Başlıktaki sağ etiket: "3. konuşma · 2. tur", "Gönderiliyor…" gibi. */
+  /** Başlıktaki sağ etiket: "III. konuşma · II. tur", "Gönderiliyor…" gibi. */
   note?: string;
   /** Konuşmanın metni; yoksa children gösterilir (ör. "hazırlıyor" göstergesi). */
   text?: string;

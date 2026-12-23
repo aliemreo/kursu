@@ -14,6 +14,7 @@ import { useParams } from 'react-router-dom';
 import { cx } from '../../lib/cx';
 import { SIDE_LABELS, opposite } from '../../lib/labels';
 import { isCountryMetric } from '../../lib/score';
+import { roman } from '../../lib/roman';
 import type { Metric, MetricChange, Session, Side, Speaker } from '../../types/api';
 import { CameraMenu } from './stage/CameraMenu';
 import { CaptionPanel } from './stage/CaptionPanel';
@@ -236,7 +237,7 @@ export function DebateStage({
     const side = sideOf(speaker);
     return side ? session.topic.positions[side] : undefined;
   };
-  const noteOf = (index: number) => `${index + 1}. konuşma · ${turnRole(index, slots)}`;
+  const noteOf = (index: number) => `${roman(index + 1)}. konuşma · ${turnRole(index, slots)}`;
 
   // Odak yuvası: aynı anda tek içerik.
   let focusContent: ReactNode;
@@ -419,7 +420,7 @@ export function DebateStage({
         <header className="dstage__title" data-tour="stage-topic">
           <div className="dstage__progress">
             <p className="eyebrow eyebrow--gold">
-              Oturum {session.session_no} / {sessions.length}
+              Oturum {roman(session.session_no)} / {roman(sessions.length)}
             </p>
             <ol aria-label="Oturumlar">
               {sessions.map((s) => (
