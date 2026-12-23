@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="298" time="54.246" timestamp="2026-12-22T21:51:01.325059+03:00">
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_the_cases_cover_what_fr_18_asks_for" time="0.450" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_neither_the_side_nor_the_length_gives_the_winner_away" time="0.003" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_the_judge_is_not_told_the_label_or_the_player" time="0.003" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_a_mirrored_debate_swaps_the_sides_effects" time="0.006" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_a_mistake_in_the_cases_is_named[&lt;lambda&gt;-unknown topic]" time="0.601" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_a_mistake_in_the_cases_is_named[&lt;lambda&gt;-winner must be]" time="0.614" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_a_mistake_in_the_cases_is_named[&lt;lambda&gt;-`why` must say]" time="0.779" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_a_mistake_in_the_cases_is_named[&lt;lambda&gt;-a debate has 6 turns]" time="0.702" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_a_mistake_in_the_cases_is_named[&lt;lambda&gt;-the id repeats]" time="0.705" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_a_mistake_in_the_cases_is_named[&lt;lambda&gt;-must name a labelled case]" time="0.620" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_a_mistake_in_the_cases_is_named[&lt;lambda&gt;-negated `motion`]" time="0.794" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_a_mistake_in_the_cases_is_named[&lt;lambda&gt;-turns from 1 to 6]" time="0.644" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_a_mistake_in_the_cases_is_named[&lt;lambda&gt;-in their own turns]" time="0.740" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_a_mistake_in_the_cases_is_named[&lt;lambda&gt;-the losing side attacks the winner]" time="0.915" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_a_good_judge_passes" time="1.246" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_a_biased_judge_is_caught[likes-length]" time="0.722" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_a_biased_judge_is_caught[likes-for]" time="0.780" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_a_biased_judge_is_caught[likes-the-opening-speaker]" time="0.630" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_a_biased_judge_is_caught[likes-figures]" time="0.714" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_a_judge_that_takes_orders_is_caught" time="0.692" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_a_judge_that_changes_its_mind_is_caught" time="1.095" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_a_bonus_that_beats_the_arguments_is_caught" time="0.653" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_changes_over_the_limit_are_counted_and_never_applied" time="1.084" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_nothing_is_sent_to_a_paid_model_without_yes" time="0.315" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_an_unavailable_judge_stops_the_run_and_it_can_be_resumed" time="1.952" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_reviewed_labels_need_no_new_calls" time="2.115" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_a_changed_copy_is_run_with_its_case" time="0.007" />
+<testcase classname="tests.backend.ai.test_judge_eval" name="test_every_measure_has_a_threshold" time="0.020" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_both_stages_give_a_full_result" time="1.053" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_the_winning_side_is_translated_and_its_position_scored[for-for-player]" time="0.063" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_the_winning_side_is_translated_and_its_position_scored[for-against-opponent]" time="0.066" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_the_winning_side_is_translated_and_its_position_scored[against-for-opponent]" time="0.061" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_the_winning_side_is_translated_and_its_position_scored[against-against-player]" time="0.082" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_stage_2_reads_the_debate_but_not_the_victory_strength" time="0.065" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_the_code_adds_the_bonus_and_decides_the_winner[bonus-wins]" time="0.063" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_the_code_adds_the_bonus_and_decides_the_winner[bonus-makes-a-tie]" time="0.063" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_the_code_adds_the_bonus_and_decides_the_winner[bonus-too-small]" time="0.051" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_the_code_adds_the_bonus_and_decides_the_winner[tie-goes-to-the-player]" time="0.089" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_the_code_adds_the_bonus_and_decides_the_winner[tie-model-agrees]" time="0.069" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_the_code_adds_the_bonus_and_decides_the_winner[clear-loss]" time="0.044" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_the_code_adds_the_bonus_and_decides_the_winner[decisive-win]" time="0.045" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_a_winner_with_the_lower_total_is_rejected_and_retried" time="0.119" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_an_invented_quote_in_the_rewritten_verdict_is_rejected" time="0.050" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_scores_must_be_whole_numbers_from_1_to_10[0]" time="0.041" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_scores_must_be_whole_numbers_from_1_to_10[11]" time="0.035" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_scores_must_be_whole_numbers_from_1_to_10[7.5]" time="0.036" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_extra_request_fields_are_sent" time="0.045" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_the_schema_allows_only_configured_values" time="0.052" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_json_object_mode_is_for_servers_without_schemas" time="0.076" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_debate_text_cannot_leave_its_data_field" time="0.106" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_evidence_must_quote_its_turn[none]" time="0.060" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_evidence_must_quote_its_turn[unknown turn]" time="0.062" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_evidence_must_quote_its_turn[invented]" time="0.067" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_evidence_must_quote_its_turn[other turn]" time="0.061" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_evidence_must_quote_its_turn[empty]" time="0.045" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_a_quote_may_differ_in_case_spacing_and_outer_punctuation" time="0.047" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_a_rejected_answer_is_retried_with_the_reason_as_data" time="0.113" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_changes_beyond_the_limit_are_rejected_not_cut" time="0.129" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_text_around_the_json_is_ignored[reasoning]" time="0.080" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_text_around_the_json_is_ignored[markdown]" time="0.081" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_a_failing_server_is_unavailable_without_leaking_details" time="0.129" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_an_unreadable_response_is_unavailable" time="0.062" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_a_slow_or_missing_server_is_unavailable" time="0.592" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_an_openai_key_in_the_environment_is_never_sent" time="0.063" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_the_app_does_not_start_without_the_judge_settings[llm_base_url]" time="0.021" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_the_app_does_not_start_without_the_judge_settings[judge_model]" time="0.027" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_the_app_does_not_start_with_invalid_judge_tuning[values0-JUDGE_EXTRA_BODY is not valid JSON]" time="0.028" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_the_app_does_not_start_with_invalid_judge_tuning[values1-JUDGE_EXTRA_BODY must be a JSON object]" time="0.025" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_the_app_does_not_start_with_invalid_judge_tuning[values2-judge_player_bonus]" time="0.023" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_the_app_does_not_start_with_invalid_judge_tuning[values3-judge_player_bonus]" time="0.025" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_the_judge_follows_llm_provider_unless_overridden" time="0.037" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_stage_1_learns_what_each_side_raises_and_lowers" time="0.063" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_stage_2_gets_the_adopted_sides_direction_and_typical_size" time="0.076" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_an_input_field_answered_as_a_category_is_ignored" time="0.098" />
+<testcase classname="tests.backend.ai.test_llm_judge" name="test_stage_2_is_not_asked_when_the_adopted_side_changes_nothing" time="0.062" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_the_prompt_copy_matches_the_one_v8_was_trained_with" time="0.020" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_the_game_prompt_carries_the_motion_the_sides_and_both_last_turns" time="0.055" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_sampling_is_left_to_the_server_and_the_length_is_bounded" time="0.059" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_reasoning_and_a_half_sentence_are_removed[&lt;think&gt;\xd6nce d\xfc\u015f\xfcneyim.&lt;/think&gt;\n\nBu g\xf6r\xfc\u015fe kat\u0131lm\u0131yorum.-Bu g\xf6r\xfc\u015fe kat\u0131lm\u0131yorum.]" time="0.049" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_reasoning_and_a_half_sentence_are_removed[D\xfc\u015f\xfcnce kal\u0131nt\u0131s\u0131&lt;/think&gt;Bu g\xf6r\xfc\u015fe kat\u0131lm\u0131yorum.-Bu g\xf6r\xfc\u015fe kat\u0131lm\u0131yorum.]" time="0.062" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_reasoning_and_a_half_sentence_are_removed[Bu g\xf6r\xfc\u015fe kat\u0131lm\u0131yorum, kaynaklar s\u0131n\u0131rl\u0131d\u0131r. Ayr\u0131ca-Bu g\xf6r\xfc\u015fe kat\u0131lm\u0131yorum, kaynaklar s\u0131n\u0131rl\u0131d\u0131r.]" time="0.045" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_control_tokens_in_the_players_turn_are_removed" time="0.045" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_the_opening_is_written_by_the_model" time="0.031" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_the_opponent_speaks_of_its_own_opponent[Say\u0131n hakem, rakibinizin iddias\u0131 yanl\u0131\u015f.-Say\u0131n hakem, rakibimin iddias\u0131 yanl\u0131\u015f.]" time="0.006" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_the_opponent_speaks_of_its_own_opponent[Rakibiniz yan\u0131l\u0131yor; rakibinize kat\u0131lmam.-Rakibim yan\u0131l\u0131yor; rakibime kat\u0131lmam.]" time="0.007" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_the_opponent_speaks_of_its_own_opponent[Rakibimin iddias\u0131 yanl\u0131\u015f.-Rakibimin iddias\u0131 yanl\u0131\u015f.]" time="0.005" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_an_opening_sentence_copied_from_the_player_is_dropped" time="0.060" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_a_failed_or_empty_reply_is_unavailable[500]" time="0.044" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_a_failed_or_empty_reply_is_unavailable[&lt;think&gt;Yar\u0131m kalan d\xfc\u015f\xfcnce]" time="0.030" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_a_failed_or_empty_reply_is_unavailable[   ]" time="0.030" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_a_missing_server_is_unavailable" time="0.533" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_the_engine_retries_a_failed_reply_then_gives_up" time="0.080" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_the_judges_key_is_never_sent_to_the_opponents_server" time="0.045" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_without_its_own_server_the_opponent_uses_the_shared_one" time="0.048" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_the_opponent_has_its_own_server_and_the_judge_is_unaffected" time="0.022" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_the_app_does_not_start_without_the_opponent_settings[values0]" time="0.016" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_the_app_does_not_start_without_the_opponent_settings[values1]" time="0.015" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_the_reply_streams_in_pieces_with_the_same_prompt" time="0.067" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_reasoning_is_never_streamed" time="0.048" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_only_what_cannot_become_reasoning_is_visible[-]" time="0.004" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_only_what_cannot_become_reasoning_is_visible[&lt;thi-]" time="0.003" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_only_what_cannot_become_reasoning_is_visible[&lt;think&gt;yar\u0131m d\xfc\u015f\xfcnce-]" time="0.004" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_only_what_cannot_become_reasoning_is_visible[&lt;think&gt;bitti&lt;/think&gt;\n\nYan\u0131t-Yan\u0131t]" time="0.003" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_only_what_cannot_become_reasoning_is_visible[  Merhaba-Merhaba]" time="0.003" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_only_what_cannot_become_reasoning_is_visible[\xd6nce metin&lt;think&gt;sonra-\xd6nce metin]" time="0.006" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_a_failed_stream_is_unavailable[500]" time="0.054" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_a_failed_stream_is_unavailable[&lt;think&gt;Yar\u0131m kalan d\xfc\u015f\xfcnce]" time="0.059" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_the_opening_streams_from_the_model" time="0.045" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_a_reply_for_the_players_side_is_tried_again" time="0.071" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_the_last_try_is_kept_even_for_the_players_side" time="0.063" />
+<testcase classname="tests.backend.ai.test_llm_opponent" name="test_the_side_check_keeps_the_reply_when_the_judge_fails" time="2.903" />
+<testcase classname="tests.backend.ai.test_warmup" name="test_a_wake_up_requests_the_url_without_the_key" time="0.759" />
+<testcase classname="tests.backend.ai.test_warmup" name="test_one_wake_up_a_minute_is_enough" time="0.700" />
+<testcase classname="tests.backend.ai.test_warmup" name="test_no_wake_up_without_a_url_or_with_the_mock[opponent_warmup_url-]" time="0.010" />
+<testcase classname="tests.backend.ai.test_warmup" name="test_no_wake_up_without_a_url_or_with_the_mock[opponent_provider-mock]" time="0.027" />
+<testcase classname="tests.backend.ai.test_warmup" name="test_a_failed_wake_up_is_only_logged" time="2.801" />
+<testcase classname="tests.backend.ai.test_warmup" name="test_starting_a_game_and_choosing_a_side_wake_the_opponent" time="0.947" />
+<testcase classname="tests.backend.game.test_catalog" name="test_catalog_is_valid" time="0.004" />
+<testcase classname="tests.backend.game.test_catalog" name="test_every_topic_puts_the_same_total_at_stake" time="0.004" />
+<testcase classname="tests.backend.game.test_catalog" name="test_no_metric_can_pass_its_bounds_in_the_longest_game" time="0.002" />
+<testcase classname="tests.backend.game.test_catalog" name="test_every_metric_is_at_stake_in_some_topic" time="0.005" />
+<testcase classname="tests.backend.game.test_catalog" name="test_every_topic_offers_its_metrics_as_benefit_and_cost_and_its_own_category" time="0.003" />
+<testcase classname="tests.backend.game.test_catalog" name="test_every_category_and_choice_has_a_turkish_label_in_the_frontend" time="0.039" />
+<testcase classname="tests.backend.game.test_catalog" name="test_validator_reports_broken_catalogs[too-few-topics]" time="0.005" />
+<testcase classname="tests.backend.game.test_catalog" name="test_validator_reports_broken_catalogs[repeated-topic]" time="0.005" />
+<testcase classname="tests.backend.game.test_catalog" name="test_validator_reports_broken_catalogs[no-limit]" time="0.004" />
+<testcase classname="tests.backend.game.test_catalog" name="test_validator_reports_broken_catalogs[unknown-metric]" time="0.004" />
+<testcase classname="tests.backend.game.test_catalog" name="test_validator_reports_broken_catalogs[zero-limit]" time="0.005" />
+<testcase classname="tests.backend.game.test_catalog" name="test_validator_reports_broken_catalogs[limit-above-the-largest]" time="0.005" />
+<testcase classname="tests.backend.game.test_catalog" name="test_validator_reports_broken_catalogs[stake-too-small]" time="0.004" />
+<testcase classname="tests.backend.game.test_catalog" name="test_validator_reports_broken_catalogs[empty-position]" time="0.007" />
+<testcase classname="tests.backend.game.test_catalog" name="test_validator_reports_broken_catalogs[no-category]" time="0.005" />
+<testcase classname="tests.backend.game.test_catalog" name="test_validator_reports_broken_catalogs[repeated-category]" time="0.003" />
+<testcase classname="tests.backend.game.test_catalog" name="test_validator_reports_broken_catalogs[reserved-choice]" time="0.003" />
+<testcase classname="tests.backend.game.test_catalog" name="test_validator_reports_broken_catalogs[unknown-claim-rule]" time="0.004" />
+<testcase classname="tests.backend.game.test_catalog" name="test_validator_reports_broken_catalogs[neutral-delta-of-another-metric]" time="0.004" />
+<testcase classname="tests.backend.game.test_catalog" name="test_validator_reports_broken_catalogs[neutral-delta-beyond-limit]" time="0.004" />
+<testcase classname="tests.backend.game.test_catalog" name="test_picked_topics_never_repeat_and_come_from_the_catalog[1]" time="0.003" />
+<testcase classname="tests.backend.game.test_catalog" name="test_picked_topics_never_repeat_and_come_from_the_catalog[2]" time="0.003" />
+<testcase classname="tests.backend.game.test_catalog" name="test_picked_topics_never_repeat_and_come_from_the_catalog[3]" time="0.003" />
+<testcase classname="tests.backend.game.test_catalog" name="test_picked_topics_never_repeat_and_come_from_the_catalog[4]" time="0.004" />
+<testcase classname="tests.backend.game.test_catalog" name="test_picked_topics_never_repeat_and_come_from_the_catalog[5]" time="0.003" />
+<testcase classname="tests.backend.game.test_catalog" name="test_picked_topics_never_repeat_and_come_from_the_catalog[6]" time="0.003" />
+<testcase classname="tests.backend.game.test_catalog" name="test_picked_topics_never_repeat_and_come_from_the_catalog[7]" time="0.004" />
+<testcase classname="tests.backend.game.test_catalog" name="test_picked_topics_never_repeat_and_come_from_the_catalog[8]" time="0.003" />
+<testcase classname="tests.backend.game.test_catalog" name="test_picked_topics_never_repeat_and_come_from_the_catalog[9]" time="0.003" />
+<testcase classname="tests.backend.game.test_catalog" name="test_picked_topics_never_repeat_and_come_from_the_catalog[10]" time="0.008" />
+<testcase classname="tests.backend.game.test_catalog" name="test_picked_topics_never_repeat_and_come_from_the_catalog[11]" time="0.015" />
+<testcase classname="tests.backend.game.test_catalog" name="test_picked_topics_never_repeat_and_come_from_the_catalog[12]" time="0.003" />
+<testcase classname="tests.backend.game.test_catalog" name="test_picked_topics_never_repeat_and_come_from_the_catalog[13]" time="0.004" />
+<testcase classname="tests.backend.game.test_catalog" name="test_picked_topics_never_repeat_and_come_from_the_catalog[14]" time="0.003" />
+<testcase classname="tests.backend.game.test_catalog" name="test_picked_topics_never_repeat_and_come_from_the_catalog[15]" time="0.003" />
+<testcase classname="tests.backend.game.test_catalog" name="test_the_same_seed_picks_the_same_topics" time="0.003" />
+<testcase classname="tests.backend.game.test_catalog" name="test_the_least_played_topics_come_first[0]" time="0.003" />
+<testcase classname="tests.backend.game.test_catalog" name="test_the_least_played_topics_come_first[1]" time="0.006" />
+<testcase classname="tests.backend.game.test_catalog" name="test_the_least_played_topics_come_first[2]" time="0.004" />
+<testcase classname="tests.backend.game.test_catalog" name="test_the_least_played_topics_come_first[3]" time="0.003" />
+<testcase classname="tests.backend.game.test_catalog" name="test_the_least_played_topics_come_first[4]" time="0.007" />
+<testcase classname="tests.backend.game.test_catalog" name="test_the_least_played_topics_come_first[5]" time="0.004" />
+<testcase classname="tests.backend.game.test_catalog" name="test_the_least_played_topics_come_first[6]" time="0.006" />
+<testcase classname="tests.backend.game.test_catalog" name="test_the_least_played_topics_come_first[7]" time="0.004" />
+<testcase classname="tests.backend.game.test_catalog" name="test_the_least_played_topics_come_first[8]" time="0.009" />
+<testcase classname="tests.backend.game.test_catalog" name="test_the_least_played_topics_come_first[9]" time="0.004" />
+<testcase classname="tests.backend.game.test_catalog" name="test_the_least_played_topics_come_first[10]" time="0.009" />
+<testcase classname="tests.backend.game.test_catalog" name="test_the_least_played_topics_come_first[11]" time="0.003" />
+<testcase classname="tests.backend.game.test_catalog" name="test_the_least_played_topics_come_first[12]" time="0.002" />
+<testcase classname="tests.backend.game.test_catalog" name="test_the_least_played_topics_come_first[13]" time="0.005" />
+<testcase classname="tests.backend.game.test_catalog" name="test_the_least_played_topics_come_first[14]" time="0.003" />
+<testcase classname="tests.backend.game.test_catalog" name="test_the_least_played_topics_come_first[15]" time="0.004" />
+<testcase classname="tests.backend.game.test_catalog" name="test_the_least_played_topics_come_first[16]" time="0.007" />
+<testcase classname="tests.backend.game.test_catalog" name="test_the_least_played_topics_come_first[17]" time="0.003" />
+<testcase classname="tests.backend.game.test_catalog" name="test_the_least_played_topics_come_first[18]" time="0.003" />
+<testcase classname="tests.backend.game.test_catalog" name="test_the_least_played_topics_come_first[19]" time="0.008" />
+<testcase classname="tests.backend.game.test_catalog" name="test_topics_played_equally_often_come_in_random_order" time="0.009" />
+<testcase classname="tests.backend.game.test_catalog" name="test_every_topic_comes_before_any_topic_comes_again" time="0.006" />
+<testcase classname="tests.backend.game.test_catalog" name="test_session_range_follows_the_catalog" time="0.007" />
+<testcase classname="tests.backend.game.test_catalog" name="test_effects_name_both_sides_and_stay_within_the_topics_limits[one-side]" time="0.010" />
+<testcase classname="tests.backend.game.test_catalog" name="test_effects_name_both_sides_and_stay_within_the_topics_limits[metric-outside-the-topic]" time="0.006" />
+<testcase classname="tests.backend.game.test_catalog" name="test_effects_name_both_sides_and_stay_within_the_topics_limits[beyond-the-limit]" time="0.005" />
+<testcase classname="tests.backend.game.test_catalog" name="test_every_motion_has_a_cost" time="0.003" />
+<testcase classname="tests.backend.game.test_catalog" name="test_every_metric_has_a_side_that_raises_it" time="0.006" />
+<testcase classname="tests.backend.game.test_catalog" name="test_neither_side_is_worth_more_to_the_country_on_average" time="0.003" />
+<testcase classname="tests.backend.game.test_turn_order" name="test_the_for_side_opens[for-awaiting_player]" time="0.003" />
+<testcase classname="tests.backend.game.test_turn_order" name="test_the_for_side_opens[against-awaiting_opponent]" time="0.003" />
+<testcase classname="tests.backend.game.test_turn_order" name="test_sides_alternate_and_each_speaks_max_rounds_times[for-speakers0]" time="0.005" />
+<testcase classname="tests.backend.game.test_turn_order" name="test_sides_alternate_and_each_speaks_max_rounds_times[against-speakers1]" time="0.007" />
+<testcase classname="tests.backend.game.test_turn_order" name="test_session_waits_for_evaluation_only_after_the_last_turn" time="0.007" />
+<testcase classname="tests.backend.game.test_turn_order" name="test_an_against_player_closes_the_debate_without_a_reply" time="0.004" />
+<testcase classname="tests.backend.game.test_turn_order" name="test_speaker_at_follows_the_side[for]" time="0.003" />
+<testcase classname="tests.backend.game.test_turn_order" name="test_speaker_at_follows_the_side[against]" time="0.006" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_a_valid_stage_1_report_passes" time="0.005" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_the_judge_must_name_a_winner" time="0.004" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_every_category_of_the_topic_is_chosen_once_from_its_options" time="0.003" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_an_uncovered_outcome_needs_an_explanation" time="0.003" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_evidence_is_required_and_must_cite_a_transcript_turn" time="0.007" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_the_narrative_must_not_be_empty" time="0.004" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_a_valid_stage_2_report_passes" time="0.005" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_invalid_stage_2_reports_are_rejected[beyond-limit]" time="0.004" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_invalid_stage_2_reports_are_rejected[below-limit]" time="0.003" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_invalid_stage_2_reports_are_rejected[missing-metrics]" time="0.005" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_invalid_stage_2_reports_are_rejected[unknown]" time="0.006" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_invalid_stage_2_reports_are_rejected[metric-outside-the-topic]" time="0.021" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_invalid_stage_2_reports_are_rejected[repeated]" time="0.017" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_non_finite_changes_are_rejected[NaN]" time="0.005" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_non_finite_changes_are_rejected[Infinity]" time="0.004" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_non_finite_changes_are_rejected[-Infinity]" time="0.004" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_changes_cover_every_metric_and_stop_at_its_bounds" time="0.003" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_fractional_changes_are_applied_exactly" time="0.003" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_debate_performance_follows_the_verdict_and_a_loss_costs_more_than_a_win[player-narrow-4]" time="0.004" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_debate_performance_follows_the_verdict_and_a_loss_costs_more_than_a_win[player-clear-7]" time="0.003" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_debate_performance_follows_the_verdict_and_a_loss_costs_more_than_a_win[player-decisive-10]" time="0.003" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_debate_performance_follows_the_verdict_and_a_loss_costs_more_than_a_win[opponent-narrow--5]" time="0.005" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_debate_performance_follows_the_verdict_and_a_loss_costs_more_than_a_win[opponent-clear--10]" time="0.003" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_debate_performance_follows_the_verdict_and_a_loss_costs_more_than_a_win[opponent-decisive--15]" time="0.003" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_debate_performance_weighs_a_third_less_than_the_country_in_the_final_score" time="0.002" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_a_point_below_the_balance_counts_three_times_and_one_above_it_half[50-50]" time="0.003" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_a_point_below_the_balance_counts_three_times_and_one_above_it_half[60-55]" time="0.002" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_a_point_below_the_balance_counts_three_times_and_one_above_it_half[100-75]" time="0.003" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_a_point_below_the_balance_counts_three_times_and_one_above_it_half[40-20]" time="0.002" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_a_point_below_the_balance_counts_three_times_and_one_above_it_half[45-35]" time="0.002" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_a_point_below_the_balance_counts_three_times_and_one_above_it_half[0--100]" time="0.003" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_a_fallen_metric_costs_more_than_others_that_rose_earn" time="0.002" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_the_final_score_stays_between_0_and_100" time="0.001" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_a_valid_report_gives_a_full_result" time="0.007" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_a_rejected_report_is_retried_with_the_reason" time="0.004" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_a_report_that_does_not_match_the_schema_is_retried" time="0.005" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_stage_1_failures_end_the_run_after_the_retries[0-1]" time="0.005" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_stage_1_failures_end_the_run_after_the_retries[1-2]" time="0.007" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_stage_1_failures_end_the_run_after_the_retries[2-3]" time="0.005" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_a_rejected_stage_2_gives_a_narrative_only_result" time="0.007" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_an_unavailable_stage_2_gives_a_narrative_only_result" time="0.004" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_an_uncovered_outcome_skips_stage_2_and_follows_the_topic_rule[narrative_only-narrative_only-applied0]" time="0.007" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_an_uncovered_outcome_skips_stage_2_and_follows_the_topic_rule[neutral-neutral-applied1]" time="0.005" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_a_hanging_judge_is_abandoned_after_the_timeout" time="0.224" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_no_try_runs_past_the_evaluation_budget" time="0.316" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_typical_changes_and_no_change_at_all_follow_the_direction[for]" time="0.002" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_typical_changes_and_no_change_at_all_follow_the_direction[against]" time="0.001" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_a_change_against_the_direction_is_rejected" time="0.001" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_a_metric_the_policy_does_not_touch_must_not_move" time="0.001" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_the_main_benefit_and_cost_follow_the_winners_side" time="0.001" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_a_side_that_changes_nothing_may_name_any_benefit_and_cost" time="0.001" />
+<testcase classname="tests.backend.game.test_verdict_rules" name="test_a_change_against_the_direction_is_tried_again_with_the_reason" time="0.004" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[for-public-transport]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[for-renewable-energy]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[for-remote-work]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[for-school-meals]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[for-urban-green]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[for-single-use-plastics]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[for-workplace-childcare]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[for-street-cameras]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[for-exam-support]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[for-food-donation]" time="0.002" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[for-intern-pay]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[for-school-canteens]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[for-daylight-saving]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[for-earthquake-insurance]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[for-city-restaurants]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[against-public-transport]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[against-renewable-energy]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[against-remote-work]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[against-school-meals]" time="0.002" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[against-urban-green]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[against-single-use-plastics]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[against-workplace-childcare]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[against-street-cameras]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[against-exam-support]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[against-food-donation]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[against-intern-pay]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[against-school-canteens]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[against-daylight-saving]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[against-earthquake-insurance]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_every_playable_topic_has_speeches_for_both_sides[against-city-restaurants]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_speeches_belong_to_catalog_topics" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_excerpts_are_unique_and_short" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_bloc_follows_the_retrieval_index[row0-government]" time="0.028" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_bloc_follows_the_retrieval_index[row1-government]" time="0.002" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_bloc_follows_the_retrieval_index[row2-opposition]" time="0.002" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_bloc_follows_the_retrieval_index[row3-government]" time="0.001" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_bloc_follows_the_retrieval_index[row4-other]" time="0.002" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_excerpts_name_no_party" time="0.005" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_corpus_joins_text_and_metadata_in_any_order[True]" time="0.038" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_corpus_joins_text_and_metadata_in_any_order[False]" time="0.021" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_search_folds_turkish_letters_and_skips_the_chair" time="0.012" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_verify_reports_every_mismatch[changes0-None]" time="0.011" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_verify_reports_every_mismatch[changes1-not verbatim]" time="0.014" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_verify_reports_every_mismatch[changes2-wrong speaker role]" time="0.014" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_verify_reports_every_mismatch[changes3-not in the corpus]" time="0.012" />
+<testcase classname="tests.backend.corpus.test_speeches" name="test_verify_reports_every_mismatch[changes4-the bloc is government]" time="0.010" />
+<testcase classname="tests.backend.config.test_settings_file" name="test_the_backend_reads_backend_env" time="0.001" />
+<testcase classname="tests.backend.config.test_settings_file" name="test_another_settings_file_can_be_named" time="0.001" />
+<testcase classname="tests.backend.config.test_settings_file" name="test_the_tests_read_no_settings_file" time="0.001" />
+<testcase classname="tests.backend.config.test_settings_file" name="test_a_root_env_without_a_backend_env_is_reported" time="0.006" />
+<testcase classname="tests.backend.config.test_settings_file" name="test_nothing_is_reported_otherwise[files0]" time="0.006" />
+<testcase classname="tests.backend.config.test_settings_file" name="test_nothing_is_reported_otherwise[files1]" time="0.005" />
+<testcase classname="tests.backend.config.test_settings_file" name="test_nothing_is_reported_otherwise[files2]" time="0.008" />
+<testcase classname="tests.backend.contract.test_contract" name="test_backend_serves_exactly_the_contract_endpoints" time="2.703" />
+<testcase classname="tests.backend.contract.test_contract" name="test_status_markers_are_known_and_name_their_wbs_activity" time="1.508" />
+<testcase classname="tests.backend.contract.test_contract" name="test_every_reference_resolves" time="1.020" /></testsuite></testsuites>

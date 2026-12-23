@@ -1,0 +1,541 @@
+{
+ "build": "8117211 (backend identical to 30a07cf)",
+ "backend": {
+  "app/__init__.py": [
+   1,
+   1
+  ],
+  "app/ai/__init__.py": [
+   21,
+   25
+  ],
+  "app/ai/judge.py": [
+   54,
+   54
+  ],
+  "app/ai/llm.py": [
+   14,
+   14
+  ],
+  "app/ai/llm_judge.py": [
+   183,
+   184
+  ],
+  "app/ai/llm_opponent.py": [
+   74,
+   74
+  ],
+  "app/ai/opponent.py": [
+   48,
+   48
+  ],
+  "app/ai/side_check.py": [
+   27,
+   30
+  ],
+  "app/ai/v8_prompt.py": [
+   40,
+   40
+  ],
+  "app/ai/warmup.py": [
+   29,
+   29
+  ],
+  "app/api/__init__.py": [
+   0,
+   0
+  ],
+  "app/api/admin.py": [
+   63,
+   64
+  ],
+  "app/api/auth.py": [
+   175,
+   178
+  ],
+  "app/api/deps.py": [
+   43,
+   43
+  ],
+  "app/api/events.py": [
+   26,
+   26
+  ],
+  "app/api/games.py": [
+   206,
+   216
+  ],
+  "app/api/health.py": [
+   17,
+   17
+  ],
+  "app/api/leaderboard.py": [
+   15,
+   15
+  ],
+  "app/api/research.py": [
+   86,
+   87
+  ],
+  "app/api/topics.py": [
+   10,
+   10
+  ],
+  "app/capacity.py": [
+   73,
+   73
+  ],
+  "app/config.py": [
+   129,
+   132
+  ],
+  "app/content.py": [
+   128,
+   133
+  ],
+  "app/db.py": [
+   13,
+   17
+  ],
+  "app/errors.py": [
+   8,
+   8
+  ],
+  "app/game.py": [
+   337,
+   346
+  ],
+  "app/mail.py": [
+   58,
+   58
+  ],
+  "app/main.py": [
+   33,
+   33
+  ],
+  "app/models.py": [
+   79,
+   79
+  ],
+  "app/monitoring.py": [
+   204,
+   228
+  ],
+  "app/research/__init__.py": [
+   27,
+   28
+  ],
+  "app/research/answer.py": [
+   151,
+   157
+  ],
+  "app/research/answer_llm.py": [
+   55,
+   56
+  ],
+  "app/research/http.py": [
+   44,
+   47
+  ],
+  "app/research/mock.py": [
+   36,
+   38
+  ],
+  "app/research/schemas.py": [
+   74,
+   74
+  ],
+  "app/research/text.py": [
+   53,
+   53
+  ],
+  "app/research/topics.py": [
+   28,
+   28
+  ],
+  "app/schemas.py": [
+   263,
+   263
+  ],
+  "app/security.py": [
+   60,
+   62
+  ],
+  "app/speeches.py": [
+   21,
+   21
+  ]
+ },
+ "client": {
+  "src/App.tsx": [
+   5,
+   6
+  ],
+  "src/main.tsx": [
+   0,
+   0
+  ],
+  "src/components/layout/AccountMenu.tsx": [
+   23,
+   26
+  ],
+  "src/components/layout/AppLayout.tsx": [
+   5,
+   8
+  ],
+  "src/components/layout/AuthLayout.tsx": [
+   3,
+   3
+  ],
+  "src/components/layout/Colonnade.tsx": [
+   3,
+   3
+  ],
+  "src/components/layout/MockBanner.tsx": [
+   2,
+   2
+  ],
+  "src/components/layout/ProtectedRoute.tsx": [
+   7,
+   7
+  ],
+  "src/components/ui/Alert.tsx": [
+   1,
+   1
+  ],
+  "src/components/ui/Button.tsx": [
+   1,
+   1
+  ],
+  "src/components/ui/Card.tsx": [
+   0,
+   0
+  ],
+  "src/components/ui/Collapse.tsx": [
+   3,
+   3
+  ],
+  "src/components/ui/EmptyState.tsx": [
+   1,
+   1
+  ],
+  "src/components/ui/Icon.tsx": [
+   2,
+   2
+  ],
+  "src/components/ui/Input.tsx": [
+   4,
+   4
+  ],
+  "src/components/ui/KursuLogo.tsx": [
+   10,
+   10
+  ],
+  "src/components/ui/Ornament.tsx": [
+   1,
+   1
+  ],
+  "src/components/ui/PodiumMark.tsx": [
+   2,
+   2
+  ],
+  "src/components/ui/ProgressBar.tsx": [
+   2,
+   2
+  ],
+  "src/components/ui/Reveal.tsx": [
+   5,
+   5
+  ],
+  "src/components/ui/Spinner.tsx": [
+   1,
+   1
+  ],
+  "src/components/ui/StateViews.tsx": [
+   1,
+   2
+  ],
+  "src/components/ui/StatusBadge.tsx": [
+   2,
+   2
+  ],
+  "src/features/admin/AdminPage.tsx": [
+   63,
+   65
+  ],
+  "src/features/auth/AuthContext.tsx": [
+   29,
+   43
+  ],
+  "src/features/auth/ForgotPasswordPage.tsx": [
+   19,
+   21
+  ],
+  "src/features/auth/LoginPage.tsx": [
+   24,
+   27
+  ],
+  "src/features/auth/RegisterPage.tsx": [
+   18,
+   27
+  ],
+  "src/features/auth/ResendVerification.tsx": [
+   3,
+   10
+  ],
+  "src/features/auth/ResetPasswordPage.tsx": [
+   24,
+   24
+  ],
+  "src/features/auth/VerifyEmailPage.tsx": [
+   16,
+   17
+  ],
+  "src/features/dashboard/DashboardPage.tsx": [
+   46,
+   49
+  ],
+  "src/features/dashboard/HowToPlay.tsx": [
+   5,
+   5
+  ],
+  "src/features/debate/Composer.tsx": [
+   75,
+   77
+  ],
+  "src/features/debate/DebatePage.tsx": [
+   64,
+   111
+  ],
+  "src/features/debate/DebateStage.tsx": [
+   123,
+   143
+  ],
+  "src/features/debate/TurnMessage.tsx": [
+   3,
+   4
+  ],
+  "src/features/debate/stage/CameraMenu.tsx": [
+   21,
+   31
+  ],
+  "src/features/debate/stage/CaptionPanel.tsx": [
+   8,
+   8
+  ],
+  "src/features/debate/stage/DebateThread.tsx": [
+   17,
+   18
+  ],
+  "src/features/debate/stage/FlatScene.tsx": [
+   25,
+   33
+  ],
+  "src/features/debate/stage/HallScene3D.tsx": [
+   0,
+   0
+  ],
+  "src/features/debate/stage/MetricsPanel.tsx": [
+   12,
+   12
+  ],
+  "src/features/debate/stage/SessionIntro.tsx": [
+   33,
+   40
+  ],
+  "src/features/debate/stage/StageVerdict.tsx": [
+   18,
+   18
+  ],
+  "src/features/debate/stage/stageModel.ts": [
+   29,
+   31
+  ],
+  "src/features/debate/stage/useStage3D.ts": [
+   10,
+   18
+  ],
+  "src/features/leaderboard/ChamberSeats.tsx": [
+   22,
+   22
+  ],
+  "src/features/leaderboard/LeaderboardPage.tsx": [
+   12,
+   13
+  ],
+  "src/features/onboarding/PageHint.tsx": [
+   3,
+   3
+  ],
+  "src/features/onboarding/Tour.tsx": [
+   54,
+   71
+  ],
+  "src/features/onboarding/onboardingStorage.ts": [
+   13,
+   14
+  ],
+  "src/features/onboarding/steps.ts": [
+   6,
+   6
+  ],
+  "src/features/onboarding/useOnboarding.ts": [
+   13,
+   13
+  ],
+  "src/features/profile/ProfilePage.tsx": [
+   73,
+   78
+  ],
+  "src/features/research/AnswerPanel.tsx": [
+   40,
+   42
+  ],
+  "src/features/research/HitCard.tsx": [
+   27,
+   41
+  ],
+  "src/features/research/SpeechDrawer.tsx": [
+   35,
+   48
+  ],
+  "src/features/research/StudyCardsPage.tsx": [
+   22,
+   30
+  ],
+  "src/features/research/StudyCoverPage.tsx": [
+   10,
+   10
+  ],
+  "src/features/research/StudyNotes.tsx": [
+   1,
+   1
+  ],
+  "src/features/research/StudyResultsPage.tsx": [
+   91,
+   99
+  ],
+  "src/features/research/StudySearchForm.tsx": [
+   24,
+   30
+  ],
+  "src/features/research/hooks.ts": [
+   37,
+   41
+  ],
+  "src/features/results/MetricHistoryChart.tsx": [
+   44,
+   44
+  ],
+  "src/features/results/ResultsPage.tsx": [
+   28,
+   31
+  ],
+  "src/features/results/SessionTranscript.tsx": [
+   7,
+   7
+  ],
+  "src/features/results/VerdictCard.tsx": [
+   6,
+   6
+  ],
+  "src/features/topics/TopicSelectPage.tsx": [
+   59,
+   63
+  ],
+  "src/hooks/useAsync.ts": [
+   14,
+   14
+  ],
+  "src/hooks/useInView.ts": [
+   6,
+   16
+  ],
+  "src/lib/analytics.ts": [
+   18,
+   38
+  ],
+  "src/lib/cx.ts": [
+   1,
+   1
+  ],
+  "src/lib/env.ts": [
+   4,
+   5
+  ],
+  "src/lib/errors.ts": [
+   25,
+   26
+  ],
+  "src/lib/httpClient.ts": [
+   4,
+   16
+  ],
+  "src/lib/labels.ts": [
+   15,
+   15
+  ],
+  "src/lib/research.ts": [
+   54,
+   55
+  ],
+  "src/lib/roman.ts": [
+   8,
+   8
+  ],
+  "src/lib/score.ts": [
+   13,
+   13
+  ],
+  "src/lib/tokenStorage.ts": [
+   8,
+   9
+  ],
+  "src/lib/uuid.ts": [
+   2,
+   7
+  ],
+  "src/lib/validation.ts": [
+   39,
+   41
+  ],
+  "src/services/contracts.ts": [
+   0,
+   0
+  ],
+  "src/services/evidenceCards.ts": [
+   20,
+   23
+  ],
+  "src/services/index.ts": [
+   1,
+   1
+  ],
+  "src/services/liveApi.ts": [
+   5,
+   79
+  ],
+  "src/services/opponentStream.ts": [
+   33,
+   33
+  ],
+  "src/types/api.ts": [
+   2,
+   2
+  ]
+ },
+ "client_files_no_test_loads": {
+  "src/features/debate/stage/HallScene3D.tsx": [
+   0,
+   369
+  ],
+  "src/main.tsx": [
+   0,
+   1
+  ],
+  "src/components/ui/Card.tsx": [
+   0,
+   1
+  ]
+ }
+}

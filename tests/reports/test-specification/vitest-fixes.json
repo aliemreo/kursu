@@ -1,0 +1,2204 @@
+{
+ "numTotalTestSuites": 65,
+ "numPassedTestSuites": 65,
+ "numFailedTestSuites": 0,
+ "numPendingTestSuites": 0,
+ "numTotalTests": 150,
+ "numPassedTests": 150,
+ "numFailedTests": 0,
+ "numPendingTests": 0,
+ "numTodoTests": 0,
+ "snapshot": {
+  "added": 0,
+  "failure": false,
+  "filesAdded": 0,
+  "filesRemoved": 0,
+  "filesRemovedList": [],
+  "filesUnmatched": 0,
+  "filesUpdated": 0,
+  "matched": 0,
+  "total": 0,
+  "unchecked": 0,
+  "uncheckedKeysByFile": [],
+  "unmatched": 0,
+  "updated": 0,
+  "didUpdate": false
+ },
+ "startTime": 1798045195799,
+ "success": true,
+ "testResults": [
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "App"
+     ],
+     "fullName": "App redirects a signed-out user to the login page",
+     "status": "passed",
+     "title": "redirects a signed-out user to the login page",
+     "duration": 375.6840000000002,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045215216,
+   "endTime": 1798045215591.684,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/App.test.tsx"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "pageName"
+     ],
+     "fullName": "pageName names a page by its route template, never by the ids in the URL",
+     "status": "passed",
+     "title": "names a page by its route template, never by the ids in the URL",
+     "duration": 9.520300000000134,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "pageName"
+     ],
+     "fullName": "pageName only ever gives names the server counts",
+     "status": "passed",
+     "title": "only ever gives names the server counts",
+     "duration": 4.398299999999836,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Tracker"
+     ],
+     "fullName": "Tracker sends nothing until flushed, then everything at once",
+     "status": "passed",
+     "title": "sends nothing until flushed, then everything at once",
+     "duration": 5.251199999999699,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Tracker"
+     ],
+     "fullName": "Tracker sends a full batch on its own and never more than the contract allows",
+     "status": "passed",
+     "title": "sends a full batch on its own and never more than the contract allows",
+     "duration": 1.0614999999997963,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Tracker"
+     ],
+     "fullName": "Tracker counts a click on anything inside a data-track element, and only known names",
+     "status": "passed",
+     "title": "counts a click on anything inside a data-track element, and only known names",
+     "duration": 35.38029999999981,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "data-track names in the components"
+     ],
+     "fullName": "data-track names in the components are all known to the server",
+     "status": "passed",
+     "title": "are all known to the server",
+     "duration": 0.40939999999955035,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "data-track names in the components"
+     ],
+     "fullName": "data-track names in the components cover every button the server counts",
+     "status": "passed",
+     "title": "cover every button the server counts",
+     "duration": 0.26269999999931315,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045216512,
+   "endTime": 1798045216569.4094,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/lib/analytics.test.ts"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "validation"
+     ],
+     "fullName": "validation follows the contract username rule",
+     "status": "passed",
+     "title": "follows the contract username rule",
+     "duration": 3.4729999999999563,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "validation"
+     ],
+     "fullName": "validation asks a new password for seven characters and a digit",
+     "status": "passed",
+     "title": "asks a new password for seven characters and a digit",
+     "duration": 0.7581000000000131,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "validation"
+     ],
+     "fullName": "validation reports every invalid register field",
+     "status": "passed",
+     "title": "reports every invalid register field",
+     "duration": 1.7330999999994674,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "messageFor"
+     ],
+     "fullName": "messageFor prefers the contract error code",
+     "status": "passed",
+     "title": "prefers the contract error code",
+     "duration": 0.32179999999971187,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "messageFor"
+     ],
+     "fullName": "messageFor maps known backend details without a code",
+     "status": "passed",
+     "title": "maps known backend details without a code",
+     "duration": 0.16530000000057044,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "messageFor"
+     ],
+     "fullName": "messageFor names the invalid field of a FastAPI validation error",
+     "status": "passed",
+     "title": "names the invalid field of a FastAPI validation error",
+     "duration": 0.412199999999757,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "messageFor"
+     ],
+     "fullName": "messageFor falls back to the HTTP status",
+     "status": "passed",
+     "title": "falls back to the HTTP status",
+     "duration": 0.18110000000069704,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "newUuid"
+     ],
+     "fullName": "newUuid returns a v4 uuid",
+     "status": "passed",
+     "title": "returns a v4 uuid",
+     "duration": 0.7448999999996886,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "finalScore"
+     ],
+     "fullName": "finalScore weighs debate performance 30% and the country metrics 70%",
+     "status": "passed",
+     "title": "weighs debate performance 30% and the country metrics 70%",
+     "duration": 0.6014000000004671,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "finalScore"
+     ],
+     "fullName": "finalScore counts a point above 50 half and a point below 50 three times (ADR 0023)",
+     "status": "passed",
+     "title": "counts a point above 50 half and a point below 50 three times (ADR 0023)",
+     "duration": 0.319100000000617,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "finalScore"
+     ],
+     "fullName": "finalScore stays between 0 and 100",
+     "status": "passed",
+     "title": "stays between 0 and 100",
+     "duration": 0.19820000000072469,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045215796,
+   "endTime": 1798045215805.319,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/lib/lib.test.ts"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "Çalışma Salonu etiketleri"
+     ],
+     "fullName": "Çalışma Salonu etiketleri shows name, party, role and side, and falls back to the role",
+     "status": "passed",
+     "title": "shows name, party, role and side, and falls back to the role",
+     "duration": 3.1586999999999534,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Çalışma Salonu etiketleri"
+     ],
+     "fullName": "Çalışma Salonu etiketleri shows several parties as the record has them, joined by a slash",
+     "status": "passed",
+     "title": "shows several parties as the record has them, joined by a slash",
+     "duration": 0.4250000000001819,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Çalışma Salonu etiketleri"
+     ],
+     "fullName": "Çalışma Salonu etiketleri copies the quote with its source line",
+     "status": "passed",
+     "title": "copies the quote with its source line",
+     "duration": 27.65350000000035,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Çalışma Salonu etiketleri"
+     ],
+     "fullName": "Çalışma Salonu etiketleri marks inflected matches of the search words, Turkish i included",
+     "status": "passed",
+     "title": "marks inflected matches of the search words, Turkish i included",
+     "duration": 5.427300000000287,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "aramanın adresi"
+     ],
+     "fullName": "aramanın adresi round-trips through the address bar",
+     "status": "passed",
+     "title": "round-trips through the address bar",
+     "duration": 1.4643000000005486,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "aramanın adresi"
+     ],
+     "fullName": "aramanın adresi drops unknown topics, bad dates and a game id that is not a UUID",
+     "status": "passed",
+     "title": "drops unknown topics, bad dates and a game id that is not a UUID",
+     "duration": 2.1633999999994558,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045214523,
+   "endTime": 1798045214564.1633,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/lib/research.test.ts"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "mockApi (contract v0.3 game flow)"
+     ],
+     "fullName": "mockApi (contract v0.3 game flow) plays a full one-session game as the \"for\" side",
+     "status": "passed",
+     "title": "plays a full one-session game as the \"for\" side",
+     "duration": 2816.304,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "mockApi (contract v0.3 game flow)"
+     ],
+     "fullName": "mockApi (contract v0.3 game flow) lets the opponent open when the player chooses \"against\"",
+     "status": "passed",
+     "title": "lets the opponent open when the player chooses \"against\"",
+     "duration": 2470.0869000000002,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "mockApi (contract v0.3 game flow)"
+     ],
+     "fullName": "mockApi (contract v0.3 game flow) does not store a resent turn twice",
+     "status": "passed",
+     "title": "does not store a resent turn twice",
+     "duration": 1538.9117999999999,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "mockApi (contract v0.3 game flow)"
+     ],
+     "fullName": "mockApi (contract v0.3 game flow) defers the opponent reply and streams it word by word (contract 0.4.0)",
+     "status": "passed",
+     "title": "defers the opponent reply and streams it word by word (contract 0.4.0)",
+     "duration": 1802.9138000000003,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "mockApi (contract v0.3 game flow)"
+     ],
+     "fullName": "mockApi (contract v0.3 game flow) rejects a session count outside /game-config",
+     "status": "passed",
+     "title": "rejects a session count outside /game-config",
+     "duration": 930.3276999999998,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "mockApi (contract v0.3 game flow)"
+     ],
+     "fullName": "mockApi (contract v0.3 game flow) starts a game with the chosen topics in their order (contract 0.8.0)",
+     "status": "passed",
+     "title": "starts a game with the chosen topics in their order (contract 0.8.0)",
+     "duration": 927.9011999999984,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "mockApi (contract v0.3 game flow)"
+     ],
+     "fullName": "mockApi (contract v0.3 game flow) rejects a topic list that does not give one different topic per session",
+     "status": "passed",
+     "title": "rejects a topic list that does not give one different topic per session",
+     "duration": 1831.5020000000004,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "mockApi (contract v0.3 game flow)"
+     ],
+     "fullName": "mockApi (contract v0.3 game flow) brings a topic again only after every topic has been played",
+     "status": "passed",
+     "title": "brings a topic again only after every topic has been played",
+     "duration": 4336.911999999997,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "mockApi (contract v0.3 game flow)"
+     ],
+     "fullName": "mockApi (contract v0.3 game flow) invalidates every token on logout",
+     "status": "passed",
+     "title": "invalidates every token on logout",
+     "duration": 1550.9328999999998,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "mockApi email verification (contract 0.7.0)"
+     ],
+     "fullName": "mockApi email verification (contract 0.7.0) lets a new account log in only after its verification link",
+     "status": "passed",
+     "title": "lets a new account log in only after its verification link",
+     "duration": 1564.2921999999999,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "mockApi email verification (contract 0.7.0)"
+     ],
+     "fullName": "mockApi email verification (contract 0.7.0) rejects an unknown verification token",
+     "status": "passed",
+     "title": "rejects an unknown verification token",
+     "duration": 315.41629999999714,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "mockApi email verification (contract 0.7.0)"
+     ],
+     "fullName": "mockApi email verification (contract 0.7.0) answers a resend request the same way for unknown and verified accounts",
+     "status": "passed",
+     "title": "answers a resend request the same way for unknown and verified accounts",
+     "duration": 624.3361000000004,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "mockApi password reset (contract 0.9.0)"
+     ],
+     "fullName": "mockApi password reset (contract 0.9.0) sets a new password once with the link, and verifies the account",
+     "status": "passed",
+     "title": "sets a new password once with the link, and verifies the account",
+     "duration": 1853.746900000002,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "mockApi password reset (contract 0.9.0)"
+     ],
+     "fullName": "mockApi password reset (contract 0.9.0) answers the same for unknown accounts and sends at most one link a minute",
+     "status": "passed",
+     "title": "answers the same for unknown accounts and sends at most one link a minute",
+     "duration": 1222.6663000000008,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "mockApi password reset (contract 0.9.0)"
+     ],
+     "fullName": "mockApi password reset (contract 0.9.0) rejects an unknown token",
+     "status": "passed",
+     "title": "rejects an unknown token",
+     "duration": 316.39140000000043,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "mockApi password change (contract 0.10.0)"
+     ],
+     "fullName": "mockApi password change (contract 0.10.0) changes the password, keeps this device logged in and logs out the others",
+     "status": "passed",
+     "title": "changes the password, keeps this device logged in and logs out the others",
+     "duration": 3084.5767000000014,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "mockApi password change (contract 0.10.0)"
+     ],
+     "fullName": "mockApi password change (contract 0.10.0) answers a wrong current password with 400, not 401",
+     "status": "passed",
+     "title": "answers a wrong current password with 400, not 401",
+     "duration": 1880.1654999999955,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "mockApi account management (contract 0.10.0)"
+     ],
+     "fullName": "mockApi account management (contract 0.10.0) changes the username and refuses a taken one",
+     "status": "passed",
+     "title": "changes the username and refuses a taken one",
+     "duration": 1850.1108000000022,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "mockApi account management (contract 0.10.0)"
+     ],
+     "fullName": "mockApi account management (contract 0.10.0) deletes the account with its games, and only with the password",
+     "status": "passed",
+     "title": "deletes the account with its games, and only with the password",
+     "duration": 2491.312899999997,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "mockApi game names and deletion (contract 0.10.0)"
+     ],
+     "fullName": "mockApi game names and deletion (contract 0.10.0) names a game and removes the name with an empty one",
+     "status": "passed",
+     "title": "names a game and removes the name with an empty one",
+     "duration": 2476.6906000000017,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "mockApi game names and deletion (contract 0.10.0)"
+     ],
+     "fullName": "mockApi game names and deletion (contract 0.10.0) deletes an unfinished game",
+     "status": "passed",
+     "title": "deletes an unfinished game",
+     "duration": 2179.0760999999984,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045202183,
+   "endTime": 1798045240249.0762,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/mocks/mockApi.test.ts"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "opponent stream (ADR 0009)"
+     ],
+     "fullName": "opponent stream (ADR 0009) reads events split anywhere, also inside a multi-byte character",
+     "status": "passed",
+     "title": "reads events split anywhere, also inside a multi-byte character",
+     "duration": 5.151100000000042,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "opponent stream (ADR 0009)"
+     ],
+     "fullName": "opponent stream (ADR 0009) builds the text from deltas, clears it on reset and returns the stored turn",
+     "status": "passed",
+     "title": "builds the text from deltas, clears it on reset and returns the stored turn",
+     "duration": 0.9824999999991633,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "opponent stream (ADR 0009)"
+     ],
+     "fullName": "opponent stream (ADR 0009) turns an error event into the contract error",
+     "status": "passed",
+     "title": "turns an error event into the contract error",
+     "duration": 0.8589000000001761,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "opponent stream (ADR 0009)"
+     ],
+     "fullName": "opponent stream (ADR 0009) treats a stream that ends without a result as a lost connection",
+     "status": "passed",
+     "title": "treats a stream that ends without a result as a lost connection",
+     "duration": 0.3648000000002867,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045216253,
+   "endTime": 1798045216260.3647,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/services/opponentStream.test.ts"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "AccountMenu"
+     ],
+     "fullName": "AccountMenu opens a menu with the logout inside, and closes on Escape back to the trigger",
+     "status": "passed",
+     "title": "opens a menu with the logout inside, and closes on Escape back to the trigger",
+     "duration": 694.8847999999998,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045211692,
+   "endTime": 1798045212386.8848,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/components/layout/AccountMenu.test.tsx"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "AdminPage"
+     ],
+     "fullName": "AdminPage shows the players, the request times against NFR-11, the server and the page counts",
+     "status": "passed",
+     "title": "shows the players, the request times against NFR-11, the server and the page counts",
+     "duration": 1155.6057,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "AdminPage"
+     ],
+     "fullName": "AdminPage is a missing page for anyone else, without asking the server",
+     "status": "passed",
+     "title": "is a missing page for anyone else, without asking the server",
+     "duration": 22.233099999999467,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "formatting"
+     ],
+     "fullName": "formatting writes times in ms below a second and in seconds above",
+     "status": "passed",
+     "title": "writes times in ms below a second and in seconds above",
+     "duration": 2.759999999999309,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "formatting"
+     ],
+     "fullName": "formatting colours the p95 by the 1 s target",
+     "status": "passed",
+     "title": "colours the p95 by the 1 s target",
+     "duration": 1.0421999999998661,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045210165,
+   "endTime": 1798045211348.0422,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/features/admin/AdminPage.test.tsx"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "Composer"
+     ],
+     "fullName": "Composer shows who speaks, which turn and the rounds left",
+     "status": "passed",
+     "title": "shows who speaks, which turn and the rounds left",
+     "duration": 235.04700000000048,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Composer"
+     ],
+     "fullName": "Composer shows the motion while the player writes",
+     "status": "passed",
+     "title": "shows the motion while the player writes",
+     "duration": 37.792199999999866,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Composer"
+     ],
+     "fullName": "Composer sends only when there is text, also with Ctrl+Enter",
+     "status": "passed",
+     "title": "sends only when there is text, also with Ctrl+Enter",
+     "duration": 757.2074000000002,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Composer"
+     ],
+     "fullName": "Composer inserts a saved card as a quote at the cursor, cards of this topic first",
+     "status": "passed",
+     "title": "inserts a saved card as a quote at the cursor, cards of this topic first",
+     "duration": 386.14840000000004,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Composer"
+     ],
+     "fullName": "Composer points to the study room when there are no cards",
+     "status": "passed",
+     "title": "points to the study room when there are no cards",
+     "duration": 108.90250000000015,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Composer"
+     ],
+     "fullName": "Composer keeps the opponent's last speech in full next to the writing area",
+     "status": "passed",
+     "title": "keeps the opponent's last speech in full next to the writing area",
+     "duration": 35.48189999999977,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Composer"
+     ],
+     "fullName": "Composer stands alone, without a side column, before the opening speech",
+     "status": "passed",
+     "title": "stands alone, without a side column, before the opening speech",
+     "duration": 22.03530000000046,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Composer"
+     ],
+     "fullName": "Composer keeps a draft per key and forgets an empty one",
+     "status": "passed",
+     "title": "keeps a draft per key and forgets an empty one",
+     "duration": 1.9663000000000466,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Composer"
+     ],
+     "fullName": "Composer closes the card menu with Escape",
+     "status": "passed",
+     "title": "closes the card menu with Escape",
+     "duration": 147.05180000000018,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045202446,
+   "endTime": 1798045204178.0518,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/features/debate/Composer.test.tsx"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "DebatePage when the model is busy"
+     ],
+     "fullName": "DebatePage when the model is busy shows the busy message for the opponent and asks again on request",
+     "status": "passed",
+     "title": "shows the busy message for the opponent and asks again on request",
+     "duration": 2752.693300000001,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "DebatePage when the model is busy"
+     ],
+     "fullName": "DebatePage when the model is busy keeps the session waiting for the judge, not failed",
+     "status": "passed",
+     "title": "keeps the session waiting for the judge, not failed",
+     "duration": 2976.089899999999,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045203482,
+   "endTime": 1798045209211.0898,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/features/debate/DebatePage.test.tsx"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "DebateStage"
+     ],
+     "fullName": "DebateStage opens a new session with an intro that ends on a briefing, played once",
+     "status": "passed",
+     "title": "opens a new session with an intro that ends on a briefing, played once",
+     "duration": 2002.0349999999999,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "DebateStage"
+     ],
+     "fullName": "DebateStage returns from the study room to the briefing, not to the start of the intro",
+     "status": "passed",
+     "title": "returns from the study room to the briefing, not to the start of the intro",
+     "duration": 428.16140000000087,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "DebateStage"
+     ],
+     "fullName": "DebateStage lets the player choose a side from the thesis cards",
+     "status": "passed",
+     "title": "lets the player choose a side from the thesis cards",
+     "duration": 183.22570000000087,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "DebateStage"
+     ],
+     "fullName": "DebateStage shows the speaking order on each side card and which side is being saved",
+     "status": "passed",
+     "title": "shows the speaking order on each side card and which side is being saved",
+     "duration": 155.6900000000005,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "DebateStage"
+     ],
+     "fullName": "DebateStage puts the light on whoever has the floor while reading or writing, and on the whole hall otherwise",
+     "status": "passed",
+     "title": "puts the light on whoever has the floor while reading or writing, and on the whole hall otherwise",
+     "duration": 250.5066999999999,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "DebateStage"
+     ],
+     "fullName": "DebateStage replays a long speech in full, with speaker and side, and returns to live",
+     "status": "passed",
+     "title": "replays a long speech in full, with speaker and side, and returns to live",
+     "duration": 237.3163999999997,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "DebateStage"
+     ],
+     "fullName": "DebateStage shows the opponent answer as it streams",
+     "status": "passed",
+     "title": "shows the opponent answer as it streams",
+     "duration": 43.06420000000071,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "DebateStage"
+     ],
+     "fullName": "DebateStage lists every metric with a bar and shows the verdict changes",
+     "status": "passed",
+     "title": "lists every metric with a bar and shows the verdict changes",
+     "duration": 139.71990000000005,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "DebateStage"
+     ],
+     "fullName": "DebateStage marks where the session is and whose turn it is",
+     "status": "passed",
+     "title": "marks where the session is and whose turn it is",
+     "duration": 82.18659999999909,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "DebateStage"
+     ],
+     "fullName": "DebateStage picks the camera from one menu and draws the flat stage without WebGL",
+     "status": "passed",
+     "title": "picks the camera from one menu and draws the flat stage without WebGL",
+     "duration": 261.58200000000033,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045203473,
+   "endTime": 1798045207256.582,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/features/debate/DebateStage.test.tsx"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "DashboardPage game list"
+     ],
+     "fullName": "DashboardPage game list shows the name of a named game and the number of the others",
+     "status": "passed",
+     "title": "shows the name of a named game and the number of the others",
+     "duration": 737.1924000000008,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "DashboardPage game list"
+     ],
+     "fullName": "DashboardPage game list names the topic of the unfinished game on its card",
+     "status": "passed",
+     "title": "names the topic of the unfinished game on its card",
+     "duration": 201.3665000000001,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "DashboardPage game list"
+     ],
+     "fullName": "DashboardPage game list keeps the card without a topic when the game cannot be loaded",
+     "status": "passed",
+     "title": "keeps the card without a topic when the game cannot be loaded",
+     "duration": 195.0081999999993,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "DashboardPage game list"
+     ],
+     "fullName": "DashboardPage game list renames a finished game",
+     "status": "passed",
+     "title": "renames a finished game",
+     "duration": 410.9466000000011,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "DashboardPage game list"
+     ],
+     "fullName": "DashboardPage game list sends null to remove a name",
+     "status": "passed",
+     "title": "sends null to remove a name",
+     "duration": 319.9926999999989,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "DashboardPage game list"
+     ],
+     "fullName": "DashboardPage game list offers deleting only for unfinished games",
+     "status": "passed",
+     "title": "offers deleting only for unfinished games",
+     "duration": 180.69040000000132,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "DashboardPage game list"
+     ],
+     "fullName": "DashboardPage game list deletes an unfinished game after asking",
+     "status": "passed",
+     "title": "deletes an unfinished game after asking",
+     "duration": 244.3695000000007,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "DashboardPage game list"
+     ],
+     "fullName": "DashboardPage game list keeps the game when the deletion fails",
+     "status": "passed",
+     "title": "keeps the game when the deletion fails",
+     "duration": 203.07979999999952,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "DashboardPage how to play"
+     ],
+     "fullName": "DashboardPage how to play opens the five steps for a player without games",
+     "status": "passed",
+     "title": "opens the five steps for a player without games",
+     "duration": 112.16540000000168,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "DashboardPage how to play"
+     ],
+     "fullName": "DashboardPage how to play stays folded for a player who has played",
+     "status": "passed",
+     "title": "stays folded for a player who has played",
+     "duration": 88.54579999999987,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045203068,
+   "endTime": 1798045205762.546,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/features/dashboard/DashboardPage.test.tsx"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "Sıralama"
+     ],
+     "fullName": "Sıralama is open to a visitor, with only names and scores (UC-08)",
+     "status": "passed",
+     "title": "is open to a visitor, with only names and scores (UC-08)",
+     "duration": 720.5973000000004,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Sıralama"
+     ],
+     "fullName": "Sıralama is linked from the login page",
+     "status": "passed",
+     "title": "is linked from the login page",
+     "duration": 158.52089999999953,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Sıralama"
+     ],
+     "fullName": "Sıralama gives the Başkanlık Divanı titles in TBMM order",
+     "status": "passed",
+     "title": "gives the Başkanlık Divanı titles in TBMM order",
+     "duration": 2.219500000000153,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Sıralama"
+     ],
+     "fullName": "Sıralama seats one player per chair and marks the signed-in player",
+     "status": "passed",
+     "title": "seats one player per chair and marks the signed-in player",
+     "duration": 30.485000000000582,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045210525,
+   "endTime": 1798045211436.485,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/features/leaderboard/LeaderboardPage.test.tsx"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "forgot password"
+     ],
+     "fullName": "forgot password is linked from the login page",
+     "status": "passed",
+     "title": "is linked from the login page",
+     "duration": 554.5472,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "forgot password"
+     ],
+     "fullName": "forgot password asks for a reset link and answers without telling whether the account exists",
+     "status": "passed",
+     "title": "asks for a reset link and answers without telling whether the account exists",
+     "duration": 228.47309999999925,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "forgot password"
+     ],
+     "fullName": "forgot password does not send an invalid address",
+     "status": "passed",
+     "title": "does not send an invalid address",
+     "duration": 129.08939999999984,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "ResetPasswordPage"
+     ],
+     "fullName": "ResetPasswordPage saves the new password with the token from the link",
+     "status": "passed",
+     "title": "saves the new password with the token from the link",
+     "duration": 197.23840000000018,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "ResetPasswordPage"
+     ],
+     "fullName": "ResetPasswordPage checks the new password before sending it",
+     "status": "passed",
+     "title": "checks the new password before sending it",
+     "duration": 269.7017999999998,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "ResetPasswordPage"
+     ],
+     "fullName": "ResetPasswordPage offers a new link when the token is rejected",
+     "status": "passed",
+     "title": "offers a new link when the token is rejected",
+     "duration": 163.30099999999948,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "ResetPasswordPage"
+     ],
+     "fullName": "ResetPasswordPage does not show the form without a token",
+     "status": "passed",
+     "title": "does not show the form without a token",
+     "duration": 53.86069999999927,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045202918,
+   "endTime": 1798045204515.8606,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/features/auth/PasswordReset.test.tsx"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "RegisterPage"
+     ],
+     "fullName": "RegisterPage says before the first try that a username has no Turkish letters or spaces",
+     "status": "passed",
+     "title": "says before the first try that a username has no Turkish letters or spaces",
+     "duration": 573.1233000000002,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045214595,
+   "endTime": 1798045215168.1233,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/features/auth/RegisterPage.test.tsx"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "VerifyEmailPage"
+     ],
+     "fullName": "VerifyEmailPage verifies the token from the link and offers to log in",
+     "status": "passed",
+     "title": "verifies the token from the link and offers to log in",
+     "duration": 618.9731000000002,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "VerifyEmailPage"
+     ],
+     "fullName": "VerifyEmailPage offers a new link when the token is rejected",
+     "status": "passed",
+     "title": "offers a new link when the token is rejected",
+     "duration": 217.17699999999968,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "VerifyEmailPage"
+     ],
+     "fullName": "VerifyEmailPage does not call the API without a token",
+     "status": "passed",
+     "title": "does not call the API without a token",
+     "duration": 62.762000000000626,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045209921,
+   "endTime": 1798045210819.762,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/features/auth/VerifyEmailPage.test.tsx"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "First-run onboarding"
+     ],
+     "fullName": "First-run onboarding walks a tour forward and back, skips a step whose target is missing and closes on Escape",
+     "status": "passed",
+     "title": "walks a tour forward and back, skips a step whose target is missing and closes on Escape",
+     "duration": 613.0285000000003,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "First-run onboarding"
+     ],
+     "fullName": "First-run onboarding keeps the seen flags per user and brings everything back on reset",
+     "status": "passed",
+     "title": "keeps the seen flags per user and brings everything back on reset",
+     "duration": 2.2887000000000626,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "First-run onboarding"
+     ],
+     "fullName": "First-run onboarding greets a new player on the dashboard once",
+     "status": "passed",
+     "title": "greets a new player on the dashboard once",
+     "duration": 382.47679999999946,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "First-run onboarding"
+     ],
+     "fullName": "First-run onboarding starts the stage tour only after the session intro, at side choice",
+     "status": "passed",
+     "title": "starts the stage tour only after the session intro, at side choice",
+     "duration": 602.2316999999994,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "First-run onboarding"
+     ],
+     "fullName": "First-run onboarding explains the bars on the first verdict",
+     "status": "passed",
+     "title": "explains the bars on the first verdict",
+     "duration": 131.6884000000009,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "First-run onboarding"
+     ],
+     "fullName": "First-run onboarding closes a page hint for good, until the onboarding is reset",
+     "status": "passed",
+     "title": "closes a page hint for good, until the onboarding is reset",
+     "duration": 68.94610000000102,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045203143,
+   "endTime": 1798045204943.946,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/features/onboarding/onboarding.test.tsx"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "Çalışma Salonu"
+     ],
+     "fullName": "Çalışma Salonu shows the cover without an account, with the source and a login call to action",
+     "status": "passed",
+     "title": "shows the cover without an account, with the source and a login call to action",
+     "duration": 696.9228000000012,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Çalışma Salonu"
+     ],
+     "fullName": "Çalışma Salonu sends a signed-out visitor to the login page, then back to the search",
+     "status": "passed",
+     "title": "sends a signed-out visitor to the login page, then back to the search",
+     "duration": 1739.2305000000015,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Çalışma Salonu"
+     ],
+     "fullName": "Çalışma Salonu shows both sides side by side with names, and saves a card",
+     "status": "passed",
+     "title": "shows both sides side by side with names, and saves a card",
+     "duration": 1131.4232999999986,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Çalışma Salonu"
+     ],
+     "fullName": "Çalışma Salonu copies a quote with its source line",
+     "status": "passed",
+     "title": "copies a quote with its source line",
+     "duration": 1000.9791999999998,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Çalışma Salonu"
+     ],
+     "fullName": "Çalışma Salonu opens the whole speech in a panel that Escape closes",
+     "status": "passed",
+     "title": "opens the whole speech in a panel that Escape closes",
+     "duration": 1190.7788,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Çalışma Salonu"
+     ],
+     "fullName": "Çalışma Salonu shows a friendly message when the archive is down",
+     "status": "passed",
+     "title": "shows a friendly message when the archive is down",
+     "duration": 853.1033000000007,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Çalışma Salonu"
+     ],
+     "fullName": "Çalışma Salonu opens prepared for the game: the topic preset and the curated excerpts by thesis",
+     "status": "passed",
+     "title": "opens prepared for the game: the topic preset and the curated excerpts by thesis",
+     "duration": 1197.2086,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Çalışma Salonu"
+     ],
+     "fullName": "Çalışma Salonu opens the whole speech of a game excerpt, so the quote can be checked",
+     "status": "passed",
+     "title": "opens the whole speech of a game excerpt, so the quote can be checked",
+     "duration": 1564.4814000000006,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Çalışma Salonu"
+     ],
+     "fullName": "Çalışma Salonu filters by legislative term or years and clears every filter at once",
+     "status": "passed",
+     "title": "filters by legislative term or years and clears every filter at once",
+     "duration": 1606.1862,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Çalışma Salonu"
+     ],
+     "fullName": "Çalışma Salonu answers the question above the results, with sources that open the speech",
+     "status": "passed",
+     "title": "answers the question above the results, with sources that open the speech",
+     "duration": 1014.3160000000025,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Çalışma Salonu"
+     ],
+     "fullName": "Çalışma Salonu copies the answer with numbered sources and the source line",
+     "status": "passed",
+     "title": "copies the answer with numbered sources and the source line",
+     "duration": 791.8711999999978,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Çalışma Salonu"
+     ],
+     "fullName": "Çalışma Salonu says so when the passages do not answer the question",
+     "status": "passed",
+     "title": "says so when the passages do not answer the question",
+     "duration": 766.251400000001,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Çalışma Salonu"
+     ],
+     "fullName": "Çalışma Salonu marks sentences that failed the checks",
+     "status": "passed",
+     "title": "marks sentences that failed the checks",
+     "duration": 762.7740999999987,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Çalışma Salonu"
+     ],
+     "fullName": "Çalışma Salonu keeps the results when the answer cannot be written",
+     "status": "passed",
+     "title": "keeps the results when the answer cannot be written",
+     "duration": 820.4634000000005,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045203483,
+   "endTime": 1798045218619.4634,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/features/research/research.test.tsx"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "MetricHistoryChart"
+     ],
+     "fullName": "MetricHistoryChart shows what a single session changed, named by its topic",
+     "status": "passed",
+     "title": "shows what a single session changed, named by its topic",
+     "duration": 644.9168,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "MetricHistoryChart"
+     ],
+     "fullName": "MetricHistoryChart draws a trend per metric from the second session on",
+     "status": "passed",
+     "title": "draws a trend per metric from the second session on",
+     "duration": 220.46230000000014,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "MetricHistoryChart"
+     ],
+     "fullName": "MetricHistoryChart explains that there is nothing to show before a session ends",
+     "status": "passed",
+     "title": "explains that there is nothing to show before a session ends",
+     "duration": 5.5020999999997,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045209967,
+   "endTime": 1798045210837.5022,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/features/results/MetricHistoryChart.test.tsx"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "ResultsPage (#48)"
+     ],
+     "fullName": "ResultsPage (#48) shows the turns of every session, with the judge-quoted turns marked",
+     "status": "passed",
+     "title": "shows the turns of every session, with the judge-quoted turns marked",
+     "duration": 5416.929499999999,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045203312,
+   "endTime": 1798045208728.9294,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/features/results/ResultsPage.test.tsx"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "ProfilePage"
+     ],
+     "fullName": "ProfilePage shows the account",
+     "status": "passed",
+     "title": "shows the account",
+     "duration": 193.27849999999944,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "ProfilePage"
+     ],
+     "fullName": "ProfilePage changes the password and empties the form",
+     "status": "passed",
+     "title": "changes the password and empties the form",
+     "duration": 449.40999999999985,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "ProfilePage"
+     ],
+     "fullName": "ProfilePage checks the new password before sending it",
+     "status": "passed",
+     "title": "checks the new password before sending it",
+     "duration": 275.2677999999996,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "ProfilePage"
+     ],
+     "fullName": "ProfilePage says so when the current password is wrong",
+     "status": "passed",
+     "title": "says so when the current password is wrong",
+     "duration": 89.63000000000011,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "ProfilePage",
+      "username"
+     ],
+     "fullName": "ProfilePage username changes the username",
+     "status": "passed",
+     "title": "changes the username",
+     "duration": 72.04520000000048,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "ProfilePage",
+      "username"
+     ],
+     "fullName": "ProfilePage username checks the username before sending it",
+     "status": "passed",
+     "title": "checks the username before sending it",
+     "duration": 49.01549999999952,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "ProfilePage",
+      "username"
+     ],
+     "fullName": "ProfilePage username cannot save the username the account has",
+     "status": "passed",
+     "title": "cannot save the username the account has",
+     "duration": 46.90300000000025,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "ProfilePage",
+      "username"
+     ],
+     "fullName": "ProfilePage username says so when the username is taken",
+     "status": "passed",
+     "title": "says so when the username is taken",
+     "duration": 72.32160000000022,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "ProfilePage",
+      "delete account"
+     ],
+     "fullName": "ProfilePage delete account deletes the account with the password and goes to the login page",
+     "status": "passed",
+     "title": "deletes the account with the password and goes to the login page",
+     "duration": 144.27320000000054,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "ProfilePage",
+      "delete account"
+     ],
+     "fullName": "ProfilePage delete account needs the confirmation and the password",
+     "status": "passed",
+     "title": "needs the confirmation and the password",
+     "duration": 181.3201999999992,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "ProfilePage",
+      "delete account"
+     ],
+     "fullName": "ProfilePage delete account stays on the page when the password is wrong",
+     "status": "passed",
+     "title": "stays on the page when the password is wrong",
+     "duration": 141.2532999999994,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045202598,
+   "endTime": 1798045204313.2534,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/features/profile/ProfilePage.test.tsx"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "TopicSelectPage"
+     ],
+     "fullName": "TopicSelectPage leaves the topics to the system by default",
+     "status": "passed",
+     "title": "leaves the topics to the system by default",
+     "duration": 680.1886999999997,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "TopicSelectPage"
+     ],
+     "fullName": "TopicSelectPage starts a game with the chosen topics in the order they were chosen",
+     "status": "passed",
+     "title": "starts a game with the chosen topics in the order they were chosen",
+     "duration": 504.09670000000006,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "TopicSelectPage"
+     ],
+     "fullName": "TopicSelectPage allows no more topics than sessions and lets a choice be undone",
+     "status": "passed",
+     "title": "allows no more topics than sessions and lets a choice be undone",
+     "duration": 458.08380000000034,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "TopicSelectPage"
+     ],
+     "fullName": "TopicSelectPage reads a topic without choosing it: the row only opens its positions",
+     "status": "passed",
+     "title": "reads a topic without choosing it: the row only opens its positions",
+     "duration": 213.7998000000007,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "TopicSelectPage"
+     ],
+     "fullName": "TopicSelectPage lets a topic be read even when no more can be chosen",
+     "status": "passed",
+     "title": "lets a topic be read even when no more can be chosen",
+     "duration": 258.5684999999994,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Yeni oyun: görünüm ve sahneye geçiş"
+     ],
+     "fullName": "Yeni oyun: görünüm ve sahneye geçiş preselects the recommended count and updates the summary and the button",
+     "status": "passed",
+     "title": "preselects the recommended count and updates the summary and the button",
+     "duration": 839.8155999999999,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Yeni oyun: görünüm ve sahneye geçiş"
+     ],
+     "fullName": "Yeni oyun: görünüm ve sahneye geçiş lists the agenda openly and reveals both positions of a topic",
+     "status": "passed",
+     "title": "lists the agenda openly and reveals both positions of a topic",
+     "duration": 728.7485000000015,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "Yeni oyun: görünüm ve sahneye geçiş"
+     ],
+     "fullName": "Yeni oyun: görünüm ve sahneye geçiş creates the game and goes to the stage",
+     "status": "passed",
+     "title": "creates the game and goes to the stage",
+     "duration": 1798.7402999999995,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045203615,
+   "endTime": 1798045209098.7402,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/features/topics/TopicSelectPage.test.tsx"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "stage model"
+     ],
+     "fullName": "stage model points the camera at whoever has the floor",
+     "status": "passed",
+     "title": "points the camera at whoever has the floor",
+     "duration": 2.7509999999992942,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "stage model"
+     ],
+     "fullName": "stage model lets the side \"for\" open and alternates turns",
+     "status": "passed",
+     "title": "lets the side \"for\" open and alternates turns",
+     "duration": 1.6768000000001848,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "stage model"
+     ],
+     "fullName": "stage model holds on a long answer longer, within limits",
+     "status": "passed",
+     "title": "holds on a long answer longer, within limits",
+     "duration": 0.43810000000030414,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "stage model"
+     ],
+     "fullName": "stage model lights the share of seats that matches each metric",
+     "status": "passed",
+     "title": "lights the share of seats that matches each metric",
+     "duration": 2.1451999999999316,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045216333,
+   "endTime": 1798045216340.1453,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/features/debate/stage/stageModel.test.ts"
+  },
+  {
+   "assertionResults": [
+    {
+     "ancestorTitles": [
+      "StageVerdict"
+     ],
+     "fullName": "StageVerdict shows the result, the reasoning, the metric bars and the next step",
+     "status": "passed",
+     "title": "shows the result, the reasoning, the metric bars and the next step",
+     "duration": 406.34089999999924,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    },
+    {
+     "ancestorTitles": [
+      "StageVerdict"
+     ],
+     "fullName": "StageVerdict marks only cut quotes",
+     "status": "passed",
+     "title": "marks only cut quotes",
+     "duration": 0.7231000000001586,
+     "failureMessages": [],
+     "meta": {},
+     "tags": [],
+     "benchmarks": []
+    }
+   ],
+   "startTime": 1798045212739,
+   "endTime": 1798045213145.7231,
+   "status": "passed",
+   "message": "",
+   "name": "frontend/src/features/debate/stage/StageVerdict.test.tsx"
+  }
+ ]
+}
