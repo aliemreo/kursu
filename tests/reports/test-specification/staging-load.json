@@ -1,0 +1,66 @@
+{
+ "site": "https://kursu.duckdns.org",
+ "commit": "a55a1a0",
+ "date": "2026-12-22",
+ "visitors, public pages (staging_load.py)": [
+  {
+   "players": 10,
+   "requests": 100,
+   "per_second": 5.0,
+   "p50_ms": 47,
+   "p95_ms": 94,
+   "max_ms": 125,
+   "failed": 0,
+   "stopped_early": false
+  },
+  {
+   "players": 25,
+   "requests": 235,
+   "per_second": 11.8,
+   "p50_ms": 47,
+   "p95_ms": 156,
+   "max_ms": 219,
+   "failed": 0,
+   "stopped_early": false
+  },
+  {
+   "players": 50,
+   "requests": 360,
+   "per_second": 18.0,
+   "p50_ms": 62,
+   "p95_ms": 172,
+   "max_ms": 344,
+   "failed": 0,
+   "stopped_early": false
+  }
+ ],
+ "logged-in players, one account with 34 games; /games, /auth/me, /leaderboard, /topics (from the browser, HTTP/2)": [
+  {
+   "players": 10,
+   "requests": 67,
+   "p50_ms": 70,
+   "p95_ms": 172,
+   "max_ms": 257,
+   "games_p95_ms": 257,
+   "failed": 0
+  },
+  {
+   "players": 25,
+   "requests": 184,
+   "p50_ms": 73,
+   "p95_ms": 193,
+   "max_ms": 390,
+   "games_p95_ms": 327,
+   "failed": 0
+  },
+  {
+   "players": 50,
+   "requests": 343,
+   "p50_ms": 80,
+   "p95_ms": 493,
+   "max_ms": 887,
+   "games_p95_ms": 686,
+   "failed": 0
+  }
+ ]
+}

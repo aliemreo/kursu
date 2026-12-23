@@ -1,0 +1,320 @@
+{
+ "started": "2026-12-22T21:49:43",
+ "results": [
+  {
+   "id": "BB-01",
+   "flow": "UC-01 main",
+   "title": "Register at the lower bounds",
+   "expected": "201, no token, verification email",
+   "actual": "201, no token, link sent",
+   "status": "Passed",
+   "seconds": 0.23
+  },
+  {
+   "id": "BB-02",
+   "flow": "UC-01 A2",
+   "title": "Username length and characters",
+   "expected": "30 accepted; 2, 31, space, ı refused",
+   "actual": "[201, 422, 422, 422, 422]",
+   "status": "Passed",
+   "seconds": 0.16
+  },
+  {
+   "id": "BB-03",
+   "flow": "UC-01 A2",
+   "title": "New password rule",
+   "expected": "7 with a digit accepted; 6, or no digit, refused",
+   "actual": "[201, 422, 422]",
+   "status": "Passed",
+   "seconds": 0.14
+  },
+  {
+   "id": "BB-04",
+   "flow": "UC-01 A1",
+   "title": "Taken username or email; malformed email",
+   "expected": "409, 409, 422",
+   "actual": "[409, 409, 422]",
+   "status": "Passed",
+   "seconds": 0.16
+  },
+  {
+   "id": "BB-05",
+   "flow": "UC-02 main",
+   "title": "Log in before and after verification",
+   "expected": "403 EMAIL_NOT_VERIFIED, then 200 with a token",
+   "actual": "403 EMAIL_NOT_VERIFIED, then 200 with a token",
+   "status": "Passed",
+   "seconds": 0.42
+  },
+  {
+   "id": "BB-06",
+   "flow": "UC-02 A1",
+   "title": "Wrong password and unknown email",
+   "expected": "The same 401 for both",
+   "actual": "401 twice, identical bodies",
+   "status": "Passed",
+   "seconds": 0.45
+  },
+  {
+   "id": "BB-07",
+   "flow": "UC-02 A2",
+   "title": "Use a token after logging out",
+   "expected": "401",
+   "actual": "401 NOT_AUTHENTICATED",
+   "status": "Passed",
+   "seconds": 0.31
+  },
+  {
+   "id": "BB-08",
+   "flow": "UC-02 E1",
+   "title": "Expired token during a game",
+   "expected": "401; the game resumes unchanged",
+   "actual": "401 NOT_AUTHENTICATED; game unchanged",
+   "status": "Passed",
+   "seconds": 0.5
+  },
+  {
+   "id": "BB-09",
+   "flow": "Account (ADR 0019)",
+   "title": "Password reset link used twice",
+   "expected": "204, then 400",
+   "actual": "204, then 400 INVALID_RESET_TOKEN; old token and password refused",
+   "status": "Passed",
+   "seconds": 0.94
+  },
+  {
+   "id": "BB-10",
+   "flow": "UC-03 main",
+   "title": "Start games with 1 and 5 sessions",
+   "expected": "Different topics, every metric 50, catalog version stored",
+   "actual": "1 and 5 different topics, metrics 50, catalog 4.0",
+   "status": "Passed",
+   "seconds": 0.36
+  },
+  {
+   "id": "BB-11",
+   "flow": "UC-03 A2",
+   "title": "Session count outside 1-5 or not a whole number",
+   "expected": "422, no game",
+   "actual": "[422, 422, 422, 422, 422], no game",
+   "status": "Passed",
+   "seconds": 0.33
+  },
+  {
+   "id": "BB-12",
+   "flow": "UC-03 main",
+   "title": "Chosen topics, valid and invalid",
+   "expected": "Valid list kept in order; repeated, unknown or wrong length 422",
+   "actual": "order kept; 422 INVALID_TOPICS three times",
+   "status": "Passed",
+   "seconds": 0.36
+  },
+  {
+   "id": "BB-13",
+   "flow": "UC-03 A1",
+   "title": "Start a game while another is unfinished",
+   "expected": "Refused; the unfinished game is offered (RS v2.0)",
+   "actual": "201: a second unfinished game is created",
+   "status": "Failed",
+   "seconds": 0.42
+  },
+  {
+   "id": "BB-14",
+   "flow": "UC-04 main",
+   "title": "Debate three rounds on the 'for' side",
+   "expected": "Six alternating turns, then awaiting_evaluation",
+   "actual": "player, opponent x3; awaiting_evaluation",
+   "status": "Passed",
+   "seconds": 0.44
+  },
+  {
+   "id": "BB-15",
+   "flow": "UC-04 A1",
+   "title": "Choose 'against'",
+   "expected": "The opponent opens; the player closes",
+   "actual": "opponent, player x3",
+   "status": "Passed",
+   "seconds": 0.42
+  },
+  {
+   "id": "BB-16",
+   "flow": "UC-04 step 1",
+   "title": "Invalid side; side chosen twice",
+   "expected": "422; 409 SIDE_ALREADY_CHOSEN",
+   "actual": "422; 409 SIDE_ALREADY_CHOSEN",
+   "status": "Passed",
+   "seconds": 0.33
+  },
+  {
+   "id": "BB-17",
+   "flow": "UC-04 main",
+   "title": "Turn text of 1 and 4000 characters",
+   "expected": "Both stored",
+   "actual": "201, 201; lengths 1 and 4000",
+   "status": "Passed",
+   "seconds": 0.41
+  },
+  {
+   "id": "BB-18",
+   "flow": "UC-04 A2",
+   "title": "Empty, blank and 4001-character text",
+   "expected": "422; nothing stored",
+   "actual": "[422, 422, 422]; no turn stored",
+   "status": "Passed",
+   "seconds": 0.41
+  },
+  {
+   "id": "BB-19",
+   "flow": "UC-04 A3",
+   "title": "The same turn sent twice",
+   "expected": "201, then 200; stored once",
+   "actual": "201, 200; one player turn",
+   "status": "Passed",
+   "seconds": 0.39
+  },
+  {
+   "id": "BB-20",
+   "flow": "UC-04 E2",
+   "title": "Player turn while the opponent is due; turn after the end",
+   "expected": "409 twice",
+   "actual": "409 NOT_YOUR_TURN; 409 SESSION_NOT_ACTIVE",
+   "status": "Passed",
+   "seconds": 0.47
+  },
+  {
+   "id": "BB-21",
+   "flow": "UC-04 E1",
+   "title": "Opponent model fails, then recovers",
+   "expected": "503; the player's turn kept, no opponent turn; the retry succeeds",
+   "actual": "503 OPPONENT_UNAVAILABLE; turn kept; retry 201",
+   "status": "Passed",
+   "seconds": 1.97
+  },
+  {
+   "id": "BB-22",
+   "flow": "UC-04 step 4",
+   "title": "Streamed opponent reply",
+   "expected": "delta events, then done with the stored turn",
+   "actual": "16 delta, done; stored text identical",
+   "status": "Passed",
+   "seconds": 0.34
+  },
+  {
+   "id": "BB-23",
+   "flow": "UC-05 main, UC-06 main",
+   "title": "Evaluate the first of two sessions",
+   "expected": "Full verdict within the limits; metrics applied; session 2 opens",
+   "actual": "full; 6 metrics changed, all match the history; session 2 open",
+   "status": "Passed",
+   "seconds": 0.62
+  },
+  {
+   "id": "BB-24",
+   "flow": "UC-05 pre-condition, UC-06 E1",
+   "title": "Evaluate too early; evaluate twice",
+   "expected": "409; the same verdict, applied once",
+   "actual": "409 SESSION_NOT_ACTIVE; verdict, score and metrics identical",
+   "status": "Passed",
+   "seconds": 0.62
+  },
+  {
+   "id": "BB-25",
+   "flow": "UC-05 E1, UC-07 A1",
+   "title": "Judge cites a turn that does not exist, then recovers",
+   "expected": "503 and evaluation_failed; metrics unchanged; the retry succeeds",
+   "actual": "503 EVALUATION_FAILED; metrics unchanged; retry 200",
+   "status": "Passed",
+   "seconds": 1.48
+  },
+  {
+   "id": "BB-26",
+   "flow": "UC-05 E2, UC-06 A1, UC-07 A2",
+   "title": "Judge proposes a change over the limit",
+   "expected": "Narrative-only; no country metric changes; reason kept",
+   "actual": "narrative_only; only debate performance moved; reason stored",
+   "status": "Passed",
+   "seconds": 1.73
+  },
+  {
+   "id": "BB-27",
+   "flow": "UC-05 A1",
+   "title": "Judge chooses 'other'",
+   "expected": "Narrative-only; no country metric changes",
+   "actual": "narrative_only; only debate performance moved",
+   "status": "Passed",
+   "seconds": 1.73
+  },
+  {
+   "id": "BB-28",
+   "flow": "UC-06 step 4, UC-07 main",
+   "title": "Finish a two-session game",
+   "expected": "Final score by the formula; results list both sessions; too early 409",
+   "actual": "409 GAME_NOT_FINISHED; score 54.7 matches; 2 sessions",
+   "status": "Passed",
+   "seconds": 0.67
+  },
+  {
+   "id": "BB-29",
+   "flow": "UC-08 A1, A2",
+   "title": "Leaderboard before any finished game",
+   "expected": "Empty list; own entry null",
+   "actual": "entries [], me null",
+   "status": "Passed",
+   "seconds": 0.44
+  },
+  {
+   "id": "BB-30",
+   "flow": "UC-06 A2, UC-08 main",
+   "title": "A better and then a worse game",
+   "expected": "The best score stays; only rank, username and score, also without a login",
+   "actual": "best 52.3 kept after 44.9; three fields; limit 0 and 101 refused",
+   "status": "Passed",
+   "seconds": 0.77
+  },
+  {
+   "id": "BB-31",
+   "flow": "UC-09 main, A1, A2",
+   "title": "Resume after the server restarts",
+   "expected": "Same session, turns and metrics; pending reply and evaluation still possible",
+   "actual": "state identical after the restart; reply 201, evaluation 200",
+   "status": "Passed",
+   "seconds": 5.0
+  },
+  {
+   "id": "BB-32",
+   "flow": "UC-09 E1",
+   "title": "Another player's game",
+   "expected": "404 for every request; the game is unchanged",
+   "actual": "6 requests, all 404; unchanged",
+   "status": "Passed",
+   "seconds": 0.72
+  },
+  {
+   "id": "BB-33",
+   "flow": "Games (ADR 0024)",
+   "title": "Name and delete games",
+   "expected": "60 characters accepted, 61 refused; unfinished deleted, finished kept",
+   "actual": "200, 422, 204, 404; 409 GAME_FINISHED",
+   "status": "Passed",
+   "seconds": 0.77
+  },
+  {
+   "id": "BB-34",
+   "flow": "Study room (ADR 0012)",
+   "title": "Search text of 2, 3, 300 and 301 characters; no login",
+   "expected": "Refused, accepted, accepted, refused; 401 without a login",
+   "actual": "[422, 200, 200, 422]; 401",
+   "status": "Passed",
+   "seconds": 0.41
+  },
+  {
+   "id": "BB-35",
+   "flow": "UC-12 A1",
+   "title": "Health on the mock and on the model configuration",
+   "expected": "ok, version and the active providers of each",
+   "actual": "ok; mock/mock and openai-compatible/openai-compatible",
+   "status": "Passed",
+   "seconds": 0.02
+  }
+ ]
+}

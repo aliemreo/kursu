@@ -16,6 +16,7 @@ tests/
     db/             Migrations match the models, have a single head and can be rolled back
     config/         Where the backend reads its settings from (backend/.env)
   judge/            The judge evaluation (WBS-4.6): labelled debates, thresholds, reports
+  reports/          Evidence of the Test Specification: results of its test runs and the scripts
 ```
 
 `judge/` is not run by pytest: it evaluates the real judge with paid model calls. See
