@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     # How long a request waits for a free connection; short, so that an overloaded server fails
     # a request quickly instead of making it wait half a minute (ADR 0025).
     database_pool_timeout_seconds: PositiveFloat = 5
+    # How long opening a new connection may take, per address of the database host. Without it a
+    # request waits for minutes when the host does not answer. The driver uses at least 2.
+    database_connect_timeout_seconds: PositiveInt = 5
     llm_provider: str = "mock"
     # Overrides llm_provider for the judge, so that a real judge can run with the mock opponent.
     judge_provider: str = ""

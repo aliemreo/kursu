@@ -4480,6 +4480,18 @@ body:has(.debate--stage) .site-footer {
   color: rgba(244, 239, 229, 0.7);
 }
 
+.composer--glass .composer__motion {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: rgba(244, 239, 229, 0.9);
+}
+
+.composer--glass .composer__motion strong {
+  color: var(--gold-light);
+  font-weight: 600;
+}
+
 .composer--glass .composer__thesis {
   margin: 0;
   padding-left: 10px;

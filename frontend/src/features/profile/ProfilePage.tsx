@@ -8,6 +8,7 @@ import { toUserMessage } from '../../lib/errors';
 import { formatDate } from '../../lib/labels';
 import {
   PASSWORD_HINT,
+  USERNAME_HINT,
   validatePasswordChange,
   validateUsername,
   type FieldErrors,
@@ -106,7 +107,7 @@ function AccountSection({ user }: { user: User }) {
             setDone(false);
           }}
           error={fieldError}
-          hint="Sıralamada görünen ad. Girişte e-postanızı kullanırsınız."
+          hint={`Sıralamada görünen ad; girişte e-postanızı kullanırsınız. ${USERNAME_HINT}`}
           disabled={submitting}
         />
         <Button

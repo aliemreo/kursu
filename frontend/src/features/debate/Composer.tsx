@@ -14,6 +14,8 @@ interface ComposerProps {
   side: Side | null;
   /** Oyuncunun savunduğu tez. */
   thesis?: string;
+  /** Tartışılan önerge: yazarken sahne başlığında gizlidir, bu yüzden burada durur. */
+  motion?: string;
   /** Oturumdaki konuşma sırası (1'den) ve yeri: "Açılış", "2. tur", "Kapanış". */
   turnNumber: number;
   turnRole: string;
@@ -76,6 +78,7 @@ export function Composer({
   maxLength,
   side,
   thesis,
+  motion,
   turnNumber,
   turnRole,
   maxRounds,
@@ -170,6 +173,11 @@ export function Composer({
           </span>
         </header>
 
+        {motion && (
+          <p className="composer__motion">
+            <strong>Önerge:</strong> {motion}
+          </p>
+        )}
         {thesis && <p className="composer__thesis">{thesis}</p>}
 
         <div className={cx('composer__rounds', remaining === 1 && 'is-last')}>

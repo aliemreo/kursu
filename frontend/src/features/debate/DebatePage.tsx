@@ -349,6 +349,7 @@ export function DebatePage() {
         maxLength={maxTurnLength}
         side={playerSide}
         thesis={playerSide ? session.topic.positions[playerSide] : undefined}
+        motion={session.topic.motion}
         turnNumber={turnIndex + 1}
         turnRole={turnRole(turnIndex, session.max_rounds * 2)}
         maxRounds={session.max_rounds}

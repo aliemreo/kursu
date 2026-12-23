@@ -46,11 +46,9 @@ export function AppLayout() {
             <NavLink to="/calisma" data-tour="nav-study">
               Çalışma Salonu
             </NavLink>
-            {user && (
-              <NavLink to="/leaderboard" data-tour="nav-leaderboard">
-                Sıralama
-              </NavLink>
-            )}
+            <NavLink to="/leaderboard" data-tour="nav-leaderboard">
+              Sıralama
+            </NavLink>
           </nav>
 
           {!user && !isLoading && (
