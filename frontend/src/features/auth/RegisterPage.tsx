@@ -7,6 +7,7 @@ import { Input } from '../../components/ui/Input';
 import { toUserMessage } from '../../lib/errors';
 import {
   PASSWORD_HINT,
+  USERNAME_HINT,
   validateRegister,
   type FieldErrors,
   type RegisterField,
@@ -109,7 +110,7 @@ export function RegisterPage() {
         <Input
           label="Kullanıcı adı"
           autoComplete="username"
-          hint="Sıralamada görünür. 3-30 karakter: harf, rakam, _ ve ."
+          hint={`Sıralamada görünür. ${USERNAME_HINT}`}
           value={values.username}
           onChange={updateField('username')}
           error={fieldErrors.username}

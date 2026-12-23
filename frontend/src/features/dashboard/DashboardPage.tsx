@@ -129,12 +129,20 @@ export function DashboardPage() {
 
 /** Yarım kalan en son oyun: panelin tek ve belirgin birincil eylemi. */
 function ResumeCard({ game, number }: { game: GameSummary; number: number }) {
+  // Oyun listesi konuyu taşımaz; bekleyen oturumun konusu oyunun kendisinden gelir. Gelmezse kart
+  // konusuz da işe yarar.
+  const { data } = useAsync(() => api.getGame(game.id), [game.id]);
+  const topic = data?.sessions[game.current_session - 1]?.topic.title;
+
   return (
     <Reveal delay={250} className="resume-card">
       <p className="eyebrow eyebrow--gold">Yarım kalan oyun</p>
       <h2 className="resume-card__title">
         {gameName(game, number)}
-        <span>{game.current_session}. oturum sizi bekliyor</span>
+        <span>
+          {game.current_session}. oturum sizi bekliyor
+          {topic && `: ${topic}`}
+        </span>
       </h2>
       <ProgressBar
         value={game.completed_sessions}

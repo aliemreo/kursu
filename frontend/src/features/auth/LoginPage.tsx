@@ -52,7 +52,8 @@ export function LoginPage() {
       subtitle="Münazaralarınıza kaldığınız yerden devam edin."
       footer={
         <>
-          Hesabınız yok mu? <Link to="/register">Kayıt olun</Link>
+          Hesabınız yok mu? <Link to="/register">Kayıt olun</Link> ya da{' '}
+          <Link to="/leaderboard">sıralamaya göz atın</Link>
         </>
       }
     >

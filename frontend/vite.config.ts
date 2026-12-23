@@ -28,5 +28,8 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     css: false,
+    // The mock API answers every call after 300 ms, so a test that plays whole games needs 3-5 s;
+    // Vitest's default limit of 5 s failed on a busy machine (#48).
+    testTimeout: 15_000,
   },
 });

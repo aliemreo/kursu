@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, ERROR_MESSAGES } from '../../lib/errors';
 import { api } from '../../services';
-import type { GameSummary } from '../../types/api';
+import type { Game, GameSummary } from '../../types/api';
 import { DashboardPage } from './DashboardPage';
 
 vi.mock('../auth/AuthContext', () => ({
@@ -52,6 +52,26 @@ describe('DashboardPage game list', () => {
     // The unfinished game is listed too, so it can be renamed or deleted.
     const active = screen.getByRole('region', { name: 'Devam eden oyunlar' });
     expect(within(active).getByRole('heading', { name: 'Oyun 3', level: 3 })).toBeInTheDocument();
+  });
+
+  it('names the topic of the unfinished game on its card', async () => {
+    const topic = (title: string) => ({ topic: { title } });
+    vi.spyOn(api, 'getGame').mockResolvedValue({
+      ...summary('3', 'active'),
+      sessions: [topic('Okul yemeği'), topic('Yenilenebilir enerji')],
+    } as unknown as Game);
+    await renderPage();
+
+    expect(await screen.findByText('2. oturum sizi bekliyor: Yenilenebilir enerji')).toBeInTheDocument();
+    expect(api.getGame).toHaveBeenCalledWith('3');
+  });
+
+  it('keeps the card without a topic when the game cannot be loaded', async () => {
+    vi.spyOn(api, 'getGame').mockRejectedValue(new ApiError(503, 'SERVER_BUSY', 'meşgul'));
+    await renderPage();
+
+    expect(screen.getByText('2. oturum sizi bekliyor')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Kaldığınız yerden devam edin' })).toBeInTheDocument();
   });
 
   it('renames a finished game', async () => {

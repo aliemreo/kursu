@@ -39,8 +39,9 @@ export default function App() {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-        {/* Çalışma Salonu kapağı herkese açık; arama ve kartlar giriş ister. */}
+        {/* Sıralama (UC-08) ve Çalışma Salonu kapağı herkese açık; arama ve kartlar giriş ister. */}
         <Route element={<AppLayout />}>
+          <Route path="leaderboard" element={<LeaderboardPage />} />
           <Route path="calisma" element={<StudyCoverPage />} />
         </Route>
 
@@ -50,7 +51,6 @@ export default function App() {
             <Route path="games/new" element={<TopicSelectPage />} />
             <Route path="games/:gameId" element={<DebatePage />} />
             <Route path="games/:gameId/results" element={<ResultsPage />} />
-            <Route path="leaderboard" element={<LeaderboardPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="calisma/ara" element={<StudyResultsPage />} />
             <Route path="calisma/kartlar" element={<StudyCardsPage />} />
