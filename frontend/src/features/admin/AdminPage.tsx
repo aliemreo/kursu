@@ -1,18 +1,34 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { EmptyState } from '../../components/ui/EmptyState';
-import { RevealTitle } from '../../components/ui/Reveal';
 import { ErrorState, LoadingState } from '../../components/ui/StateViews';
 import { useAsync } from '../../hooks/useAsync';
 import { cx } from '../../lib/cx';
+import { toUserMessage } from '../../lib/errors';
 import { api } from '../../services';
-import type { AdminStats, Latency, MinuteStats, NameCount, RequestKind } from '../../types/api';
+import type { AdminStats, NameCount, RequestKind, RouteStats } from '../../types/api';
 import { useAuth } from '../auth/AuthContext';
+import { LatencyScale, LatencyStrip, Meter, Sparkline, TimeChart, type Tone } from './charts';
+import {
+  TARGET_P95_MS,
+  cpuTone,
+  errorTone,
+  healthChecks,
+  minuteTimeline,
+  p95Points,
+  p95Tone,
+  requestPoints,
+  usageTone,
+  worst,
+  type Check,
+} from './health';
 
-/** Panel bu aralıkla yenilenir. */
+export { TARGET_P95_MS, p95Tone };
+
+/** Panel bu aralıkla yenilenir; sekme arka plandayken yenilenmez. */
 export const REFRESH_MS = 15_000;
-/** NFR-11: model çağırmayan isteklerin %95'i 1 sn içinde. */
-export const TARGET_P95_MS = 1000;
+/** Sayfa açıkken biriken anlık değerler (CPU, çevrimiçi): 15 sn'de bir, en fazla 30 dk. */
+const HISTORY_POINTS = 120;
 
 const KIND_LABELS: Record<RequestKind, string> = {
   ordinary: 'Normal',
@@ -82,11 +98,13 @@ const CLICK_LABELS: Record<string, string> = {
 };
 
 const number = (value: number) => value.toLocaleString('tr-TR');
+const decimal = (value: number, digits = 1) => value.toLocaleString('tr-TR', { maximumFractionDigits: digits });
 
-/** 850 → "850 ms", 12400 → "12,4 sn"; ölçüm yoksa "–". */
+/** 6,8 → "6,8 ms", 850 → "850 ms", 12400 → "12,4 sn"; ölçüm yoksa "–". */
 export function formatMs(ms: number | null | undefined): string {
   if (ms === null || ms === undefined) return '–';
   if (ms >= 1000) return `${(ms / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} sn`;
+  if (ms < 10) return `${ms.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} ms`;
   return `${Math.round(ms).toLocaleString('tr-TR')} ms`;
 }
 
@@ -95,89 +113,119 @@ function percent(part: number, whole: number): string {
   return `%${((100 * part) / whole).toLocaleString('tr-TR', { maximumFractionDigits: 1 })}`;
 }
 
-type Tone = 'ok' | 'warn' | 'bad' | undefined;
-
-export function p95Tone(ms: number | null): Tone {
-  if (ms === null) return undefined;
-  if (ms > TARGET_P95_MS) return 'bad';
-  return ms > TARGET_P95_MS / 2 ? 'warn' : 'ok';
+/** İki an arası: "45 dk", "3 sa 12 dk", "2 gün 4 sa". */
+function duration(fromIso: string, toIso: string): string {
+  const minutes = Math.max(0, Math.round((Date.parse(toIso) - Date.parse(fromIso)) / 60_000));
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  if (days) return `${days} gün ${hours} sa`;
+  if (hours) return `${hours} sa ${minutes % 60} dk`;
+  return `${minutes} dk`;
 }
 
-function Tile({ label, value, note, tone }: { label: string; value: string; note?: string; tone?: Tone }) {
+const clockTime = (iso: string) => new Date(iso).toLocaleTimeString('tr-TR');
+
+/** "a · b · c", ölçülmeyen (null) parçalar atlanır. */
+const facts = (...parts: (string | null | false)[]) => parts.filter(Boolean).join(' · ');
+
+const TONE_WORDS = { ok: 'Yolunda', warn: 'Dikkat', bad: 'Sorun' } as const;
+
+/** Durum hiçbir yerde yalnızca renkle anlatılmaz: simge + (ekran okuyucuya) sözcük. */
+function StatusIcon({ tone }: { tone: Check['tone'] }) {
+  return (
+    <span className={cx('status-icon', `status-icon--${tone}`)}>
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        {tone === 'ok' && <path d="M4 8.5l2.6 2.5L12 5.5" />}
+        {tone === 'warn' && <path d="M8 4.2v4.6M8 11.3v.2" />}
+        {tone === 'bad' && <path d="M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6" />}
+      </svg>
+      <span className="visually-hidden">{TONE_WORDS[tone]}</span>
+    </span>
+  );
+}
+
+function Tile({
+  label,
+  value,
+  note,
+  tone,
+  trend,
+}: {
+  label: string;
+  value: string;
+  note?: ReactNode;
+  tone?: Tone;
+  trend?: number[];
+}) {
   return (
     <div className={cx('admin-tile', tone && `admin-tile--${tone}`)}>
-      <span className="admin-tile__label">{label}</span>
+      <span className="admin-tile__label">
+        {tone && <StatusIcon tone={tone} />}
+        {label}
+      </span>
       <strong className="admin-tile__value">{value}</strong>
       {note && <span className="admin-tile__note">{note}</span>}
+      {trend && trend.length >= 2 && (
+        <span className="admin-tile__trend">
+          <Sparkline values={trend} />
+        </span>
+      )}
     </div>
   );
 }
 
-function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+function Section({
+  title,
+  note,
+  actions,
+  children,
+  className,
+}: {
+  title: string;
+  note?: ReactNode;
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <section className="admin-section" aria-label={title}>
+    <section className={cx('admin-section', className)} aria-label={title}>
       <header className="admin-section__head">
-        <h2>{title}</h2>
-        {note && <p className="muted">{note}</p>}
+        <div>
+          <h2>{title}</h2>
+          {note && <p className="muted">{note}</p>}
+        </div>
+        {actions}
       </header>
       {children}
     </section>
   );
 }
 
-function MinuteBars({
-  rows,
-  value,
-  label,
-  format,
-  target,
-}: {
-  rows: MinuteStats[];
-  value: (row: MinuteStats) => number | null;
-  label: string;
-  format: (v: number) => string;
-  target?: number;
-}) {
-  const values = rows.map(value);
-  const peak = Math.max(1, ...values.map((v) => v ?? 0));
-  // Hedef çizgisi ancak değerler ona yaklaşınca çizilir; yoksa çubuklar ezilirdi.
-  const showTarget = target !== undefined && peak >= target / 2;
-  const top = showTarget ? Math.max(peak, target) : peak;
-  const width = 600;
-  const height = 110;
-  const step = rows.length ? width / rows.length : width;
+function StatusBar({ checks }: { checks: Check[] }) {
+  const overall = worst(checks);
+  const flagged = checks.filter((c) => c.tone !== 'ok').length;
+  const headline =
+    overall === 'ok'
+      ? 'Her şey yolunda'
+      : overall === 'bad'
+        ? `${checks.filter((c) => c.tone === 'bad').length} sorun var`
+        : `${flagged} konu dikkat istiyor`;
   return (
-    <figure className="admin-chart">
-      <figcaption>
-        {label} <span className="muted">· en yüksek {format(peak)}</span>
-      </figcaption>
-      {rows.length === 0 ? (
-        <p className="muted">Bu aralıkta istek yok.</p>
-      ) : (
-        <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} preserveAspectRatio="none">
-          {values.map((v, i) => {
-            const h = v ? Math.max(2, (v / top) * (height - 6)) : 0;
-            return (
-              <rect key={rows[i].minute} x={i * step + 1} y={height - h} width={Math.max(1, step - 2)} height={h}>
-                <title>
-                  {new Date(rows[i].minute).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}:{' '}
-                  {v === null ? '–' : format(v)}
-                </title>
-              </rect>
-            );
-          })}
-          {showTarget && (
-            <line
-              className="admin-chart__target"
-              x1={0}
-              x2={width}
-              y1={height - (target / top) * (height - 6)}
-              y2={height - (target / top) * (height - 6)}
-            />
-          )}
-        </svg>
-      )}
-    </figure>
+    <section className={cx('admin-status', `admin-status--${overall}`)} aria-label="Genel durum">
+      <p className="admin-status__headline">
+        <StatusIcon tone={overall} />
+        <strong>{headline}</strong>
+      </p>
+      <ul className="admin-checks">
+        {checks.map((c) => (
+          <li key={c.id} className={cx('admin-check', `admin-check--${c.tone}`)}>
+            <StatusIcon tone={c.tone} />
+            <span className="admin-check__label">{c.label}</span>
+            <span className="admin-check__detail">{c.detail}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -207,21 +255,141 @@ function Ranking({ title, rows, labels }: { title: string; rows: NameCount[]; la
   );
 }
 
-function latencyNote(latency: Latency): string {
-  return `${number(latency.count)} istek · p50 ${formatMs(latency.p50_ms)} · 5xx ${number(latency.errors)}`;
+const KIND_ORDER: RequestKind[] = ['ordinary', 'model', 'search', 'admin'];
+const KIND_NOTES: Record<RequestKind, string> = {
+  ordinary: `hedef: p95 ≤ ${formatMs(TARGET_P95_MS)} (NFR-11)`,
+  model: 'model yanıtını bekler, hedef dışı',
+  search: 'Çalışma Salonu araması',
+  admin: 'bu panelin kendi istekleri, toplamlara katılmaz',
+};
+
+function RouteTable({ routes }: { routes: RouteStats[] }) {
+  const groups = KIND_ORDER.map((kind) => ({
+    kind,
+    rows: routes.filter((r) => r.kind === kind).sort((a, b) => (b.p95_ms ?? -1) - (a.p95_ms ?? -1)),
+  })).filter((g) => g.rows.length > 0);
+
+  return (
+    <div className="admin-table-wrap">
+      <table className="admin-table admin-table--latency">
+        <caption className="visually-hidden">Endpoint'lerin süreleri, türe göre, en yavaştan</caption>
+        <thead>
+          <tr>
+            <th scope="col">Endpoint</th>
+            <th scope="col">İstek</th>
+            <th scope="col">5xx</th>
+            <th scope="col">4xx</th>
+            <th scope="col" className="admin-table__strip">
+              <span className="visually-hidden">Süre dağılımı</span>
+              <LatencyScale format={formatMs} />
+            </th>
+            <th scope="col">p50</th>
+            <th scope="col">p95</th>
+            <th scope="col">p99</th>
+          </tr>
+        </thead>
+        {groups.map((g) => (
+          <tbody key={g.kind}>
+            <tr className="admin-table__group">
+              <th scope="rowgroup" colSpan={8}>
+                {KIND_LABELS[g.kind]} <span className="muted">· {KIND_NOTES[g.kind]}</span>
+              </th>
+            </tr>
+            {g.rows.map((r) => {
+              const tone = g.kind === 'ordinary' ? p95Tone(r.p95_ms) : undefined;
+              return (
+                <tr key={`${r.method} ${r.route}`}>
+                  <td className="admin-table__route">
+                    <code>{`${r.method} ${r.route}`}</code>
+                  </td>
+                  <td>{number(r.count)}</td>
+                  <td className={cx(r.errors > 0 && 'admin-table__bad')}>{number(r.errors)}</td>
+                  <td>{number(r.client_errors)}</td>
+                  <td className="admin-table__strip">
+                    <LatencyStrip
+                      p50={r.p50_ms}
+                      p95={r.p95_ms}
+                      p99={r.p99_ms}
+                      target={g.kind === 'ordinary' ? TARGET_P95_MS : undefined}
+                      tone={tone === 'bad' ? 'bad' : undefined}
+                    />
+                  </td>
+                  <td>{formatMs(r.p50_ms)}</td>
+                  <td className={cx(tone === 'bad' && 'admin-table__bad')}>{formatMs(r.p95_ms)}</td>
+                  <td>{formatMs(r.p99_ms)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        ))}
+        {groups.length === 0 && (
+          <tbody>
+            <tr>
+              <td colSpan={8} className="muted">
+                Bu aralıkta istek yok.
+              </td>
+            </tr>
+          </tbody>
+        )}
+      </table>
+    </div>
+  );
 }
 
-function Dashboard({ stats, topicTitles }: { stats: AdminStats; topicTitles: Map<string, string> }) {
+function StripLegend({ target }: { target?: boolean }) {
+  return (
+    <p className="strip-legend muted">
+      <span className="strip-legend__p50" aria-hidden="true" /> p50
+      <span className="strip-legend__range" aria-hidden="true" /> p50–p95
+      <span className="strip-legend__p99" aria-hidden="true" /> p99
+      {target && (
+        <>
+          <span className="strip-legend__target" aria-hidden="true" /> {formatMs(TARGET_P95_MS)} hedefi (normal
+          istekler)
+        </>
+      )}
+      <span className="strip-legend__note">· ölçek logaritmik</span>
+    </p>
+  );
+}
+
+interface Snapshot {
+  at: string;
+  cpu: number | null;
+  online: number;
+}
+
+function Dashboard({
+  stats,
+  history,
+  topicTitles,
+}: {
+  stats: AdminStats;
+  history: Snapshot[];
+  topicTitles: Map<string, string>;
+}) {
   const [period, setPeriod] = useState<'today' | 'last_7_days'>('today');
   const { users, games, funnel, requests, server, database } = stats;
+
   const counted = requests.routes.filter((r) => r.kind !== 'admin');
   const total = counted.reduce((n, r) => n + r.count, 0);
   const errors = counted.reduce((n, r) => n + r.errors, 0);
+  const timeline = minuteTimeline(requests.per_minute, stats.window_minutes, stats.generated_at);
+  const reqPoints = requestPoints(timeline);
+  const latPoints = p95Points(timeline);
+  const perMinute = reqPoints.map((p) => p.value ?? 0);
+  const peakRequests = Math.max(0, ...perMinute);
+  const measuredP95 = latPoints.flatMap((p) => (p.value === null ? [] : [p.value]));
+  const peakP95 = measuredP95.length ? Math.max(...measuredP95) : null;
+  const checks = healthChecks(stats, formatMs);
+
   const memoryUsed =
     server.memory_total_mb !== null && server.memory_available_mb !== null
       ? server.memory_total_mb - server.memory_available_mb
       : null;
-  const routes = [...requests.routes].sort((a, b) => (b.p95_ms ?? -1) - (a.p95_ms ?? -1));
+  const diskUsed = server.disk_total_gb - server.disk_free_gb;
+  const freeRatio = server.disk_free_gb / server.disk_total_gb;
+  const cpuTrend = history.flatMap((h) => (h.cpu === null ? [] : [h.cpu]));
   const steps: [string, number][] = [
     ['Kayıt oldu', funnel.registered],
     ['E-postasını doğruladı', funnel.verified],
@@ -230,198 +398,271 @@ function Dashboard({ stats, topicTitles }: { stats: AdminStats; topicTitles: Map
     ['Oyun bitirdi', funnel.finished_game],
   ];
   const ui = stats.ui[period];
+  const load =
+    server.load_1m === null
+      ? null
+      : `yük ${[server.load_1m, server.load_5m, server.load_15m].map((v) => (v === null ? '–' : decimal(v, 2))).join(' / ')}`;
 
   return (
     <>
+      <StatusBar checks={checks} />
+
       <div className="admin-tiles">
-        <Tile label="Çevrimiçi" value={number(users.online)} note="son 5 dakikada istek atan" />
-        <Tile label="Oynayan" value={number(users.playing)} note="son 10 dakikada tur yazan" />
+        <Tile
+          label="Çevrimiçi"
+          value={number(users.online)}
+          note={`son 5 dk · ${number(users.playing)} oynuyor (son 10 dk tur yazan)`}
+          trend={history.length >= 2 ? history.map((h) => h.online) : undefined}
+        />
+        <Tile
+          label={`İstek, son ${stats.window_minutes} dk`}
+          value={number(total)}
+          note={`dakikada en çok ${number(peakRequests)}`}
+          trend={perMinute}
+        />
         <Tile
           label="Normal istek p95"
           value={formatMs(requests.ordinary.p95_ms)}
-          note={`hedef ${formatMs(TARGET_P95_MS)} (NFR-11)`}
+          note={`hedef ${formatMs(TARGET_P95_MS)} (NFR-11) · p50 ${formatMs(requests.ordinary.p50_ms)}`}
           tone={p95Tone(requests.ordinary.p95_ms)}
+          trend={measuredP95.length >= 2 ? measuredP95 : undefined}
         />
         <Tile
           label="Sunucu hatası (5xx)"
           value={percent(errors, total)}
           note={`${number(errors)} / ${number(total)} istek`}
-          tone={errors ? 'warn' : total ? 'ok' : undefined}
+          tone={errorTone(errors, total)}
         />
         <Tile
-          label="CPU"
-          value={server.cpu_percent === null ? '–' : `%${server.cpu_percent.toLocaleString('tr-TR')}`}
-          note={`${server.cpu_count} çekirdek · yük ${server.load_1m ?? '–'}`}
-          tone={server.cpu_percent === null ? undefined : server.cpu_percent > 85 ? 'bad' : server.cpu_percent > 60 ? 'warn' : 'ok'}
-        />
-        <Tile
-          label="Bellek"
-          value={memoryUsed === null ? '–' : `${number(Math.round(memoryUsed))} MB`}
-          note={server.memory_total_mb === null ? 'yalnızca Linux' : `toplam ${number(Math.round(server.memory_total_mb))} MB`}
-        />
-        <Tile
-          label="Disk boş"
-          value={`${server.disk_free_gb.toLocaleString('tr-TR')} GB`}
-          note={`toplam ${server.disk_total_gb.toLocaleString('tr-TR')} GB`}
-          tone={server.disk_free_gb / server.disk_total_gb < 0.15 ? 'bad' : 'ok'}
-        />
-        <Tile
-          label="Veritabanı yanıtı"
-          value={formatMs(database.ping_ms)}
-          note={
-            database.pool_size === null
-              ? database.dialect
-              : `havuz ${database.pool_checked_out}/${database.pool_size} kullanımda`
-          }
-          tone={database.ping_ms > 200 ? 'warn' : 'ok'}
+          label="Model bekleyen p95"
+          value={formatMs(requests.model.p95_ms)}
+          note={`${number(requests.model.count)} istek · p50 ${formatMs(requests.model.p50_ms)}`}
         />
       </div>
 
-      <Section title="İstekler" note={`Son ${stats.window_minutes} dakika, panelin kendi istekleri hariç.`}>
-        <div className="admin-tiles admin-tiles--compact">
-          <Tile label="Normal" value={formatMs(requests.ordinary.p95_ms)} note={latencyNote(requests.ordinary)} />
-          <Tile label="Model bekleyen" value={formatMs(requests.model.p95_ms)} note={latencyNote(requests.model)} />
-          <Tile label="Çalışma Salonu araması" value={formatMs(requests.search.p95_ms)} note={latencyNote(requests.search)} />
-        </div>
+      <Section title="Trafik" note={`Son ${stats.window_minutes} dakika, dakika dakika; panelin kendi istekleri hariç.`}>
         <div className="admin-charts">
-          <MinuteBars rows={requests.per_minute} value={(r) => r.requests} label="Dakikada istek" format={number} />
-          <MinuteBars
-            rows={requests.per_minute}
-            value={(r) => r.ordinary_p95_ms}
-            label="Normal isteklerin p95'i"
-            format={formatMs}
-            target={TARGET_P95_MS}
+          <TimeChart
+            title="Dakikada istek"
+            summary={`en yüksek ${number(peakRequests)} / dk`}
+            points={reqPoints}
+            kind="columns"
+            format={number}
+            valueLabel="istek"
           />
-        </div>
-        <div className="admin-table-wrap">
-          <table className="admin-table">
-            <caption className="visually-hidden">Endpoint'ler, en yavaştan</caption>
-            <thead>
-              <tr>
-                <th scope="col">Endpoint</th>
-                <th scope="col">Tür</th>
-                <th scope="col">İstek</th>
-                <th scope="col">5xx</th>
-                <th scope="col">4xx</th>
-                <th scope="col">p50</th>
-                <th scope="col">p95</th>
-                <th scope="col">p99</th>
-              </tr>
-            </thead>
-            <tbody>
-              {routes.map((r) => (
-                <tr key={`${r.method} ${r.route}`}>
-                  <td className="admin-table__route">
-                    <code>
-                      {r.method} {r.route}
-                    </code>
-                  </td>
-                  <td>{KIND_LABELS[r.kind]}</td>
-                  <td>{number(r.count)}</td>
-                  <td className={cx(r.errors > 0 && 'admin-table__bad')}>{number(r.errors)}</td>
-                  <td>{number(r.client_errors)}</td>
-                  <td>{formatMs(r.p50_ms)}</td>
-                  <td className={cx(r.kind === 'ordinary' && p95Tone(r.p95_ms) === 'bad' && 'admin-table__bad')}>
-                    {formatMs(r.p95_ms)}
-                  </td>
-                  <td>{formatMs(r.p99_ms)}</td>
-                </tr>
-              ))}
-              {routes.length === 0 && (
-                <tr>
-                  <td colSpan={8} className="muted">
-                    Bu aralıkta istek yok.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+          <TimeChart
+            title="Normal isteklerin p95'i"
+            summary={
+              peakP95 === null
+                ? 'ölçüm yok'
+                : peakP95 < TARGET_P95_MS / 2
+                  ? `en yüksek ${formatMs(peakP95)} · ${formatMs(TARGET_P95_MS)} hedefinin çok altında`
+                  : `en yüksek ${formatMs(peakP95)}`
+            }
+            points={latPoints}
+            kind="line"
+            format={formatMs}
+            valueLabel="p95"
+            target={{ value: TARGET_P95_MS, label: 'hedef' }}
+          />
         </div>
       </Section>
 
-      <div className="admin-columns">
-        <Section title="Model çağrıları" note="Deneme başına süre; başarısızlar zaman aşımı ve hatalardır.">
-          <table className="admin-table">
+      <Section title="İstek süreleri" note="Endpoint başına, türe göre gruplu ve en yavaştan.">
+        <RouteTable routes={requests.routes} />
+        <StripLegend target />
+      </Section>
+
+      <Section title="Model çağrıları" note="Deneme başına süre; başarısızlar zaman aşımı ve hatalardır.">
+        <div className="admin-table-wrap">
+          <table className="admin-table admin-table--latency">
             <thead>
               <tr>
                 <th scope="col">Çağrı</th>
                 <th scope="col">Sayı</th>
                 <th scope="col">Başarısız</th>
+                <th scope="col" className="admin-table__strip">
+                  <span className="visually-hidden">Süre dağılımı</span>
+                  <LatencyScale format={formatMs} />
+                </th>
                 <th scope="col">p50</th>
                 <th scope="col">p95</th>
               </tr>
             </thead>
             <tbody>
-              {stats.models.map((m) => (
-                <tr key={m.kind}>
-                  <td>{MODEL_LABELS[m.kind] ?? m.kind}</td>
-                  <td>{number(m.count)}</td>
-                  <td className={cx(m.failures > 0 && 'admin-table__bad')}>{number(m.failures)}</td>
-                  <td>{formatMs(m.p50_ms)}</td>
-                  <td>{formatMs(m.p95_ms)}</td>
-                </tr>
-              ))}
+              {[...stats.models]
+                .sort((a, b) => (b.p95_ms ?? -1) - (a.p95_ms ?? -1))
+                .map((m) => (
+                  <tr key={m.kind}>
+                    <td>{MODEL_LABELS[m.kind] ?? m.kind}</td>
+                    <td>{number(m.count)}</td>
+                    <td className={cx(m.failures > 0 && 'admin-table__bad')}>{number(m.failures)}</td>
+                    <td className="admin-table__strip">
+                      <LatencyStrip p50={m.p50_ms} p95={m.p95_ms} />
+                    </td>
+                    <td>{formatMs(m.p50_ms)}</td>
+                    <td>{formatMs(m.p95_ms)}</td>
+                  </tr>
+                ))}
               {stats.models.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="muted">
+                  <td colSpan={6} className="muted">
                     Bu aralıkta model çağrısı yok.
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
+        </div>
+        <StripLegend />
+      </Section>
+
+      <div className="admin-columns">
+        <Section title="Kaynaklar" note="Anlık değerler; CPU eğrisi bu sayfa açıkken toplanır.">
+          <div className="meters">
+            <Meter
+              label="CPU"
+              value={server.cpu_percent}
+              max={100}
+              display={server.cpu_percent === null ? '–' : `%${decimal(server.cpu_percent)}`}
+              tone={cpuTone(server.cpu_percent)}
+              note={
+                <>
+                  {facts(`${server.cpu_count} çekirdek`, load)}
+                  {cpuTrend.length >= 2 && (
+                    <span className="meter__trend">
+                      <Sparkline values={cpuTrend} />
+                    </span>
+                  )}
+                </>
+              }
+            />
+            <Meter
+              label="Bellek"
+              value={memoryUsed}
+              max={server.memory_total_mb}
+              display={
+                memoryUsed === null || server.memory_total_mb === null
+                  ? '–'
+                  : `${number(Math.round(memoryUsed))} / ${number(Math.round(server.memory_total_mb))} MB`
+              }
+              tone={usageTone(memoryUsed, server.memory_total_mb)}
+              note={
+                server.memory_total_mb === null
+                  ? 'yalnızca Linux’ta ölçülür'
+                  : facts(
+                      server.process_memory_mb !== null &&
+                        `backend süreci ${number(Math.round(server.process_memory_mb))} MB`,
+                      server.swap_used_mb !== null && `swap ${number(Math.round(server.swap_used_mb))} MB`,
+                    )
+              }
+            />
+            <Meter
+              label="Disk"
+              value={diskUsed}
+              max={server.disk_total_gb}
+              display={`${decimal(diskUsed)} / ${decimal(server.disk_total_gb)} GB`}
+              tone={freeRatio < 0.15 ? 'bad' : freeRatio < 0.25 ? 'warn' : 'ok'}
+              note={`${decimal(server.disk_free_gb)} GB boş`}
+            />
+            <Meter
+              label={`Veritabanı havuzu (${database.dialect})`}
+              value={database.pool_checked_out}
+              max={database.pool_size}
+              display={
+                database.pool_size === null ? '–' : `${database.pool_checked_out ?? 0} / ${database.pool_size}`
+              }
+              tone={database.ping_ms > 200 ? 'warn' : 'ok'}
+              note={facts(
+                `yanıt ${formatMs(database.ping_ms)}`,
+                database.connections !== null && `${database.connections} açık bağlantı`,
+                database.pool_overflow !== null && `taşma ${database.pool_overflow}`,
+                database.size_mb !== null && `${decimal(database.size_mb)} MB`,
+              )}
+            />
+          </div>
+
         </Section>
 
-        <Section title="Kapasite" note="Meşgul: süreç başladığından beri 503 SERVER_BUSY ile dönen istek (ADR 0025).">
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th scope="col">Kapı</th>
-                <th scope="col">Kullanımda</th>
-                <th scope="col">Bekleyen</th>
-                <th scope="col">Meşgul</th>
-              </tr>
-            </thead>
-            <tbody>
-              {stats.capacity.map((g) => (
-                <tr key={g.kind}>
-                  <td>{GATE_LABELS[g.kind] ?? g.kind}</td>
-                  <td>
-                    {g.in_use} / {g.limit}
-                  </td>
-                  <td>
-                    {g.waiting} / {g.max_waiting}
-                  </td>
-                  <td className={cx(g.busy > 0 && 'admin-table__bad')}>{number(g.busy)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <Section
+          title="Kapasite"
+          note="Aynı anda çalışan işler. Meşgul: süreç başladığından beri 503 SERVER_BUSY dönen istek (ADR 0025)."
+        >
+          <div className="meters">
+            {stats.capacity.map((g) => (
+              <Meter
+                key={g.kind}
+                label={GATE_LABELS[g.kind] ?? g.kind}
+                value={g.in_use}
+                max={g.limit}
+                display={`${g.in_use} / ${g.limit}`}
+                tone={
+                  g.max_waiting > 0 && g.waiting >= g.max_waiting
+                    ? 'bad'
+                    : g.busy > 0 || g.in_use >= g.limit
+                      ? 'warn'
+                      : 'ok'
+                }
+                note={`kuyruk ${g.waiting} / ${g.max_waiting} · ${number(g.busy)} meşgul`}
+              />
+            ))}
+          </div>
         </Section>
       </div>
 
-      <Section title="Oyunlar" note="Veritabanından; deploy'da sıfırlanmaz.">
-        <div className="admin-tiles admin-tiles--compact">
-          <Tile label="Başlayan (24 saat)" value={number(games.started_24h)} />
-          <Tile label="Biten (24 saat)" value={number(games.finished_24h)} />
-          <Tile label="Son 1 saatte aktif" value={number(games.active_1h)} />
-          <Tile label="Hakem kararı (24 saat)" value={number(games.verdicts_24h)} note={`yalnız anlatı ${games.narrative_only_24h} · inceleme ${games.needs_review_24h}`} />
-          <Tile label="Değerlendirme bekleyen" value={number(games.waiting_for_evaluation)} />
-          <Tile
-            label="Değerlendirmesi başarısız"
-            value={number(games.evaluation_failed)}
-            tone={games.evaluation_failed > 0 ? 'warn' : undefined}
-          />
-          <Tile
-            label="Ortalama oyun"
-            value={games.average_game_minutes === null ? '–' : `${games.average_game_minutes.toLocaleString('tr-TR')} dk`}
-            note="son 30 günde bitenler"
-          />
-          <Tile label="Hesaplar" value={number(users.total)} note={`${number(users.registered_24h)} yeni (24 saat)`} />
-        </div>
+      <Section title="Oyunlar ve oyuncular" note="Veritabanından; deploy'da sıfırlanmaz.">
+        <dl className="admin-stats">
+          <div>
+            <dt>Başlayan oyun (24 saat)</dt>
+            <dd>{number(games.started_24h)}</dd>
+          </div>
+          <div>
+            <dt>Biten oyun (24 saat)</dt>
+            <dd>{number(games.finished_24h)}</dd>
+          </div>
+          <div>
+            <dt>Son 1 saatte aktif</dt>
+            <dd>{number(games.active_1h)}</dd>
+          </div>
+          <div>
+            <dt>Hakem kararı (24 saat)</dt>
+            <dd>
+              {number(games.verdicts_24h)}
+              <small>
+                yalnız anlatı {games.narrative_only_24h} · inceleme {games.needs_review_24h}
+              </small>
+            </dd>
+          </div>
+          <div>
+            <dt>Değerlendirme bekleyen</dt>
+            <dd>{number(games.waiting_for_evaluation)}</dd>
+          </div>
+          <div className={cx(games.evaluation_failed > 0 && 'is-warn')}>
+            <dt>Değerlendirmesi başarısız</dt>
+            <dd>
+              {games.evaluation_failed > 0 && <StatusIcon tone="warn" />}
+              {number(games.evaluation_failed)}
+            </dd>
+          </div>
+          <div>
+            <dt>Ortalama oyun</dt>
+            <dd>
+              {games.average_game_minutes === null ? '–' : `${decimal(games.average_game_minutes)} dk`}
+              <small>son 30 günde bitenler</small>
+            </dd>
+          </div>
+          <div>
+            <dt>Hesap</dt>
+            <dd>
+              {number(users.total)}
+              <small>{number(users.registered_24h)} yeni (24 saat)</small>
+            </dd>
+          </div>
+        </dl>
         <div className="admin-columns">
           <div className="admin-funnel">
             <h3>Huni</h3>
+            <p className="muted admin-subnote">Tüm zamanlar; kayıt olanların yüzdesi.</p>
             <ol>
               {steps.map(([label, count]) => (
                 <li key={label}>
@@ -444,40 +685,24 @@ function Dashboard({ stats, topicTitles }: { stats: AdminStats; topicTitles: Map
         </div>
       </Section>
 
-      <Section title="Sayfalar ve butonlar" note="Ad başına günlük toplam; kim olduğu tutulmaz.">
-        <div className="admin-toggle" role="group" aria-label="Dönem">
-          <button type="button" aria-pressed={period === 'today'} onClick={() => setPeriod('today')}>
-            Bugün
-          </button>
-          <button type="button" aria-pressed={period === 'last_7_days'} onClick={() => setPeriod('last_7_days')}>
-            Son 7 gün
-          </button>
-        </div>
+      <Section
+        title="Sayfalar ve butonlar"
+        note="Ad başına günlük toplam; kim olduğu tutulmaz."
+        actions={
+          <div className="admin-toggle" role="group" aria-label="Dönem">
+            <button type="button" aria-pressed={period === 'today'} onClick={() => setPeriod('today')}>
+              Bugün
+            </button>
+            <button type="button" aria-pressed={period === 'last_7_days'} onClick={() => setPeriod('last_7_days')}>
+              Son 7 gün
+            </button>
+          </div>
+        }
+      >
         <div className="admin-columns">
           <Ranking title="En çok açılan sayfalar" rows={ui.pages} labels={PAGE_LABELS} />
           <Ranking title="En çok tıklanan butonlar" rows={ui.clicks} labels={CLICK_LABELS} />
         </div>
-      </Section>
-
-      <Section title="Sunucu ve veritabanı">
-        <dl className="admin-facts">
-          <dt>Yük ortalaması (1 / 5 / 15 dk)</dt>
-          <dd>
-            {server.load_1m ?? '–'} / {server.load_5m ?? '–'} / {server.load_15m ?? '–'}
-          </dd>
-          <dt>Swap kullanımı</dt>
-          <dd>{server.swap_used_mb === null ? '–' : `${number(Math.round(server.swap_used_mb))} MB`}</dd>
-          <dt>Backend süreci belleği</dt>
-          <dd>{server.process_memory_mb === null ? '–' : `${number(Math.round(server.process_memory_mb))} MB`}</dd>
-          <dt>Veritabanı</dt>
-          <dd>{database.dialect}</dd>
-          <dt>Açık bağlantı</dt>
-          <dd>{database.connections ?? '–'}</dd>
-          <dt>Havuz taşması</dt>
-          <dd>{database.pool_overflow ?? '–'}</dd>
-          <dt>Veritabanı boyutu</dt>
-          <dd>{database.size_mb === null ? '–' : `${database.size_mb.toLocaleString('tr-TR')} MB`}</dd>
-        </dl>
       </Section>
     </>
   );
@@ -487,21 +712,49 @@ function Dashboard({ stats, topicTitles }: { stats: AdminStats; topicTitles: Map
 export default function AdminPage() {
   const { user } = useAuth();
   const isAdmin = Boolean(user?.is_admin);
-  const { data, error, loading, reload } = useAsync(
-    () => (isAdmin ? api.getAdminStats() : Promise.resolve(null)),
-    [isAdmin],
-  );
+  const [stats, setStats] = useState<AdminStats | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [history, setHistory] = useState<Snapshot[]>([]);
+  const [attempt, setAttempt] = useState(0);
   const topics = useAsync(() => (isAdmin ? api.listTopics() : Promise.resolve([])), [isAdmin]);
   const topicTitles = useMemo(
     () => new Map((topics.data ?? []).map((t) => [t.id, t.title] as [string, string])),
     [topics.data],
   );
 
+  // Yenileme başarısız olursa son iyi sayılar ekranda kalır; üstte bir uyarı çıkar.
   useEffect(() => {
     if (!isAdmin) return undefined;
-    const timer = window.setInterval(reload, REFRESH_MS);
+    let active = true;
+    api
+      .getAdminStats()
+      .then((next) => {
+        if (!active) return;
+        setStats(next);
+        setError(null);
+        setHistory((list) =>
+          list.length && list[list.length - 1].at === next.generated_at
+            ? list
+            : [...list, { at: next.generated_at, cpu: next.server.cpu_percent, online: next.users.online }].slice(
+                -HISTORY_POINTS,
+              ),
+        );
+      })
+      .catch((err: unknown) => {
+        if (active) setError(toUserMessage(err));
+      });
+    return () => {
+      active = false;
+    };
+  }, [isAdmin, attempt]);
+
+  useEffect(() => {
+    if (!isAdmin) return undefined;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setAttempt((n) => n + 1);
+    }, REFRESH_MS);
     return () => window.clearInterval(timer);
-  }, [isAdmin, reload]);
+  }, [isAdmin]);
 
   if (!isAdmin) {
     return (
@@ -517,27 +770,44 @@ export default function AdminPage() {
     );
   }
 
+  const reload = () => setAttempt((n) => n + 1);
+
   return (
     <div className="page admin">
-      <section className="admin__band bleed surface-dark chamber-band chamber-band--plain" aria-labelledby="admin-title">
-        <div className="admin__head">
-          <p className="eyebrow eyebrow--gold">Yönetim</p>
-          <RevealTitle id="admin-title" className="display" text="Sunucu ve oyun durumu" />
-          <p className="lead">
-            {data
-              ? `Süreç ${new Date(data.started_at).toLocaleString('tr-TR')} başladı · ${new Date(
-                  data.generated_at,
-                ).toLocaleTimeString('tr-TR')} itibarıyla · ${REFRESH_MS / 1000} sn'de bir yenilenir`
-              : 'İstekler, oyunlar, sunucu ve sayfa kullanımı.'}
-          </p>
+      <header className="admin__head">
+        <div>
+          <p className="eyebrow">Yönetim</p>
+          <h1 id="admin-title" className="admin__title">
+            Sistem durumu
+          </h1>
         </div>
-      </section>
+        <div className="admin__meta">
+          {stats && (
+            <p>
+              <span className={cx('live', error && 'live--stale')}>
+                <i aria-hidden="true" />
+                {error ? 'Yenilenemedi' : 'Canlı'}
+              </span>
+              <span>Son güncelleme {clockTime(stats.generated_at)}</span>
+              <span>Süreç {duration(stats.started_at, stats.generated_at)} önce başladı</span>
+              <span>{REFRESH_MS / 1000} sn'de bir yenilenir</span>
+            </p>
+          )}
+          <button type="button" className="btn btn--secondary btn--sm" onClick={reload}>
+            Şimdi yenile
+          </button>
+        </div>
+      </header>
 
-      <div className="admin__body">
-        {!data && loading && <LoadingState label="Sayılar yükleniyor…" />}
-        {error && <ErrorState message={error} onRetry={reload} />}
-        {data && <Dashboard stats={data} topicTitles={topicTitles} />}
-      </div>
+      {!stats && !error && <LoadingState label="Sayılar yükleniyor…" />}
+      {!stats && error && <ErrorState message={error} onRetry={reload} />}
+      {stats && error && (
+        <p className="admin-stale" role="alert">
+          <StatusIcon tone="warn" />
+          Son yenileme başarısız: {error} Aşağıdaki sayılar {clockTime(stats.generated_at)} itibarıyla.
+        </p>
+      )}
+      {stats && <Dashboard stats={stats} history={history} topicTitles={topicTitles} />}
     </div>
   );
 }
