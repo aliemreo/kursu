@@ -59,12 +59,13 @@ VERDICT_FIELDS = f"""\
 position leads to in this fictional country. Call the sides "lehte taraf" and "aleyhte taraf". \
 Name no real party or politician. If a side had turns that were too short (fewer than five \
 words), incoherent or insulting, say in one of these sentences that this counted against it. \
-Describe the winner's own position, not the motion. If "against" won, the motion is NOT adopted: \
-do not describe what the motion would have caused. What you say must agree with "metric_effects" \
-for the winner's side: never say that a metric under "-" improves or gets relief, or that one \
-under "+" gets worse. Compare with the country as it is today, not with the losing side's \
-proposal: a "-" for "budget" means the policy costs public money, even if it is cheaper than \
-that proposal.
+Describe only the winner's own proposal, as it was defended, as a policy that starts today: what \
+it does, what it improves and what it costs. When "against" won, that is its alternative, never \
+the motion: do not write what the motion would have caused, that it was rejected, or what \
+rejecting it saves. Follow "metric_effects" for the winner's side: metrics under "+" get better, \
+metrics under "-" get worse. If "budget" is under "-", say that the policy costs public money; \
+never say that the budget is relieved, protected or spared a burden, even if the other side's \
+proposal would cost more.
 - "categories": an object with exactly the keys of "category_options", no other key. Each \
 value is an object with "choice", the listed option that best describes the winner's policy as \
 debated, and "explanation". The options of "main_benefit" and "main_cost" are the metrics \

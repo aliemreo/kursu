@@ -267,11 +267,12 @@ def test_both_verdict_prompts_tie_the_narrative_to_the_metric_effects(server: Fa
     assert server.system(0) != server.system(1)
     for call in (0, 1):
         for rule in (
-            "Describe the winner's own position, not the motion.",
-            'If "against" won, the motion is NOT adopted',
-            'must agree with "metric_effects" for the winner\'s side',
-            'never say that a metric under "-" improves or gets relief',
-            "Compare with the country as it is today, not with the losing side's proposal",
+            "Describe only the winner's own proposal, as it was defended",
+            'When "against" won, that is its alternative, never the motion',
+            "that it was rejected, or what rejecting it saves",
+            'Follow "metric_effects" for the winner\'s side',
+            'If "budget" is under "-", say that the policy costs public money',
+            "never say that the budget is relieved, protected or spared a burden",
         ):
             assert rule in server.system(call)
         # The rule refers to this field, so the model must get it with both prompts.
