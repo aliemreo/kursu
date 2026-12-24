@@ -6553,6 +6553,14 @@ button.answer__cite:hover,
   outline-color: var(--gold-deep);
 }
 
+/* main, giriş animasyonu (.page-enter, opacity, fill both) yüzünden kendi yığın bağlamıdır; düğmenin
+ * z-index'i onun dışına çıkamaz ve DOM'da sonra gelen altbilgi (.surface-dark, position: relative)
+ * düğmenin üstüne çizilir. Yalnızca bu düğmenin olduğu sayfada main'i altbilginin üstüne al
+ * (main bir flex öğesi: z-index position olmadan da işler; başlık 30, konuşma paneli 60 üstte kalır). */
+.main:has(.study-return) {
+  z-index: 1;
+}
+
 @media print {
   .study-return {
     display: none;
