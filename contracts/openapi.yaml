@@ -1316,8 +1316,9 @@ components:
         rejection_reason:
           type: [string, "null"]
           description: >
-            Why the stage 2 proposal was rejected, for display; null when it was applied or
-            stage 2 was skipped
+            Why stage 2 gave no usable proposal, as an English diagnostic text for the team. It
+            must not be shown to players; clients show their own message when it is set. Null
+            when the proposal was applied or stage 2 was skipped
         adopted_side:
           $ref: "#/components/schemas/Side"
           description: The winning side, whose policy is adopted

@@ -3,6 +3,7 @@ import { cx } from '../../../lib/cx';
 import {
   CATEGORY_LABELS,
   CHOICE_LABELS,
+  REJECTED_CHANGES_NOTE,
   RESULT_KIND_LABELS,
   SIDE_LABELS,
   VICTORY_LABELS,
@@ -95,9 +96,7 @@ export function StageVerdict({ verdict, topicTitle, playerSide, metrics, next }:
               Kabul edilen politika: {SIDE_LABELS[verdict.adopted_side]}
             </span>
           </p>
-          {verdict.rejection_reason && (
-            <p className="sverdict__note">Öneri uygulanmadı: {verdict.rejection_reason}</p>
-          )}
+          {verdict.rejection_reason && <p className="sverdict__note">{REJECTED_CHANGES_NOTE}</p>}
           <ul className="sverdict__bars" aria-label="Metrik değişimleri" data-tour="verdict-bars">
             {country.map((change, i) => (
               <DeltaBar key={change.metric_id} change={change} range={range(change.metric_id)} index={i} />

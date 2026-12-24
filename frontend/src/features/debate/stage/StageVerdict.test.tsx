@@ -66,6 +66,24 @@ describe('StageVerdict', () => {
     expect(screen.getByRole('button', { name: 'Sonraki oturuma geç' })).toBeInTheDocument();
   });
 
+  it('shows a Turkish sentence, not the English rejection reason', () => {
+    const reason = "Change -1.0 for 'budget' goes against the 'for' side's policy: propose 0 or less";
+    const { container } = render(
+      <StageVerdict
+        verdict={{ ...VERDICT, result_kind: 'narrative_only', rejection_reason: reason }}
+        topicTitle="Yenilenebilir enerji"
+        playerSide="for"
+        metrics={METRICS}
+        next={{ note: '', action: null }}
+      />,
+    );
+    expect(
+      screen.getByText('Hakem geçerli bir metrik değişimi öneremedi; ülke metrikleri bu oturumda değişmedi.'),
+    ).toBeInTheDocument();
+    expect(container).not.toHaveTextContent(reason);
+    expect(container).not.toHaveTextContent('Öneri uygulanmadı');
+  });
+
   it('marks only cut quotes', () => {
     expect(tidyQuote('Tam bir cümle.')).toBe('Tam bir cümle.');
     expect(tidyQuote('«Alıntı»')).toBe('«Alıntı»');
