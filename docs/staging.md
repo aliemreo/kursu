@@ -31,7 +31,7 @@ Services on the server (`docker-compose.yml` with `docker-compose.staging.yml`):
 | backend (FastAPI) | `/api` through Nginx | Port 8000 listens only on the server's 127.0.0.1 (API docs through an SSH tunnel). |
 | kursu-research | only from the backend | Study room search; answers 503 until its data bundle is in `rag/serve`. |
 
-The database is Neon (`DATABASE_URL`); the opponent model runs on Modal and the judge on Gemini.
+The database is Neon (`DATABASE_URL`); the opponent model runs on Modal and the judge on DeepSeek.
 Nothing secret is in the repository: the server's `backend/.env` holds the settings and keys.
 
 ## One-time setup
@@ -68,7 +68,7 @@ committed. Start from `backend/.env.example`; the staging values:
 | `MAIL_BACKEND` | `smtp`, with `SMTP_*` and `MAIL_FROM`. The backend does not start with `console` outside development. |
 | `FRONTEND_BASE_URL` | `https://kursu.duckdns.org`, so that the verification and password reset links open staging |
 | `OPPONENT_*` | The Modal v8 deployment (see the comments in `backend/.env.example`) |
-| `JUDGE_PROVIDER`, `LLM_BASE_URL`, `LLM_API_KEY`, `JUDGE_MODEL` | Gemini |
+| `JUDGE_PROVIDER`, `LLM_BASE_URL`, `LLM_API_KEY`, `JUDGE_MODEL` | DeepSeek (ADR 0016) |
 | `RESEARCH_PROVIDER`, `RESEARCH_BASE_URL` | `http` and `http://kursu-research:8092` once the bundle is in `rag/serve`; `mock` until then |
 | `RESEARCH_ANSWER_*` | DeepSeek (ADR 0013) |
 
