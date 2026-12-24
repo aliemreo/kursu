@@ -10,7 +10,7 @@ import { DebateStage } from '../debate/DebateStage';
 import { setIntroState } from '../debate/stage/SessionIntro';
 import { isSeen, markSeen, resetOnboarding, setOnboardingEnabled } from './onboardingStorage';
 import { PageHint } from './PageHint';
-import { Tour } from './Tour';
+import { cardStyle, Tour } from './Tour';
 
 const current: { user: User | null } = { user: null };
 
@@ -187,5 +187,24 @@ describe('First-run onboarding', () => {
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
     act(() => resetOnboarding('u-ayse'));
     expect(screen.getByRole('note', { name: 'İpucu' })).toBeInTheDocument();
+  });
+});
+
+describe('Tour card placement', () => {
+  it('keeps a tall card on screen: beside a tall panel instead of running off the bottom', () => {
+    // A tester's screen (1600×870): the metrics panel on the right, its card ~340 px tall. The card
+    // used to be placed under the panel on a 210 px estimate and its buttons fell off the screen.
+    vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1600);
+    vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(870);
+    const panel = { top: 96, bottom: 551, left: 1200, right: 1562, width: 362, height: 455 } as DOMRect;
+
+    const style = cardStyle(panel, 340);
+    expect(style.left).toBe(1200 - 8 - 12 - 360);
+    expect(style.top).toBeGreaterThanOrEqual(16);
+    expect((style.top as number) + 340).toBeLessThanOrEqual(870 - 16);
+
+    // A short card still goes under the panel when it fits there.
+    expect(cardStyle(panel, 150)).toMatchObject({ top: 551 + 8 + 12 });
+    vi.restoreAllMocks();
   });
 });

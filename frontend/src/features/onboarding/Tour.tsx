@@ -24,7 +24,7 @@ const PAD = 8;
 const GAP = 12;
 const EDGE = 16;
 const CARD_WIDTH = 360;
-/** Kartın altta ya da üstte sığması için gereken en az yükseklik. */
+/** Kart ölçülene kadar varsayılan yüksekliği; sonra gerçek yüksekliği kullanılır. */
 const CARD_SPACE = 210;
 
 const selector = (target: string) => `[data-tour="${target}"]`;
@@ -43,6 +43,7 @@ export function Tour({ steps, label, onClose }: TourProps) {
   const [list, setList] = useState<TourStep[] | null>(null);
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
+  const [cardHeight, setCardHeight] = useState(CARD_SPACE);
   const cardRef = useRef<HTMLDivElement>(null);
   const returnTo = useRef<Element | null>(null);
 
@@ -80,6 +81,13 @@ export function Tour({ steps, label, onClose }: TourProps) {
       window.removeEventListener('scroll', measure, true);
     };
   }, [step]);
+
+  // Kartın yüksekliği metne göre değişir (göstergeler adımı uzundur); yerleşim gerçek yüksekliğe
+  // göre yapılır, yoksa kart ekranın altından taşar. Genişlik konumdan bağımsız: ölçüm döngüye girmez.
+  useLayoutEffect(() => {
+    const height = cardRef.current?.offsetHeight;
+    if (height && height !== cardHeight) setCardHeight(height);
+  }, [step, rect, cardHeight]);
 
   useEffect(() => {
     cardRef.current?.focus();
@@ -122,7 +130,7 @@ export function Tour({ steps, label, onClose }: TourProps) {
       <div
         ref={cardRef}
         className={rect ? 'tour__card' : 'tour__card tour__card--center'}
-        style={rect ? cardStyle(rect) : undefined}
+        style={rect ? cardStyle(rect, cardHeight) : undefined}
         role="dialog"
         aria-modal="true"
         aria-label={label}
@@ -175,16 +183,17 @@ function spotStyle(rect: DOMRect): CSSProperties {
 
 /**
  * Kart, hedefin altına sığarsa altına, yoksa üstüne; uzun bir hedefte (ör. göstergeler paneli)
- * yanına; hiçbiri olmazsa ekranın altına.
+ * yanına; hiçbiri olmazsa ekranın altına. `height` kartın ölçülen yüksekliğidir.
  */
-function cardStyle(rect: DOMRect): CSSProperties {
+export function cardStyle(rect: DOMRect, height: number): CSSProperties {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const width = Math.min(CARD_WIDTH, vw - 2 * EDGE);
   const left = Math.min(Math.max(rect.left, EDGE), vw - width - EDGE);
-  if (vh - rect.bottom - PAD >= CARD_SPACE) return { top: rect.bottom + PAD + GAP, left, width };
-  if (rect.top - PAD >= CARD_SPACE) return { bottom: vh - rect.top + PAD + GAP, left, width };
-  const top = Math.min(Math.max(rect.top, EDGE), vh - CARD_SPACE - EDGE);
+  const space = height + GAP + EDGE;
+  if (vh - rect.bottom - PAD >= space) return { top: rect.bottom + PAD + GAP, left, width };
+  if (rect.top - PAD >= space) return { bottom: vh - rect.top + PAD + GAP, left, width };
+  const top = Math.max(Math.min(rect.top, vh - height - EDGE), EDGE);
   if (rect.left - PAD - GAP - EDGE >= width) return { top, left: rect.left - PAD - GAP - width, width };
   if (vw - rect.right - PAD - GAP - EDGE >= width) return { top, left: rect.right + PAD + GAP, width };
   return { bottom: EDGE, left, width };
