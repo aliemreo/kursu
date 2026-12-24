@@ -1,9 +1,9 @@
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { Canvas, advance, useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { SceneProps } from './FlatScene';
-import { buildSeats, isLit, type CameraShot } from './stageModel';
+import { buildSeats, createFrameGate, isLit, type CameraShot } from './stageModel';
 import { prefersReducedMotion } from './useStage3D';
 
 /*
@@ -28,6 +28,18 @@ const PODIUM_Z = 2.6;
 const JUDGE_Z = 0.2;
 
 const rowRadius = (row: number) => ROW_R0 + row * ROW_STEP;
+
+/** Hareketli sahne saniyede en fazla bu kadar kare çizer; 144–240 Hz ekranlar daha fazlasını istemez. */
+const MAX_FPS = 60;
+/** Tuvalin piksel bütçesi (1920 × 1080): yüksek DPI ya da büyük ekranda çözünürlük buna iner. */
+const PIXEL_BUDGET = 1920 * 1080;
+
+/** Piksel oranı: cihazınki (en çok 1,5), tuval bütçeyi aşıyorsa bütçeye sığan oran; 0,75'ten aşağı inmez. */
+function budgetDpr(width: number, height: number) {
+  const device = Math.min(window.devicePixelRatio || 1, 1.5);
+  const fit = Math.sqrt(PIXEL_BUDGET / Math.max(1, width * height));
+  return Math.max(0.75, Math.min(device, fit));
+}
 
 interface Pose {
   pos: [number, number, number];
@@ -86,15 +98,22 @@ export default function HallScene3D({
 }: SceneProps) {
   const palette = useMemo(readPalette, []);
   const reduced = useMemo(prefersReducedMotion, []);
+  // Piksel oranının tek sahibi: Canvas her yeniden çizimde dpr'ını uygular, PixelBudget bunu günceller.
+  const [dpr, setDpr] = useState(() => budgetDpr(window.innerWidth, window.innerHeight));
 
   return (
     <div className="dstage__scene dstage__scene--3d" aria-hidden="true">
+      {/* Az hareket isteniyorsa yalnızca değişince çizilir; yoksa FrameCap en fazla MAX_FPS ile çizer.
+          Kenar yumuşatma (MSAA) açık: kapalıyken minder ve altın kenarlar tırtıklı, kamera salınırken
+          titrer; ~1080p'de maliyeti kare başına yaklaşık %17. */}
       <Canvas
-        dpr={[1, 1.5]}
-        frameloop={paused ? 'never' : reduced ? 'demand' : 'always'}
+        dpr={dpr}
+        frameloop={reduced ? (paused ? 'never' : 'demand') : 'never'}
         camera={{ fov: 38, near: 0.1, far: 80, position: POSES[shot].pos }}
         gl={{ antialias: true, powerPreference: 'low-power' }}
       >
+        {!reduced && <FrameCap paused={paused} />}
+        <PixelBudget onChange={setDpr} />
         <color attach="background" args={[palette.espresso.clone().multiplyScalar(0.55)]} />
         <fog attach="fog" args={[palette.espresso.clone().multiplyScalar(0.55), 18, 40]} />
         <SceneLights dimmed={focus !== null} reduced={reduced} />
@@ -147,6 +166,57 @@ export default function HallScene3D({
       </Canvas>
     </div>
   );
+}
+
+/**
+ * Hareketli sahnenin saati: ekran her tazelendiğinde değil, en fazla MAX_FPS kez çizer
+ * (frameloop "never" + advance). 60 Hz ekranda her kare, 240 Hz ekranda her dördüncü kare çizilir.
+ * Zaman kendi sayacından gelir, adımı 0,25 sn ile sınırlıdır: çekmece kapanınca ya da sekmeye
+ * dönülünce geçişler atlamaz; çok yavaş bir makinede (4 kare/sn altı) sahne yavaşlar ama sıçramaz.
+ * Saatin kendiliğinden başlaması kapatılır; yoksa useFrame içindeki getElapsedTime() gerçek saate
+ * geçer ve advance'in verdiği zamanla karışırdı.
+ */
+function FrameCap({ paused }: { paused: boolean }) {
+  const clock = useThree((s) => s.clock);
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+
+  // Bileşenlerin useEffect'lerinden (ör. Seats saati okur) önce çalışsın diye layout effect.
+  useLayoutEffect(() => {
+    clock.autoStart = false;
+    clock.stop();
+    clock.elapsedTime = 0;
+    const gate = createFrameGate(MAX_FPS);
+    let raf = 0;
+    let previous = performance.now();
+    let time = 0;
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      if (!gate(now)) return;
+      if (pausedRef.current) {
+        previous = now;
+        return;
+      }
+      time += Math.min((now - previous) / 1000, 0.25);
+      previous = now;
+      advance(time);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      clock.autoStart = true;
+    };
+  }, [clock]);
+
+  return null;
+}
+
+/** Tuval boyutu değişince bütçeye uyan piksel oranını bildirir (değer HallScene3D'de tutulur). */
+function PixelBudget({ onChange }: { onChange: (dpr: number) => void }) {
+  const width = useThree((s) => s.size.width);
+  const height = useThree((s) => s.size.height);
+  useEffect(() => onChange(budgetDpr(width, height)), [width, height, onChange]);
+  return null;
 }
 
 /** Zemin, basamaklı sıralar, arka duvar, sütunlar ve kemer. */

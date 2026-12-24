@@ -102,3 +102,19 @@ export function citationOf(turn: Turn): string | undefined {
  * kamera sabit) ya da yazma (oyuncu yazarken kamera sabit, odak yuvası yazı masası).
  */
 export type SceneMode = 'cinematic' | 'reading' | 'writing';
+
+/**
+ * Kare kapısı: en fazla `fps` kez "çiz" der (3B salon, yüksek tazelemeli ekranlar). Her çizimde
+ * sıradaki an tam bir aralık ilerler, 1 ms pay ile: 60 Hz'de her kare, 120 Hz'de her ikinci, 240 Hz'de
+ * her dördüncü kare çizilir, 144 Hz'de ortalama yine 60. Bir aralıktan fazla geride kalınırsa (sekme
+ * döndü, makine takıldı) sıradaki an şimdiden sayılır; birikmiş kareler art arda çizilmez.
+ */
+export function createFrameGate(fps: number): (now: number) => boolean {
+  const interval = 1000 / fps;
+  let next = Number.NEGATIVE_INFINITY;
+  return (now) => {
+    if (now < next - 1) return false;
+    next = now - next > interval ? now + interval : next + interval;
+    return true;
+  };
+}
