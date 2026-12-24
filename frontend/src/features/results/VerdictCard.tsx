@@ -3,6 +3,7 @@ import { cx } from '../../lib/cx';
 import {
   CATEGORY_LABELS,
   CHOICE_LABELS,
+  REJECTED_CHANGES_NOTE,
   RESULT_KIND_LABELS,
   SIDE_LABELS,
   VICTORY_LABELS,
@@ -86,9 +87,7 @@ export function VerdictCard({
           {RESULT_KIND_LABELS[verdict.result_kind]}
           {` · Kabul edilen politika: ${SIDE_LABELS[verdict.adopted_side]}`}
         </p>
-        {verdict.rejection_reason && (
-          <p className="field__hint">Öneri uygulanmadı: {verdict.rejection_reason}</p>
-        )}
+        {verdict.rejection_reason && <p className="field__hint">{REJECTED_CHANGES_NOTE}</p>}
 
         <ul className="delta-list" aria-label="Metrik değişimleri">
           {verdict.metric_changes.map((change) => (

@@ -35,7 +35,7 @@ from app.schemas import (
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "7-draft"
+PROMPT_VERSION = "8-draft"
 
 CRITERIA = ("reasoning", "support", "rebuttal", "clarity")
 # The winner's lead in points, with the player's bonus counted, up to which a victory is
@@ -58,7 +58,14 @@ VERDICT_FIELDS = f"""\
 - "narrative": three to five sentences in Turkish: why the winner won, and what adopting its \
 position leads to in this fictional country. Call the sides "lehte taraf" and "aleyhte taraf". \
 Name no real party or politician. If a side had turns that were too short (fewer than five \
-words), incoherent or insulting, say in one of these sentences that this counted against it.
+words), incoherent or insulting, say in one of these sentences that this counted against it. \
+Describe only the winner's own proposal, as it was defended, as a policy that starts today: what \
+it does, what it improves and what it costs. When "against" won, that is its alternative, never \
+the motion: do not write what the motion would have caused, that it was rejected, or what \
+rejecting it saves. Follow "metric_effects" for the winner's side: metrics under "+" get better, \
+metrics under "-" get worse. If "budget" is under "-", say that the policy costs public money; \
+never say that the budget is relieved, protected or spared a burden, even if the other side's \
+proposal would cost more.
 - "categories": an object with exactly the keys of "category_options", no other key. Each \
 value is an object with "choice", the listed option that best describes the winner's policy as \
 debated, and "explanation". The options of "main_benefit" and "main_cost" are the metrics \

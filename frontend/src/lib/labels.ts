@@ -35,6 +35,13 @@ export const RESULT_KIND_LABELS: Record<ResultKind, string> = {
   neutral: 'Öngörülmeyen sonuç: nötr kural uygulandı',
 };
 
+/**
+ * rejection_reason doluysa oyuncuya gösterilen cümle. Alanın kendisi ekip için İngilizce bir tanı
+ * metnidir (contracts/openapi.yaml) ve ekrana yazılmaz.
+ */
+export const REJECTED_CHANGES_NOTE =
+  'Hakem geçerli bir metrik değişimi öneremedi; ülke metrikleri bu oturumda değişmedi.';
+
 export const GAME_STATUS_LABELS: Record<GameStatus, string> = {
   active: 'Devam ediyor',
   finished: 'Tamamlandı',

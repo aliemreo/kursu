@@ -27,7 +27,8 @@ together, accepted a missing metric and let a NaN change through every range che
     `max_delta`. NaN and infinity are refused by the schema and again by the rules.
   - A failed stage 1 makes the session `evaluation_failed`: metrics are unchanged and the
     player can repeat the evaluation. A failed stage 2 gives a `narrative_only` result that keeps
-    the last rejected proposal and the reason, for display.
+    the last rejected proposal and the reason. The reason is an English diagnostic text for the
+    team: players see one fixed Turkish sentence instead (since 2026-12-25).
 - **Uncovered outcomes.** Any `other` choice skips stage 2, and the topic's
   `unknown_claim_rule` decides: `narrative_only`, or `neutral` with the topic's
   `neutral_deltas` (0 by default; WBS-3.4 sets real values).

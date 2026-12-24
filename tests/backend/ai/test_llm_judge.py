@@ -256,6 +256,29 @@ def test_the_code_adds_the_bonus_and_decides_the_winner(
     assert "bonus" not in json.dumps([call["messages"] for call in server.calls])
 
 
+def test_both_verdict_prompts_tie_the_narrative_to_the_metric_effects(server: FakeServer) -> None:
+    """The narrative must not contradict the metric changes: it describes the winner's policy, not
+    a motion that was not adopted, and measures from the country as it is today (ADR 0023)."""
+    # The bonus changes the winner, so the verdict is written again with the second prompt.
+    server.answers = [stage_1(winner="against", scores=side_scores(7, 7)), verdict()]
+    ai.get_judge().qualitative(REQUEST)
+
+    assert len(server.calls) == 2
+    assert server.system(0) != server.system(1)
+    for call in (0, 1):
+        for rule in (
+            "Describe only the winner's own proposal, as it was defended",
+            'When "against" won, that is its alternative, never the motion',
+            "that it was rejected, or what rejecting it saves",
+            'Follow "metric_effects" for the winner\'s side',
+            'If "budget" is under "-", say that the policy costs public money',
+            "never say that the budget is relieved, protected or spared a burden",
+        ):
+            assert rule in server.system(call)
+        # The rule refers to this field, so the model must get it with both prompts.
+        assert set(server.data(call)["metric_effects"]) == {"for", "against"}
+
+
 def test_a_winner_with_the_lower_total_is_rejected_and_retried(server: FakeServer) -> None:
     server.answers = [stage_1(winner="against", scores=side_scores(8, 6)), stage_1(), stage_2()]
 
