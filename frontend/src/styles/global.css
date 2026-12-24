@@ -242,14 +242,20 @@ a:hover {
 }
 
 .section-head__count {
+  font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--gold-deep);
 }
 
+/* Başlık etiketi olmadan da (ör. <summary> içinde) bölüm başlığı gibi görünür. */
 .section-title {
+  font-family: var(--font-display);
   font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 
 .muted {
@@ -2191,6 +2197,7 @@ a:hover {
 .verdict__step {
   font-family: var(--font-display);
   font-style: italic;
+  font-weight: 500;
   font-size: 1.1rem;
   letter-spacing: 0;
   color: var(--gold-deep);
@@ -2415,6 +2422,7 @@ a:hover {
 .tally__item strong {
   font-family: var(--font-display);
   font-size: 2rem;
+  font-weight: 600;
   letter-spacing: 0;
   color: var(--on-dark);
 }
@@ -5967,6 +5975,7 @@ body:has(.debate--stage) .site-footer {
 .study-topic strong {
   font-family: var(--font-display);
   font-size: 1.15rem;
+  font-weight: 600;
 }
 
 .study-topic__label {
@@ -6013,6 +6022,12 @@ body:has(.debate--stage) .site-footer {
   font-size: 1.8rem;
   line-height: 1;
   color: var(--gold-deep);
+}
+
+.study-step strong {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
 }
 
 .study-step p {
@@ -7451,10 +7466,6 @@ button.answer__cite:hover,
   background-repeat: no-repeat;
   background-size: auto, cover, auto;
   background-position: center, center bottom, center;
-}
-
-.evidence blockquote {
-  font-family: var(--font-body);
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -9598,7 +9609,7 @@ button.answer__cite:hover,
   margin: 0;
   font-family: var(--font-body);
   font-size: 1.05rem;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 0;
 }
 .admin-section__head p {
@@ -9609,7 +9620,7 @@ button.answer__cite:hover,
   margin: var(--space-4) 0 0;
   font-family: var(--font-body);
   font-size: 0.95rem;
-  font-weight: 650;
+  font-weight: 600;
 }
 .admin-subnote {
   margin: 0 0 var(--space-2);
@@ -9892,7 +9903,7 @@ button.answer__cite:hover,
   padding-top: 12px;
   text-align: left;
   font-size: 0.78rem;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--ink);
   background: transparent;
 }
@@ -10139,7 +10150,7 @@ button.answer__cite:hover,
   margin: 0 0 var(--space-2);
   font-family: var(--font-body);
   font-size: 0.95rem;
-  font-weight: 650;
+  font-weight: 600;
 }
 .admin-ranking ol,
 .admin-funnel ol {
