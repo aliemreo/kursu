@@ -456,7 +456,7 @@ export const MOCK_RESEARCH_OVERVIEW: ResearchOverview = {
     {
       "topic_id": "food-donation",
       "title": "Gıda bağışı",
-      "research_topic": "social_welfare",
+      "research_topic": "agriculture",
       "queries": [
         "gıda bankacılığı ve gıda israfı",
         "marketlerde satılmayan gıdaların bağışlanması"
