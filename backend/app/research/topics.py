@@ -105,7 +105,8 @@ GAME_PRESETS: dict[str, GamePreset] = {
         ("LGS ve YKS'ye hazırlanan öğrencilere destek kursları", "ücretsiz test kitabı dağıtımı"),
     ),
     "food-donation": GamePreset(
-        "social_welfare",
+        # Food-waste speeches are tagged agriculture in ParlaMint-TR (none under social welfare).
+        "agriculture",
         ("gıda bankacılığı ve gıda israfı", "marketlerde satılmayan gıdaların bağışlanması"),
     ),
     "intern-pay": GamePreset(
