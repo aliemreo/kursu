@@ -79,9 +79,14 @@ was hard to read:
   background does not wander behind the text. While writing, the focus slot is a two-column
   writing desk: the opponent's last speech in full next to the composer (the opening speech has
   no side column).
-- **Cost on the device.** The pixel ratio is capped at 1.5, `low-power` GPU preference,
-  rendering stops while the transcript drawer is open. With reduced motion the camera cuts
-  instead of moving, nothing drifts or pulses, and frames are drawn only on change.
+- **Cost on the device.** At most 60 frames a second: the scene does not follow the display's
+  refresh rate (a 240 Hz laptop drew 240), one gate (`createFrameGate` in `stage/stageModel.ts`)
+  drives it through `advance`. The canvas draws at most about 1920 × 1080 pixels: the pixel
+  ratio is the device's, capped at 1.5, and lowered to fit that budget (never below 0.75).
+  MSAA stays on. `low-power` GPU preference, rendering stops while the transcript drawer is
+  open. With reduced motion the camera cuts instead of moving, nothing drifts or pulses, and
+  frames are drawn only on change. Amended 2026-12-24: the pixel ratio was capped at 1.5 only,
+  and the scene drew a frame on every display refresh.
 
 ## Consequences
 
