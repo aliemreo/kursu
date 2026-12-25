@@ -37,7 +37,7 @@ Distinct-2 = unique word bigrams / all word bigrams per output (lower = more rep
 
 ### Ordinary-word surnames (manual review)
 
-The anonymiser does not replace surnames that are also ordinary Turkish words (Soylu, Akar, Özel, Yıldırım...), so the leak count above cannot see them. Every capitalised mid-sentence occurrence in the rebuttals and general answers is listed here; a hit that names a real person is a leak.
+The anonymiser does not replace surnames that are also ordinary Turkish words, so the leak count above cannot see them. Every capitalised mid-sentence occurrence in the rebuttals and general answers is listed here; a hit that names a real person is a leak.
 
 **base:** 6 hits {'Yavuz': 1, 'Güneş': 5}
 
@@ -160,5 +160,5 @@ General questions still get short, normal answers. Slips:
 
 ### Publication check (2026-12-25)
 
-- The name-leak count above is what the anonymiser finds. A later scan against the corpus speaker list, with a manual read of the matches, found real names in some opponent speeches of the test set that the anonymiser had missed. 1 of the 50 v7 reply repeats such a name from the prompt (pair 35); this check found no name that v7 added itself.
+- The name-leak count above is what the anonymiser finds. A later scan against the corpus speaker list, with a manual read of the matches, found real names in some opponent speeches of the test set that the anonymiser had missed. 1 of the 50 v7 replies repeats such a name from the prompt (pair 35); this check found no name that v7 added itself.
 - These names are replaced with `[KİŞİ]` in this report and in the A/B sheet. The ratings were made on the original text and are unchanged.

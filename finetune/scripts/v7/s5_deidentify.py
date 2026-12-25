@@ -16,7 +16,7 @@ lists of sentence refs [{"sid", "i", "text"}]; the speech annotations (S4) give 
    - Only names are replaced. The annotator also lists titles ("Sayın Başbakan"), descriptions ("millî
      güreşçimize"), places typed as persons ("Aladağ'da") and institutions typed as parties ("TRT", "OHAL'i").
      A mention counts as a name if the anonymiser's lists match it, or a title/honorific stands next to a rarely
-     ordinary capitalised word ("Sayın Soyad", "İdris Bey"), or it has 2+ such words (person/politician
+     ordinary capitalised word ("Sayın Soyad", "Ad Bey"), or it has 2+ such words (person/politician
      types), or the NER finds a PER entity on it (score >= NER_NAME_SCORE). Other mentions stay as spoken.
    The detectors below check every result either way.
 2. Verify the result with three independent detectors; any hit drops the example:
@@ -248,7 +248,7 @@ BACK, FRONT, ROUND = set("aıou"), set("eiöü"), set("ouöü")
 
 def harmonise_clitics(sent, reps):
     """After a replaced phrase, the separate clitic "de/da" and the question particle "mı/mi/mu/mü" follow the new
-    word's last vowel ("Sayın Özel de" -> "sayın milletvekili de", not "... da")."""
+    word's last vowel ("Sayın Güneş de" -> "sayın milletvekili de", not "... da")."""
     for rep in set(reps):
         vowels = [c for c in b.tr_lower(rep) if c in BACK | FRONT]
         if not vowels:
