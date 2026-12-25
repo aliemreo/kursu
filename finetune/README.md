@@ -3,9 +3,10 @@
 Can a small open-weight model learn to argue like a Turkish parliamentarian and rebut an opponent's
 speech? This folder fine-tunes one on ParlaMint-TR and measures the result against its base model.
 It is the optional "fine-tuning the opponent model" item of the Project Plan (see
-[ADR 0008](../docs/decisions/0008-opponent-fine-tuning.md)). The game does not depend on it: the
+[ADR 0008](../docs/decisions/0008-opponent-fine-tuning.md)). The game does not need it to run: the
 backend keeps its own adapters, and facts still come from retrieval and citations. The fine-tune
-targets **style and rebuttal skill in Turkish** only.
+targets **style and rebuttal skill in Turkish** only. One version, v8, was later adopted as the
+game's opponent model (see [v8 in the game](#v8-in-the-game)).
 
 Data: ParlaMint-TR, ParlaMint 5.0 (http://hdl.handle.net/11356/2004), CC BY 4.0. The corpus,
 the processed data, checkpoints and weights are never committed (`data/`, `outputs/`).
@@ -19,13 +20,35 @@ the processed data, checkpoints and weights are never committed (`data/`, `outpu
 | v3 | Short replies (40–110 words) paired with the part of A they answer; pairs kept only if the base model, as a zero-shot judge, sees a counter-argument | 0.953 (1.135) | 10% | [eval_report_v3.md](reports/eval_report_v3.md) |
 | v4 | v3 + preference tuning (DPO) on 549 pairs of its own replies, ranked by the base model as a judge | 0.970 (1.135) | 30% | [eval_report_v4.md](reports/eval_report_v4.md) |
 | v5 | Real MP passages as targets; the opponent text they answer is written by the base model (back-translation) | 0.979 (1.135) | 12% | [eval_report_v5.md](reports/eval_report_v5.md) |
+| v6 | Planned: DPO of v5 with a pairwise judge calibrated against the blind rater (`scripts/v6_judge.py`, `run_v6_chain.sh`). **Prepared but not run**: no model, no evaluation | n/a | n/a | none |
+| v7 | Aligned data (the v7 data pipeline below): the prompt is the part of A that B actually answers, found by an open-weight annotator calibrated on a gold set; generic phrases instead of names; 3,333 rebuttal + 1,009 position examples | 0.976 (1.135) | 12% | [eval_report_v7.md](reports/eval_report_v7.md) |
+| **v8** | Preference tuning (DPO) of the **base model** on 554 pairs: base and v7 replies ranked by the base model as a judge, calibrated against the blind rater first | 1.168 (1.135) | **64%** | [eval_report_v8.md](reports/eval_report_v8.md) |
 
-v1 and v2 use their own 2022 test sets; v3–v5 share the v3 test set. Every version predicts real
-replies better than the base model (lower bits per character) but loses the blind A/B comparison.
-v1 and v2 copy the floor style (procedure, addresses to the minister, repetition) instead of
-answering the opponent. Shorter, filtered pairs (v3) and especially preference tuning (v4) help, but
-no version reaches the 65% bar in Step 5 below. v6 (DPO of v5 with a pairwise judge calibrated
-against the blind rater, `scripts/v6_judge.py`, `run_v6_chain.sh`) was prepared but not run.
+v1 and v2 use their own 2022 test sets; v3–v8 share the v3 test set
+([version_compare.md](reports/version_compare.md) compares all versions). Every supervised version
+predicts real replies better than the base model (lower bits per character) but loses the blind A/B
+comparison: it learns the floor style (procedure, addresses to the minister, "sayın hatip … dedi")
+rather than how to answer the opponent. The v7 targets themselves beat the base in 82% of pairs
+([v7_ceiling.md](reports/v7_ceiling.md)), so the data was not the limit; supervised training was.
+Preference tuning trains the answering directly: v4 reached 30%, and v8 (DPO from the base) 64%,
+one point short of the 65% bar, with 100% Turkish and no memorised spans. The anonymiser finds no
+name leaks, but 3 of the 50 replies repeat a real name it had missed in the prompt. Its bits per
+character are above the base, as expected for a model no longer trained to imitate MP text. So v8
+**misses two of the five criteria** in Step 5. The A/B pairs were rated by a blind AI agent, not by
+people. v6 never ran, but its judge code became v8's. v8 is the last version
+([model_card_v8.md](reports/model_card_v8.md)).
+
+## v8 in the game
+
+Staging uses v8 as the opponent model, although it missed the A/B bar by one point: it was the best
+version by a wide margin (64%, next best 30%). The adoption is recorded in the amendment to
+[ADR 0008](../docs/decisions/0008-opponent-fine-tuning.md). [deploy/modal_v8.py](deploy/modal_v8.py)
+serves it on Modal with the same files and llama.cpp build as `scripts/serve_v8.ps1`: the base model
+quantised to Q4_K_M plus the LoRA applied at runtime, from the private Hugging Face repository
+`beetropic/kursu-v8-gguf`. The game no longer sends the training prompt: since
+[ADR 0021](../docs/decisions/0021-opponent-game-prompt.md) v8 gets the motion and its side, the
+repetition penalty is off, and the side of each reply is checked. The A/B result above was measured
+with the training prompt, so ADR 0021's measurements are the ones that describe v8 in play.
 
 ## Setup
 
@@ -37,7 +60,9 @@ uv venv --managed-python --python 3.12 ~/venvs/kursu
 ~/venvs/kursu/bin/python -m pip install -r requirements.txt
 ```
 
-`requirements.txt` explains the pins. Run everything from this folder. The PowerShell scripts
+`requirements.txt` explains the pins. The v7 annotator runs on vLLM in a separate venv
+(`requirements-annotate.txt` locally, `scripts/v7/rent/requirements-uhem.txt` on the cluster),
+because vLLM pins its own torch. Run everything from this folder. The PowerShell scripts
 (`start_training.ps1`, `start_eval.ps1`, `score_*.ps1`) start the WSL jobs from Windows and keep the
 laptop awake during long runs.
 
@@ -51,6 +76,9 @@ laptop awake during long runs.
 | v3–v6 | One chain per version, from judging or sampling to evaluation: `bash scripts/run_v3_chain.sh` (also `run_v4_chain.sh`, `run_v5_chain.sh`, `run_v6_chain.sh`); rerunning skips finished steps |
 | Chat check | `bash scripts/run_chat_check.sh <tag> base= <name>=outputs/adapter_<v>`: scripted turn-based debates |
 | Demo UI | `python scripts/web_ui.py` (Gradio, localhost only by default; outputs pass through the anonymiser in `output_filter.py`) |
+| v7 data | `scripts/v7/` in order S1–S7: `s1_structure.py`, `run_s2.sh` (candidate pairs), `s3_gold.py` (gold set), `s4_prepare.py` + `uhem/` jobs (annotation), `s6_build.py candidates` → `s5_deidentify.py` → `s6_build.py final`, `s6_reads.py`, `s7_ceiling.py` (data ceiling); each script's docstring has its commands |
+| v8 | `bash scripts/run_v8_chain.sh prep`, calibrate the judge (`python scripts/v8_judge.py calibrate`), then `bash scripts/run_v8_chain.sh main`; the candidate replies and judge items for the training prompts ran on UHeM (`v8_uhem_prep.py`, `v8_uhem_sync.sh`, `v8.sbatch`, `v8b.sbatch`) |
+| 6 Export | `python scripts/06_export.py base-gguf` and `lora-gguf`, then `powershell -File scripts\serve_v8.ps1` (llama.cpp server on 127.0.0.1:8091) and `python scripts/ask_v8.py --check` |
 
 `scripts/explore/` holds one-off diagnostics (counts and short excerpts only) that informed the
 decisions in the data cards and evaluation reports.
@@ -58,9 +86,12 @@ decisions in the data cards and evaluation reports.
 ## Layout
 
 ```
-configs/    training configurations (train.yaml = v1, train_v2/v3/v5.yaml; v4 is DPO, scripts/v4_dpo.py)
-scripts/    numbered pipeline steps, version scripts (02_build_v3/v5, v4_*, v5_*, v6_*), shared
+configs/    training configurations (train.yaml = v1, train_v2/v3/v5/v7.yaml; v4 and v8 are DPO,
+            scripts/v4_dpo.py, with v8's settings in scripts/run_v8_chain.sh; v6 has no config)
+scripts/    numbered pipeline steps, version scripts (02_build_v3/v5, v4_*, v5_*, v6_*, v8_*), shared
             helpers (common.py, chat_prompt.py, yes_judge.py), runners, explore/ diagnostics
+scripts/v7/ the v7 data pipeline (S1–S7) and its UHeM jobs (uhem/) and GPU setup (rent/)
+deploy/     Modal deployment of v8 (modal_v8.py)
 reports/    data cards, bake-off, training logs, evaluation reports and blind A/B sheets
 data/       raw corpus and processed JSONL (gitignored)
 outputs/    checkpoints, adapters, logs (gitignored)
@@ -75,7 +106,8 @@ deviation is recorded in the data card or the evaluation report where it was mad
 
 - GPU: RTX 4080 Laptop, 12 GB VRAM. Peak VRAM stays under **11 GB**.
 - The main training run may take at most **7 hours** (overnight).
-- No budget: everything runs locally, no paid APIs.
+- No budget: no paid APIs. GPU work runs on the laptop, or on the university cluster where the
+  laptop is not enough (see Remote GPU).
 - **2022 data is never used for training or model selection**: it is the final test set.
 - Never print whole speeches to the terminal; print counts and short samples.
 - Small smoke tests before anything long. Fix causes, not symptoms; never lower quality settings
@@ -131,6 +163,33 @@ role and party status, topic distribution, speech lengths and the most frequent 
 8. **Data card** (`reports/data_card*.md`): counts after each filter, pairs, topics, token length
    percentiles, short anonymised samples, licence.
 
+### v7 data pipeline
+
+Decided after v1–v5 (2026-11-01). It replaces the conflicting rules of Step 2 for v7 and later;
+plan steps S1–S7 are the scripts in `scripts/v7/`, outputs in `data/processed/v7/`, reports in
+`reports/v7_*.md`.
+
+- **Targets are real MP text only**: no model-written or rewritten targets. The only edits allowed
+  are de-identification and dropping crosstalk sentences.
+- **Natural de-identification.** Names, parties and alliances become generic phrases ("grubumuz",
+  "sayın hatip", "ana muhalefet partisi") instead of `[KİŞİ]`/`[PARTİ]`, also for people who are
+  not MPs. An example is dropped if any real name survives the checks.
+- **Aligned rebuttal pairs.** The prompt is the part of A that B actually answers, found by an
+  open-weight LLM annotator that is calibrated on a gold set labelled by blind AI raters.
+- **No 24,000 cap**: keep everything that passes the gates. Before any training, measure the data
+  ceiling: the targets against the base model with the blind A/B judge.
+- **Compute.** The annotator may run on a rented GPU or a university cluster, within a small budget
+  that is measured on a pilot before the full pass. It ran on İTÜ UHeM (see below).
+
+### Remote GPU (İTÜ UHeM)
+
+The v7 annotation and the v8 candidate generation ran on the UHeM cluster (h200q). Rules: the
+budget and disk quota are shared, so every `sbatch` and `scancel` is agreed first; only public data
+and open-weight models go to the cluster. Submit with the project account: `sbatch -A <account>
+/ari/users/$USER/...`. The local upload and sync scripts need `UHEM_USER` and an ssh alias `uhem`.
+Check that `.sh` and `.sbatch` files have LF line endings before submitting (`file *.sh *.sbatch`).
+Costs per job are in `reports/v7_s4_pilot.md` and `reports/train_log_v8.md`.
+
 ### Step 3: Base model bake-off
 
 Candidates: Qwen3.5-9B, Gemma 4 12B (only if a QLoRA test peaks under 11 GB at 2,048 tokens and
@@ -169,3 +228,10 @@ of the blind A/B pairs, there are no name leaks and the Turkish share is at leas
 Save the LoRA adapter (the main artefact), export a quantised model for local serving with the
 training system prompt, test one rebuttal through it, and write a model card (base model and
 licence, data, purpose, known limits, evaluation results).
+
+Done for v8 ([model_card_v8.md](reports/model_card_v8.md)). The adapter stays separate: the DPO
+update is small enough that 4-bit quantisation of merged weights erases it, and Ollama no longer
+accepts LoRA adapters. So the served model is the base quantised to q4_K_M plus the LoRA applied at
+runtime by a pinned llama.cpp server (`scripts/serve_v8.ps1`), which matches how v8 was trained and
+evaluated. The server speaks the OpenAI-style API, so it can sit behind an OpenAI-compatible
+adapter; its use in the game is described in [v8 in the game](#v8-in-the-game).

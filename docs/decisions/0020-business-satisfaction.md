@@ -1,6 +1,6 @@
 # 0020: Business satisfaction as a tenth country metric, and public welfare
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-15
 - **Changes:** ADR 0015 (metric set)
 

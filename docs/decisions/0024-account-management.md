@@ -1,6 +1,6 @@
 # 0024: Account and game management
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-18
 - **Builds on:** ADR 0002 (JWT auth), ADR 0019 (password reset and the rule for new passwords)
 

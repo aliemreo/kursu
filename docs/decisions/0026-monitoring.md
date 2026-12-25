@@ -1,6 +1,6 @@
 # 0026: Monitoring on an admin page inside the app
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-21
 - **Builds on:** ADR 0025 (model capacity and load tests); contract 0.12.0
 

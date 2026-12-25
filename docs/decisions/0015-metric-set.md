@@ -1,6 +1,6 @@
 # 0015: Nine country metrics at stake per topic, and debate performance
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-13
 - **Changed by:** ADR 0020 (economic prosperity became public welfare; business satisfaction
   added), ADR 0023 (directions per side; the final score weighs metrics below 50 more)

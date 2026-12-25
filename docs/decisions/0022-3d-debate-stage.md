@@ -1,6 +1,6 @@
 # 0022: A 3D hall for the debate stage
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-14
 
 ## Context

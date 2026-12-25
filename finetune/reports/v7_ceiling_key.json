@@ -1,0 +1,542 @@
+{
+ "pair01": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F061470"
+ },
+ "pair02": {
+  "X": "base",
+  "Y": "target",
+  "group": "v3",
+  "id": "v3-val-00001"
+ },
+ "pair03": {
+  "X": "target",
+  "Y": "base",
+  "group": "v3",
+  "id": "v3-val-00019"
+ },
+ "pair04": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F020853"
+ },
+ "pair05": {
+  "X": "target",
+  "Y": "base",
+  "group": "v3",
+  "id": "v3-val-00104"
+ },
+ "pair06": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F043604"
+ },
+ "pair07": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F026762"
+ },
+ "pair08": {
+  "X": "target",
+  "Y": "base",
+  "group": "v3",
+  "id": "v3-val-00008"
+ },
+ "pair09": {
+  "X": "base",
+  "Y": "target",
+  "group": "v3",
+  "id": "v3-val-00014"
+ },
+ "pair10": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F023630"
+ },
+ "pair11": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F068094"
+ },
+ "pair12": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F012202"
+ },
+ "pair13": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F070651"
+ },
+ "pair14": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F062186"
+ },
+ "pair15": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F000504"
+ },
+ "pair16": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F013212"
+ },
+ "pair17": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F021847"
+ },
+ "pair18": {
+  "X": "target",
+  "Y": "base",
+  "group": "v3",
+  "id": "v3-val-00051"
+ },
+ "pair19": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F072107"
+ },
+ "pair20": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F025050"
+ },
+ "pair21": {
+  "X": "base",
+  "Y": "target",
+  "group": "v3",
+  "id": "v3-val-00045"
+ },
+ "pair22": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F011952"
+ },
+ "pair23": {
+  "X": "base",
+  "Y": "target",
+  "group": "v3",
+  "id": "v3-val-00042"
+ },
+ "pair24": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F021135"
+ },
+ "pair25": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F031869"
+ },
+ "pair26": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F024238"
+ },
+ "pair27": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F020083"
+ },
+ "pair28": {
+  "X": "base",
+  "Y": "target",
+  "group": "v3",
+  "id": "v3-val-00009"
+ },
+ "pair29": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F012147"
+ },
+ "pair30": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F003638"
+ },
+ "pair31": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F003935"
+ },
+ "pair32": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F008136"
+ },
+ "pair33": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F063416"
+ },
+ "pair34": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F004860"
+ },
+ "pair35": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F066177"
+ },
+ "pair36": {
+  "X": "base",
+  "Y": "target",
+  "group": "v3",
+  "id": "v3-val-00018"
+ },
+ "pair37": {
+  "X": "target",
+  "Y": "base",
+  "group": "v3",
+  "id": "v3-val-00050"
+ },
+ "pair38": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F012109"
+ },
+ "pair39": {
+  "X": "base",
+  "Y": "target",
+  "group": "v3",
+  "id": "v3-val-00022"
+ },
+ "pair40": {
+  "X": "target",
+  "Y": "base",
+  "group": "v3",
+  "id": "v3-val-00068"
+ },
+ "pair41": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F003626"
+ },
+ "pair42": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F018681"
+ },
+ "pair43": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F020904"
+ },
+ "pair44": {
+  "X": "base",
+  "Y": "target",
+  "group": "v3",
+  "id": "v3-val-00000"
+ },
+ "pair45": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F022841"
+ },
+ "pair46": {
+  "X": "target",
+  "Y": "base",
+  "group": "v3",
+  "id": "v3-val-00060"
+ },
+ "pair47": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F026804"
+ },
+ "pair48": {
+  "X": "base",
+  "Y": "target",
+  "group": "v3",
+  "id": "v3-val-00076"
+ },
+ "pair49": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F020481"
+ },
+ "pair50": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F051240"
+ },
+ "pair51": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F011296"
+ },
+ "pair52": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F033843"
+ },
+ "pair53": {
+  "X": "target",
+  "Y": "base",
+  "group": "v3",
+  "id": "v3-val-00006"
+ },
+ "pair54": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F063960"
+ },
+ "pair55": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F030049"
+ },
+ "pair56": {
+  "X": "target",
+  "Y": "base",
+  "group": "v3",
+  "id": "v3-val-00107"
+ },
+ "pair57": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F064548"
+ },
+ "pair58": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F021058"
+ },
+ "pair59": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F026502"
+ },
+ "pair60": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F000331"
+ },
+ "pair61": {
+  "X": "target",
+  "Y": "base",
+  "group": "v3",
+  "id": "v3-val-00093"
+ },
+ "pair62": {
+  "X": "target",
+  "Y": "base",
+  "group": "v3",
+  "id": "v3-val-00075"
+ },
+ "pair63": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F075244"
+ },
+ "pair64": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F009565"
+ },
+ "pair65": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F005598"
+ },
+ "pair66": {
+  "X": "base",
+  "Y": "target",
+  "group": "v3",
+  "id": "v3-val-00087"
+ },
+ "pair67": {
+  "X": "base",
+  "Y": "target",
+  "group": "v3",
+  "id": "v3-val-00062"
+ },
+ "pair68": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F079588"
+ },
+ "pair69": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F033768"
+ },
+ "pair70": {
+  "X": "base",
+  "Y": "target",
+  "group": "v3",
+  "id": "v3-val-00103"
+ },
+ "pair71": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F067797"
+ },
+ "pair72": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F020986"
+ },
+ "pair73": {
+  "X": "base",
+  "Y": "target",
+  "group": "v3",
+  "id": "v3-val-00052"
+ },
+ "pair74": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F040444"
+ },
+ "pair75": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F062845"
+ },
+ "pair76": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F041273"
+ },
+ "pair77": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F052181"
+ },
+ "pair78": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F035835"
+ },
+ "pair79": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F004029"
+ },
+ "pair80": {
+  "X": "target",
+  "Y": "base",
+  "group": "v3",
+  "id": "v3-val-00120"
+ },
+ "pair81": {
+  "X": "target",
+  "Y": "base",
+  "group": "v3",
+  "id": "v3-val-00025"
+ },
+ "pair82": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F065693"
+ },
+ "pair83": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F004510"
+ },
+ "pair84": {
+  "X": "base",
+  "Y": "target",
+  "group": "v3",
+  "id": "v3-val-00015"
+ },
+ "pair85": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F022313"
+ },
+ "pair86": {
+  "X": "base",
+  "Y": "target",
+  "group": "v3",
+  "id": "v3-val-00095"
+ },
+ "pair87": {
+  "X": "base",
+  "Y": "target",
+  "group": "v7",
+  "id": "R_F024831"
+ },
+ "pair88": {
+  "X": "target",
+  "Y": "base",
+  "group": "v7",
+  "id": "R_F012490"
+ },
+ "pair89": {
+  "X": "target",
+  "Y": "base",
+  "group": "v3",
+  "id": "v3-val-00044"
+ },
+ "pair90": {
+  "X": "target",
+  "Y": "base",
+  "group": "v3",
+  "id": "v3-val-00130"
+ }
+}

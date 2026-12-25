@@ -1,0 +1,10 @@
+# v7 S4 annotator (scripts/v7/s4_annotate.py). Separate venv: vLLM pins its own torch.
+#   local smoke test: WSL ~/venvs/vllm;  rented pod: scripts/v7/rent/setup.sh
+# vllm 0.32.0 brings torch 2.13.0+cu130 (CUDA 13.0): the NVIDIA driver must be >= 580.
+vllm==0.32.0
+torch==2.13.0
+transformers==5.19.0
+xgrammar==0.2.8
+pandas==3.1.0
+pyarrow==26.0.0
+hf-transfer==0.1.9

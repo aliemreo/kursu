@@ -1,6 +1,6 @@
 # 0006: Curated ParlaMint-TR subset
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-07
 
 ## Context

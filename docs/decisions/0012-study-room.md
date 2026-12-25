@@ -1,6 +1,6 @@
 # 0012: Study room (Çalışma Salonu) and speakers by name
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-13
 
 ## Context
