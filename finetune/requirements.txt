@@ -38,3 +38,9 @@ lingua-language-detector==2.2.0
 
 # Temporary demo UI (scripts/web_ui.py)
 gradio==6.30.0
+
+# v7 data pipeline (scripts/v7/, added 2026-11-01): S2 embeddings and pilot metrics, in the same venv
+sentence-transformers==6.2.0
+scikit-learn==1.9.1
+pandas==3.0.6
+pyarrow==26.0.0

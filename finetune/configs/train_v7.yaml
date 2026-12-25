@@ -1,0 +1,42 @@
+# Step 4, v7 run: real, aligned rebuttals and position passages from the v7 pipeline (reports/data_card_v7.md,
+# reports/v7_s5_s6.md, reports/v7_ceiling.md). Same settings as configs/train_v3.yaml and train_v5.yaml (fresh LoRA
+# on the base, 2 epochs, lr 1e-4, eval/save every 25 steps), so v7 vs v3/v5 compares the data, not the training.
+model: unsloth/Qwen3.5-9B        # 4-bit NF4 base (QLoRA), loaded by scripts/common.py:load_model
+max_seq_length: 2048
+seed: 3407
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0
+  targets: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+batch:
+  per_device: 2
+  grad_accum: 8                  # effective 16
+
+optim:
+  name: adamw_8bit
+  lr: 1.0e-4
+  scheduler: cosine
+  warmup: 0.03                   # ratio of steps
+  weight_decay: 0.01
+
+precision: bf16
+gradient_checkpointing: unsloth
+assistant_only_loss: true        # system and user tokens masked
+packing: false
+epochs: 2
+max_steps: null                  # epochs decide; the deadline still caps
+
+eval_save_every: 25
+keep_best: 3                     # by eval loss (the latest checkpoint is also kept, for resuming)
+early_stop_rises: 3              # stop if validation loss rises on 3 consecutive evaluations
+time_budget_hours: 7
+vram_limit_mib: 11264            # 11 GB
+
+paths:
+  train: data/processed/v7/train.jsonl
+  val: data/processed/v7/val.jsonl
+  output_dir: outputs/run_v7
+  adapter_dir: outputs/adapter_v7
