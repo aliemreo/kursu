@@ -1,6 +1,6 @@
 # 0019: Password reset by email, and a rule for new passwords
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-15
 - **Builds on:** ADR 0002 (JWT auth), ADR 0014 (email verification)
 

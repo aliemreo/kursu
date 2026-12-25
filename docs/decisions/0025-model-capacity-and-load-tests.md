@@ -1,6 +1,6 @@
 # 0025: A bound on requests that wait for a model, and load tests that show it
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-17, load tests on PostgreSQL and several workers 2026-12-18
 - **Changes:** ADR 0009 (streamed opponent reply), ADR 0005 (evaluation); contract 0.11.0
 

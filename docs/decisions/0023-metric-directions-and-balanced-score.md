@@ -1,6 +1,6 @@
 # 0023: Metric directions per side, and a final score that rewards a balanced country
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-17
 - **Changes:** ADR 0015 (final score, benefit and cost), ADR 0020 (catalog 3.0), ADR 0007
   (stage 2)

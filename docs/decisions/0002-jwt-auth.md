@@ -1,6 +1,6 @@
 # 0002: Email and password login with JWT bearer tokens
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-10-29
 
 ## Context

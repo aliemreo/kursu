@@ -1,6 +1,6 @@
 # 0008: Opponent fine-tuning experiment
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-10
 
 ## Context

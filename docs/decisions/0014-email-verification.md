@@ -1,6 +1,6 @@
 # 0014: Email verification before the first login
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-13
 
 ## Context

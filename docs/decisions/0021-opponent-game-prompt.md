@@ -1,6 +1,6 @@
 # 0021: The v8 opponent gets the motion and its side, and its side is checked
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-17
 - **Builds on:** ADR 0008 (v8 fine-tune), ADR 0009 (streaming), ADR 0016 (DeepSeek judge)
 
