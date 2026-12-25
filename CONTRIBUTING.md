@@ -20,7 +20,7 @@ Short imperative messages, optionally prefixed with the area: `backend: add sess
 ## Code style and checks
 
 - Backend: `ruff check .` and `pytest` must pass.
-- Frontend: `npm run typecheck`, `npm test` and `npm run build` must pass.
+- Frontend: `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` must pass.
 
 ## AI-assisted work
 

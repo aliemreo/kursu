@@ -15,7 +15,9 @@ tests/
     mail/           Verification emails and the console and SMTP senders (no mail server)
     db/             Migrations match the models, have a single head and can be rolled back
     config/         Where the backend reads its settings from (backend/.env)
+    monitoring/     Request and model-call timing, server and database figures (ADR 0026)
   judge/            The judge evaluation (WBS-4.6): labelled debates, thresholds, reports
+  load/             Locust load tests on a Docker stack with mock models (NFR-11, ADR 0025)
   reports/          Evidence of the Test Specification: results of its test runs and the scripts
 ```
 
@@ -24,8 +26,9 @@ tests/
 cases and that the evaluation catches a biased judge, without a model.
 
 Add new backend tests to the folder that matches what they check, for example game rule
-tests next to the API tests or in a new `backend/game/` folder. Planned addition from the
-project plan: end-to-end tests (WBS-6.1).
+tests in `backend/game/`. There are no automated browser end-to-end tests; the end-to-end
+checks of the release are the black box tests over HTTP and the walkthrough of the Test
+Specification, with their scripts and results in `reports/test-specification/`.
 
 Frontend unit tests stay next to the components in `frontend/src` (`*.test.tsx`), because
 Vitest resolves their imports from `frontend/node_modules`.
